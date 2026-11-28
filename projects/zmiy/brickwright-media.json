@@ -1,0 +1,24 @@
+{
+  "title": "Zmiy 0.85.2",
+  "machine": "i8086",
+  "license": "BSD-2-Clause",
+  "author": "Mateusz Viste",
+  "source": "https://sourceforge.net/projects/zmiy/files/v0.85.2/",
+  "archive": {
+    "url": "https://downloads.sourceforge.net/project/zmiy/v0.85.2/zmiy.zip",
+    "bytes": 32424,
+    "sha256": "9dea0ccfc540d58e4df0e22182da5a5c5250d3fa51541b0139b8c22fdb345f69",
+    "exe": "GAMES/ZMIY/ZMIY.EXE",
+    "notice": "GAMES/ZMIY/ZMIY.TXT"
+  },
+  "run": {
+    "host": "FreeDOS 1.4 Floppy Edition",
+    "bootMember": "720k/x86BOOT.img",
+    "bootSha256": "cbca90627b944319f02043bc41f1715ff5366b23e5e8e75aa3ca23bb564e0789",
+    "cmd": "ZMIY /cga /timer=loop",
+    "machineConfig": "PCXT8086",
+    "display": "CGA 80×25",
+    "input": "XT keyboard"
+  },
+  "notes": "Import the original game archive locally. The source package Makefile builds with Open Watcom 1.9 and packs the DOS executable using UPX's 8086 option. The game files are supplied by the user."
+}
