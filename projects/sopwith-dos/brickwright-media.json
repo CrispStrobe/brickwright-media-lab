@@ -1,0 +1,28 @@
+{
+  "title": "Sopwith Author’s Edition (DOS)",
+  "machine": "i8086",
+  "license": "GPL-2.0-or-later",
+  "author": "David L. Clark",
+  "source": "https://raw.githubusercontent.com/fragglet/sdl-sopwith/5f39d553386a1fefa1d5f2fd75c9591826e74fe3/original-files/gplsrc.zip",
+  "sourceSha256": "8d007dc92073a60db6242c92736637dc8ae3111c4646f5f1083f42b2d96b1678",
+  "archive": {
+    "url": "https://raw.githubusercontent.com/fragglet/sdl-sopwith/5f39d553386a1fefa1d5f2fd75c9591826e74fe3/original-files/swauth.zip",
+    "bytes": 41262,
+    "sha256": "e8a147911e3f0a1ed70e7914a4a48837a4f42ac3ae99d3c0c5d3a49eafcf6035",
+    "exe": "swauth/swauth.exe",
+    "exeSha256": "cc9746ae6b563f6027f16d714f4617cc8a01e1212197342c66f576bafcc30944",
+    "notice": "swauth/GNU General Public License - GNU Project - Free Software Foundation (FSF).html",
+    "input": "user-supplied"
+  },
+  "run": {
+    "host": "FreeDOS 1.4 Floppy Edition",
+    "bootMember": "120m/x86BOOT.img",
+    "bootSha256": "03df6088be016e57a6c44275f5bb9ab0244db71de1360957fd76ba83243b6a77",
+    "floppyGeometry": {"cylinders": 80, "heads": 2, "sectors": 15, "bytesPerSector": 512},
+    "startup": ["SWAUTH -n -k"],
+    "machineConfig": "PCXT8086",
+    "display": "CGA 320×200",
+    "input": "XT keyboard"
+  },
+  "notes": "The original 2003 EXE contains a Microsoft runtime copyright notice. Import the original archive locally. Brickwright only copies the original executable and license document to the guest session floppy."
+}
