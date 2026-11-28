@@ -9,10 +9,12 @@ In Brickwright, open **Machines → 80386 → ALICE Pascal**. Select the
 or its `120m/x86BOOT.img` and choose **Run**. Brickwright verifies the
 selected media, fetches the published ALICE files and boots a session copy
 of the floppy. ALICE appears in Controller with the guest keyboard and
-full-screen control. Saves go to the session copy.
+full-screen control. Saves go to the session copy. Use **Save image** in
+Controller after saving your work to download the current floppy. Open
+the downloaded image under **Machines → 80386 → FreeDOS VGA** to resume.
 
 ALICE opens the original `DEMO.AP` workspace, converted from Pascal text
-by the guest’s `APIN` utility at startup. Press **F1** to run it and see
+by the guest’s `APIN` utility on the first boot. Press **F1** to run it and see
 `42`. Press **Space** to return to the editor.
 
 For mounting the ALICE files yourself, run `./fetch.sh` in an empty
