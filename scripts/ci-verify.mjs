@@ -55,9 +55,11 @@ const firstMiss = (text, needles) => needles.find((w) => !text.includes(w)) ?? n
 
 // Filenames a project needs present before it can run: its slot values (and each
 // programs[] entry's slots), each a bare filename or a {file, ...} descriptor.
+const slotFile = slot => typeof slot === 'string' ? slot : slot?.file;
+
 function slotFiles(manifest) {
     const names = [];
-    const add = (slots) => { for (const v of Object.values(slots || {})) names.push(typeof v === 'string' ? v : v?.file); };
+    const add = (slots) => { for (const v of Object.values(slots || {})) names.push(slotFile(v)); };
     add(manifest.slots);
     for (const p of manifest.programs || []) add(p.slots);
     return names.filter(Boolean);
@@ -93,7 +95,7 @@ function runDos(name, dir, manifest) {
         const program = unit.program || manifest.program || {};
         const mount = unit.mount || manifest.mount || {};
         const expect = unit.expect || manifest.expect || [];
-        const artifact = slots.exe || slots.com;
+        const artifact = slotFile(slots.exe || slots.com);
         if (!artifact) { fail(name, `unit ${unitIdx}: no exe/com slot`); return; }
         const artifactPath = join(dir, artifact);
         if (!existsSync(artifactPath)) {
