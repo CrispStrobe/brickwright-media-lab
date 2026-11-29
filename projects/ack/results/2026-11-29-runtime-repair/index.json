@@ -1,0 +1,1312 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-11-29",
+  "scope": "Before/after integer smoke qualification and separate BASIC regression/limitation controls; candidate smoke passes 8/8, broader suite remains failed; no consumer pin, offered-media, endpoint or editor promotion.",
+  "workflow": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "runId": 46235859343,
+    "event": "push",
+    "headRevision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+    "conclusion": "success",
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/46235859343",
+    "definitionUrl": "https://github.com/CrispStrobe/ack/blob/3c843306b4645dad1a56c3616bcba8689bc03169/.github/workflows/brickwright-smoke.yml",
+    "successfulCompilations": 40
+  },
+  "receiptConsumers": {
+    "repository": "https://github.com/CrispStrobe/brickwright-media-lab",
+    "revision": "f522a8592a71695e50b4a1da26da2f0d4ceeb777",
+    "files": [
+      {
+        "path": "projects/ack/qualify.mjs",
+        "sha256": "fadc8f4d79c0c976ff6e2fbe7298b8b62d06a3fd5cd8a55b75e2530d17313be2"
+      },
+      {
+        "path": "projects/ack/qualify-basic-for.mjs",
+        "sha256": "3c04d781e5e1a72f5df389cfe5db6d05ae4e0e35a66680f7b6234b0f3d810210"
+      }
+    ],
+    "originalSmokeConsumerChanged": false
+  },
+  "originalMatrix": {
+    "directory": "../2026-11-29-matrix",
+    "unchangedFromRevision": "93e39c456323fdc1d0a937b4cd4209cb9ba6280e",
+    "preservedFiles": 24,
+    "indexSha256": "c9787d747f415ec6379f8a69af9c2f25d60128e91c9fe5f316e9663776cced0f"
+  },
+  "finalSuites": [
+    {
+      "directory": "consumer-pin/smoke",
+      "compilerRevision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "fixtureHelperRevision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+      "compileOutcomes": {
+        "passed": 8
+      },
+      "archive": {
+        "path": "consumer-pin/smoke/github-artifact.zip",
+        "bytes": 57224,
+        "sha256": "22a32749bf4c1ebc2f93ed0f0f869450a7cc533e73e4d8347c94fa9f21c63d6e"
+      },
+      "artifactId": 15300566583,
+      "artifactUrl": "https://github.com/CrispStrobe/ack/actions/runs/46235859343/artifacts/15300566583",
+      "metadata": {
+        "path": "consumer-pin/smoke/github-metadata.json",
+        "bytes": 1240,
+        "sha256": "ef55588ee4d0c406494c25801eb1315b9ba8e8f3516060198328a27e612bdffb"
+      },
+      "compileManifest": {
+        "path": "consumer-pin/smoke/manifest.json",
+        "bytes": 10040,
+        "sha256": "5b3c040eab67c3d92378c786546f19c7d86e0ec6892e53f7cc6f5b4d113757a2"
+      },
+      "runtime": {
+        "receipt": {
+          "path": "consumer-pin/smoke/run-manifest.json",
+          "bytes": 10330,
+          "sha256": "f2cb865eaa6f73fcf5fc6c75244bee4c9a555e067798b3f3003b37213e6ea1fe"
+        },
+        "passed": false,
+        "createdAt": "2026-11-29T07:12:16.251Z",
+        "compiler": {
+          "revision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+          "dirty": false,
+          "toolchainSha256": "fa5219c70907d98a0152efae922ddfa16809bd548e84b288dbf1bf170af4844d",
+          "toolchainFileCount": 134
+        },
+        "inputs": {
+          "revision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+          "dirty": false,
+          "sha256": "2c198f95bd12677e5b57a374a550b4865db67ad64b6ab4d9ef28759e8a3d4d72"
+        },
+        "fixtures": {
+          "revision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+          "dirty": false,
+          "sourceDirty": false
+        },
+        "runtimes": {
+          "bwBoard": {
+            "revision": "f9164caa06d037f5709325534861641cc3ddad7f",
+            "dirty": false,
+            "sourceDirty": false
+          },
+          "brickwright": {
+            "revision": "466cac44c91d056f80bb9b310f5cf19c8b20813e",
+            "dirty": false,
+            "sourceDirty": false
+          }
+        },
+        "executionPassed": false,
+        "qualificationFailures": [],
+        "maxSteps": 8000000,
+        "outcomes": {
+          "passed": 6,
+          "failed": 2
+        }
+      }
+    },
+    {
+      "directory": "consumer-pin/basic-for",
+      "compilerRevision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "fixtureHelperRevision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+      "compileOutcomes": {
+        "passed": 12
+      },
+      "archive": {
+        "path": "consumer-pin/basic-for/github-artifact.zip",
+        "bytes": 147401,
+        "sha256": "023363f0e3bce50cb8a239fc6e12b3cf0cf746ed703f115fa3569c9be28bffe4"
+      },
+      "artifactId": 15300152905,
+      "artifactUrl": "https://github.com/CrispStrobe/ack/actions/runs/46235859343/artifacts/15300152905",
+      "metadata": {
+        "path": "consumer-pin/basic-for/github-metadata.json",
+        "bytes": 1241,
+        "sha256": "a413bdece446b2454938a9ed4ae3e8eb0548d2dc9c86e90572a2c77faea5526f"
+      },
+      "compileManifest": {
+        "path": "consumer-pin/basic-for/manifest.json",
+        "bytes": 15203,
+        "sha256": "e68ffa4f819ec5cc67cd98bb4ead296b8c37e057e94ede9ecc9260b751bad808"
+      },
+      "runtime": {
+        "receipt": {
+          "path": "consumer-pin/basic-for/run-manifest.json",
+          "bytes": 17329,
+          "sha256": "6b9e259224affb65d9c7d31fa9dd1de9085b40109f91761bad761299a11d713f"
+        },
+        "passed": false,
+        "createdAt": "2026-11-29T07:12:16.253Z",
+        "compiler": {
+          "revision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+          "dirty": false,
+          "toolchainSha256": "fa5219c70907d98a0152efae922ddfa16809bd548e84b288dbf1bf170af4844d",
+          "toolchainFileCount": 134
+        },
+        "inputs": {
+          "revision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+          "dirty": false,
+          "sha256": "16b1bf4b105c28ebbdde8bb2078dc54580809e95bf2c0822063ae760bbd423f0"
+        },
+        "fixtures": {
+          "revision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+          "dirty": false,
+          "sourceDirty": false
+        },
+        "qualifier": {
+          "revision": "f522a8592a71695e50b4a1da26da2f0d4ceeb777",
+          "dirty": false,
+          "sourceDirty": false,
+          "path": "projects/ack/qualify-basic-for.mjs",
+          "sha256": "3c04d781e5e1a72f5df389cfe5db6d05ae4e0e35a66680f7b6234b0f3d810210",
+          "artifactReaderSha256": "fadc8f4d79c0c976ff6e2fbe7298b8b62d06a3fd5cd8a55b75e2530d17313be2"
+        },
+        "runtimes": {
+          "bwBoard": {
+            "revision": "f9164caa06d037f5709325534861641cc3ddad7f",
+            "dirty": false,
+            "sourceDirty": false
+          },
+          "brickwright": {
+            "revision": "466cac44c91d056f80bb9b310f5cf19c8b20813e",
+            "dirty": false,
+            "sourceDirty": false
+          }
+        },
+        "observationsPassed": false,
+        "regressionPasses": 0,
+        "expectedLimitations": 0,
+        "expectedUnsupported": 2,
+        "qualificationFailures": [],
+        "maxSteps": 8000000,
+        "outcomes": {
+          "failed": 10,
+          "expected-unsupported": 2
+        }
+      }
+    },
+    {
+      "directory": "fork-head/smoke",
+      "compilerRevision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+      "fixtureHelperRevision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+      "compileOutcomes": {
+        "passed": 8
+      },
+      "archive": {
+        "path": "fork-head/smoke/github-artifact.zip",
+        "bytes": 57016,
+        "sha256": "a4daeb08bde7d0c81bd2a866fc3f2b32b55b4b9480a965c948f7e6e46e3131e5"
+      },
+      "artifactId": 15299877054,
+      "artifactUrl": "https://github.com/CrispStrobe/ack/actions/runs/46235859343/artifacts/15299877054",
+      "metadata": {
+        "path": "fork-head/smoke/github-metadata.json",
+        "bytes": 1234,
+        "sha256": "78ff3161166c51b37ddd08c7264a15c4372e7998c3d64cf1eb37b14c4fed8ebe"
+      },
+      "compileManifest": {
+        "path": "fork-head/smoke/manifest.json",
+        "bytes": 9878,
+        "sha256": "9a62945e3387b84830457b30c8197d00b1196046f6a861bc29c31881c81ee7e9"
+      },
+      "runtime": {
+        "receipt": {
+          "path": "fork-head/smoke/run-manifest.json",
+          "bytes": 10138,
+          "sha256": "2cba54a5ba2f8165bf0dffbc5fc91b7f7148fab299decd920df038384448d1bc"
+        },
+        "passed": true,
+        "createdAt": "2026-11-29T07:06:05.527Z",
+        "compiler": {
+          "revision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+          "dirty": false,
+          "toolchainSha256": "3e7e0dfc0b54560f8a3c38eecd27d4ce5b7f011fcaff26e1d27f5b9fb9415298",
+          "toolchainFileCount": 134
+        },
+        "inputs": {
+          "revision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+          "dirty": false,
+          "sha256": "2c198f95bd12677e5b57a374a550b4865db67ad64b6ab4d9ef28759e8a3d4d72"
+        },
+        "fixtures": {
+          "revision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+          "dirty": false,
+          "sourceDirty": false
+        },
+        "runtimes": {
+          "bwBoard": {
+            "revision": "f9164caa06d037f5709325534861641cc3ddad7f",
+            "dirty": false,
+            "sourceDirty": false
+          },
+          "brickwright": {
+            "revision": "466cac44c91d056f80bb9b310f5cf19c8b20813e",
+            "dirty": false,
+            "sourceDirty": false
+          }
+        },
+        "executionPassed": true,
+        "qualificationFailures": [],
+        "maxSteps": 8000000,
+        "outcomes": {
+          "passed": 8
+        }
+      }
+    },
+    {
+      "directory": "fork-head/basic-for",
+      "compilerRevision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+      "fixtureHelperRevision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+      "compileOutcomes": {
+        "passed": 12
+      },
+      "archive": {
+        "path": "fork-head/basic-for/github-artifact.zip",
+        "bytes": 144356,
+        "sha256": "70041f425fa8cff58c89ef0d454c45fec440f6c7ccc12ad96548f964181c3d77"
+      },
+      "artifactId": 15299767284,
+      "artifactUrl": "https://github.com/CrispStrobe/ack/actions/runs/46235859343/artifacts/15299767284",
+      "metadata": {
+        "path": "fork-head/basic-for/github-metadata.json",
+        "bytes": 1235,
+        "sha256": "fb9d473d18e186d5dc5604a211444edf4251c2bfe8dff84bb9f3d6084d3e5158"
+      },
+      "compileManifest": {
+        "path": "fork-head/basic-for/manifest.json",
+        "bytes": 14969,
+        "sha256": "132f1a249de2f812d000e14180718edc5610ba7a3c9b9239fa213d5bab5f6bfa"
+      },
+      "runtime": {
+        "receipt": {
+          "path": "fork-head/basic-for/run-manifest.json",
+          "bytes": 16847,
+          "sha256": "51389fce48e514e754284152c0a15e033f3faf3f457b7200a6d4233671e82f95"
+        },
+        "passed": false,
+        "createdAt": "2026-11-29T07:06:05.541Z",
+        "compiler": {
+          "revision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+          "dirty": false,
+          "toolchainSha256": "3e7e0dfc0b54560f8a3c38eecd27d4ce5b7f011fcaff26e1d27f5b9fb9415298",
+          "toolchainFileCount": 134
+        },
+        "inputs": {
+          "revision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+          "dirty": false,
+          "sha256": "16b1bf4b105c28ebbdde8bb2078dc54580809e95bf2c0822063ae760bbd423f0"
+        },
+        "fixtures": {
+          "revision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+          "dirty": false,
+          "sourceDirty": false
+        },
+        "qualifier": {
+          "revision": "f522a8592a71695e50b4a1da26da2f0d4ceeb777",
+          "dirty": false,
+          "sourceDirty": false,
+          "path": "projects/ack/qualify-basic-for.mjs",
+          "sha256": "3c04d781e5e1a72f5df389cfe5db6d05ae4e0e35a66680f7b6234b0f3d810210",
+          "artifactReaderSha256": "fadc8f4d79c0c976ff6e2fbe7298b8b62d06a3fd5cd8a55b75e2530d17313be2"
+        },
+        "runtimes": {
+          "bwBoard": {
+            "revision": "f9164caa06d037f5709325534861641cc3ddad7f",
+            "dirty": false,
+            "sourceDirty": false
+          },
+          "brickwright": {
+            "revision": "466cac44c91d056f80bb9b310f5cf19c8b20813e",
+            "dirty": false,
+            "sourceDirty": false
+          }
+        },
+        "observationsPassed": false,
+        "regressionPasses": 4,
+        "expectedLimitations": 4,
+        "expectedUnsupported": 2,
+        "qualificationFailures": [],
+        "maxSteps": 8000000,
+        "outcomes": {
+          "regression-pass": 4,
+          "expected-limitation": 4,
+          "failed": 2,
+          "expected-unsupported": 2
+        }
+      }
+    }
+  ],
+  "replays": [
+    {
+      "receipt": {
+        "path": "replays/baseline-consumer-pin.json",
+        "bytes": 10516,
+        "sha256": "f263db2870c535bd3607a16bf1363e74b817ad244870ec68d58ada6f76be6d82"
+      },
+      "passed": false,
+      "createdAt": "2026-11-29T06:47:08.571Z",
+      "compiler": {
+        "revision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+        "dirty": false,
+        "toolchainSha256": "0fc6461c4e11eb9a39cb9f6d66b80748cc0820401847c989b5f28b19fc882558",
+        "toolchainFileCount": 134
+      },
+      "inputs": {
+        "revision": "4c4250cf8b02f724d8565f2fd86846278af1e777",
+        "dirty": false,
+        "sha256": "2c198f95bd12677e5b57a374a550b4865db67ad64b6ab4d9ef28759e8a3d4d72"
+      },
+      "fixtures": {
+        "revision": "4c4250cf8b02f724d8565f2fd86846278af1e777",
+        "dirty": false,
+        "sourceDirty": false
+      },
+      "runtimes": {
+        "bwBoard": {
+          "revision": "7edad380200f800fd42b4fee6c859d1cf908db33",
+          "dirty": false,
+          "sourceDirty": false
+        },
+        "brickwright": {
+          "revision": "466cac44c91d056f80bb9b310f5cf19c8b20813e",
+          "dirty": false,
+          "sourceDirty": false
+        }
+      },
+      "executionPassed": false,
+      "qualificationFailures": [],
+      "maxSteps": 8000000,
+      "outcomes": {
+        "passed": 5,
+        "failed": 3
+      }
+    },
+    {
+      "receipt": {
+        "path": "replays/baseline-fork-head.json",
+        "bytes": 10379,
+        "sha256": "bbfcf841a4b8d57d6d85e534427f4c422b12f3cc46551eb5ff21fc8391c9a729"
+      },
+      "passed": false,
+      "createdAt": "2026-11-29T06:47:08.566Z",
+      "compiler": {
+        "revision": "4c4250cf8b02f724d8565f2fd86846278af1e777",
+        "dirty": false,
+        "toolchainSha256": "ffd2126b1fbdd3f3347006383ecfb5f5b8f0386cf9467712003f21c0c2432808",
+        "toolchainFileCount": 134
+      },
+      "inputs": {
+        "revision": "4c4250cf8b02f724d8565f2fd86846278af1e777",
+        "dirty": false,
+        "sha256": "2c198f95bd12677e5b57a374a550b4865db67ad64b6ab4d9ef28759e8a3d4d72"
+      },
+      "fixtures": {
+        "revision": "4c4250cf8b02f724d8565f2fd86846278af1e777",
+        "dirty": false,
+        "sourceDirty": false
+      },
+      "runtimes": {
+        "bwBoard": {
+          "revision": "7edad380200f800fd42b4fee6c859d1cf908db33",
+          "dirty": false,
+          "sourceDirty": false
+        },
+        "brickwright": {
+          "revision": "466cac44c91d056f80bb9b310f5cf19c8b20813e",
+          "dirty": false,
+          "sourceDirty": false
+        }
+      },
+      "executionPassed": false,
+      "qualificationFailures": [],
+      "maxSteps": 8000000,
+      "outcomes": {
+        "passed": 6,
+        "failed": 2
+      }
+    },
+    {
+      "receipt": {
+        "path": "replays/final-candidate-old-engine.json",
+        "bytes": 10326,
+        "sha256": "3a76b2d3d8e5da13733e2a527356a393657d83d002d472b18636582b734a729f"
+      },
+      "passed": false,
+      "createdAt": "2026-11-29T07:06:05.577Z",
+      "compiler": {
+        "revision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+        "dirty": false,
+        "toolchainSha256": "3e7e0dfc0b54560f8a3c38eecd27d4ce5b7f011fcaff26e1d27f5b9fb9415298",
+        "toolchainFileCount": 134
+      },
+      "inputs": {
+        "revision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+        "dirty": false,
+        "sha256": "2c198f95bd12677e5b57a374a550b4865db67ad64b6ab4d9ef28759e8a3d4d72"
+      },
+      "fixtures": {
+        "revision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+        "dirty": false,
+        "sourceDirty": false
+      },
+      "runtimes": {
+        "bwBoard": {
+          "revision": "7edad380200f800fd42b4fee6c859d1cf908db33",
+          "dirty": false,
+          "sourceDirty": false
+        },
+        "brickwright": {
+          "revision": "466cac44c91d056f80bb9b310f5cf19c8b20813e",
+          "dirty": false,
+          "sourceDirty": false
+        }
+      },
+      "executionPassed": false,
+      "qualificationFailures": [],
+      "maxSteps": 8000000,
+      "outcomes": {
+        "passed": 7,
+        "failed": 1
+      }
+    },
+    {
+      "receipt": {
+        "path": "replays/historical-repaired.json",
+        "bytes": 4147,
+        "sha256": "5582121089b5fc073f246798c7dcd20b62872233092797e6ac79022561996d42"
+      },
+      "passed": true,
+      "createdAt": "2026-11-29T06:55:49.895Z",
+      "compiler": {
+        "revision": "7afa32a0a0f13e865fa2e8104e442689005cd627"
+      },
+      "runner": {
+        "repository": "https://github.com/CrispStrobe/bw-board",
+        "revision": "f9164caa06d037f5709325534861641cc3ddad7f",
+        "sourceDirty": false,
+        "machine": "DOSBOX8086_XT",
+        "variant": "8086",
+        "maxSteps": 6000000,
+        "files": [
+          {
+            "path": "src/i8086-machine.js",
+            "sha256": "7cf7fdf4e6de451071809e32e128aa0ac663524eaf8b2e08581780b0ec4f167c"
+          },
+          {
+            "path": "src/i8086-dos.js",
+            "sha256": "b92b0e02dbea1188dfd7dab8a8c85e10cff69a4e93e9a2edfac7b74f371f8851"
+          }
+        ],
+        "reproduce": {
+          "cwd": "bw-board checkout at runner.revision",
+          "command": "node scripts/run-dos.mjs /path/to/brickwright-media-lab/projects/ack/ARTIFACT --preset xt --variant 8086 --max 6000000",
+          "artifacts": [
+            "sieve.com",
+            "fact.com",
+            "sievemod.com"
+          ]
+        }
+      },
+      "outcomes": {
+        "passed": 3
+      }
+    },
+    {
+      "receipt": {
+        "path": "replays/repaired-engine-consumer-pin.json",
+        "bytes": 10330,
+        "sha256": "7b7ed3772789623ed8d07339de25ebe2828a2ddc031cd87e992b90e298f290af"
+      },
+      "passed": false,
+      "createdAt": "2026-11-29T06:54:26.962Z",
+      "compiler": {
+        "revision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+        "dirty": false,
+        "toolchainSha256": "0fc6461c4e11eb9a39cb9f6d66b80748cc0820401847c989b5f28b19fc882558",
+        "toolchainFileCount": 134
+      },
+      "inputs": {
+        "revision": "4c4250cf8b02f724d8565f2fd86846278af1e777",
+        "dirty": false,
+        "sha256": "2c198f95bd12677e5b57a374a550b4865db67ad64b6ab4d9ef28759e8a3d4d72"
+      },
+      "fixtures": {
+        "revision": "4c4250cf8b02f724d8565f2fd86846278af1e777",
+        "dirty": false,
+        "sourceDirty": false
+      },
+      "runtimes": {
+        "bwBoard": {
+          "revision": "f9164caa06d037f5709325534861641cc3ddad7f",
+          "dirty": false,
+          "sourceDirty": false
+        },
+        "brickwright": {
+          "revision": "466cac44c91d056f80bb9b310f5cf19c8b20813e",
+          "dirty": false,
+          "sourceDirty": false
+        }
+      },
+      "executionPassed": false,
+      "qualificationFailures": [],
+      "maxSteps": 8000000,
+      "outcomes": {
+        "passed": 6,
+        "failed": 2
+      }
+    },
+    {
+      "receipt": {
+        "path": "replays/repaired-engine-fork-head.json",
+        "bytes": 10193,
+        "sha256": "6c351a6910a6a18eb6be675df32fc323f4997a2212ee1c0b56266534f9a51862"
+      },
+      "passed": false,
+      "createdAt": "2026-11-29T06:54:26.951Z",
+      "compiler": {
+        "revision": "4c4250cf8b02f724d8565f2fd86846278af1e777",
+        "dirty": false,
+        "toolchainSha256": "ffd2126b1fbdd3f3347006383ecfb5f5b8f0386cf9467712003f21c0c2432808",
+        "toolchainFileCount": 134
+      },
+      "inputs": {
+        "revision": "4c4250cf8b02f724d8565f2fd86846278af1e777",
+        "dirty": false,
+        "sha256": "2c198f95bd12677e5b57a374a550b4865db67ad64b6ab4d9ef28759e8a3d4d72"
+      },
+      "fixtures": {
+        "revision": "4c4250cf8b02f724d8565f2fd86846278af1e777",
+        "dirty": false,
+        "sourceDirty": false
+      },
+      "runtimes": {
+        "bwBoard": {
+          "revision": "f9164caa06d037f5709325534861641cc3ddad7f",
+          "dirty": false,
+          "sourceDirty": false
+        },
+        "brickwright": {
+          "revision": "466cac44c91d056f80bb9b310f5cf19c8b20813e",
+          "dirty": false,
+          "sourceDirty": false
+        }
+      },
+      "executionPassed": false,
+      "qualificationFailures": [],
+      "maxSteps": 8000000,
+      "outcomes": {
+        "passed": 7,
+        "failed": 1
+      }
+    }
+  ],
+  "firstAttempt": {
+    "retainedFailure": {
+      "schemaVersion": 1,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "runId": 46235449798,
+      "event": "pull_request",
+      "headRevision": "47e9d2b1035ed8780bd4f8a1226bfc488579584c",
+      "checkoutRevision": "e80e9977242643bc6f061a19fb0d247b1da077b9",
+      "artifactId": 15299558460,
+      "artifactName": "ack-basic-for-consumer-pin-e80e9977242643bc6f061a19fb0d247b1da077b9",
+      "archiveBytes": 102449,
+      "archiveSha256": "ec4b1b8ee90bf96314d374b2d3ad9353ed898a85f3417ccd67fd6912ef555ace",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46235449798",
+      "diagnosis": "ACK treats a colon inside REM as a statement separator; line 10 of the new overflow diagnostic was therefore rejected. All four overflow compiles failed; all eight other BASIC FOR suite compiles passed. No guest execution claim is made for this failed attempt.",
+      "correctionRevision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+      "correction": "Only the REM comment in examples/brickwright/basic-for-overflow.bas changed. Compiler, helper, executable diagnostic statements and expected oracle are unchanged."
+    },
+    "candidateSuites": [
+      {
+        "directory": "first-attempt/candidate/smoke",
+        "compilerRevision": "47e9d2b1035ed8780bd4f8a1226bfc488579584c",
+        "fixtureHelperRevision": "47e9d2b1035ed8780bd4f8a1226bfc488579584c",
+        "compileOutcomes": {
+          "passed": 8
+        },
+        "archive": {
+          "path": "first-attempt/candidate/smoke/github-artifact.zip",
+          "bytes": 57018,
+          "sha256": "56502e23c313faccd2ea3f54ae2cfa800b5a475347b7e9b231df38a178bb7113"
+        },
+        "artifactId": 15300575527,
+        "artifactUrl": "https://github.com/CrispStrobe/ack/actions/runs/46235446666/artifacts/15300575527",
+        "metadata": {
+          "path": "first-attempt/candidate/smoke/github-metadata.json",
+          "bytes": 1234,
+          "sha256": "598a206ef8bfd8316149bb03a8f6a20af246606cd86060ae94bc8a118146cc47"
+        },
+        "compileManifest": {
+          "path": "first-attempt/candidate/smoke/manifest.json",
+          "bytes": 9878,
+          "sha256": "a634a7ea2347a66dd0087d9ded1874a1bd476468008edc190a664e45eb1c8dc3"
+        },
+        "runtime": {
+          "receipt": {
+            "path": "first-attempt/candidate/smoke/run-manifest.json",
+            "bytes": 10138,
+            "sha256": "1abddd925c5d9d31202eddf073f49185df061926f14dbf65d1fe15079dd3804d"
+          },
+          "passed": true,
+          "createdAt": "2026-11-29T07:05:06.881Z",
+          "compiler": {
+            "revision": "47e9d2b1035ed8780bd4f8a1226bfc488579584c",
+            "dirty": false,
+            "toolchainSha256": "1a4413f520724bd1fccfdb1318433b31fe27a6d1a8dbfbb1d76038186c5c88ee",
+            "toolchainFileCount": 134
+          },
+          "inputs": {
+            "revision": "47e9d2b1035ed8780bd4f8a1226bfc488579584c",
+            "dirty": false,
+            "sha256": "2c198f95bd12677e5b57a374a550b4865db67ad64b6ab4d9ef28759e8a3d4d72"
+          },
+          "fixtures": {
+            "revision": "47e9d2b1035ed8780bd4f8a1226bfc488579584c",
+            "dirty": false,
+            "sourceDirty": false
+          },
+          "runtimes": {
+            "bwBoard": {
+              "revision": "f9164caa06d037f5709325534861641cc3ddad7f",
+              "dirty": false,
+              "sourceDirty": false
+            },
+            "brickwright": {
+              "revision": "466cac44c91d056f80bb9b310f5cf19c8b20813e",
+              "dirty": false,
+              "sourceDirty": false
+            }
+          },
+          "executionPassed": true,
+          "qualificationFailures": [],
+          "maxSteps": 8000000,
+          "outcomes": {
+            "passed": 8
+          }
+        }
+      },
+      {
+        "directory": "first-attempt/candidate/basic-for",
+        "compilerRevision": "47e9d2b1035ed8780bd4f8a1226bfc488579584c",
+        "fixtureHelperRevision": "47e9d2b1035ed8780bd4f8a1226bfc488579584c",
+        "compileOutcomes": {
+          "passed": 8,
+          "failed": 4
+        },
+        "archive": {
+          "path": "first-attempt/candidate/basic-for/github-artifact.zip",
+          "bytes": 99878,
+          "sha256": "f0a4f8d63b1ba320f5f036a036f9a2d0392f3db748d13472a516b8a6dc9b1d01"
+        },
+        "artifactId": 15299504558,
+        "artifactUrl": "https://github.com/CrispStrobe/ack/actions/runs/46235446666/artifacts/15299504558",
+        "metadata": {
+          "path": "first-attempt/candidate/basic-for/github-metadata.json",
+          "bytes": 2803,
+          "sha256": "aac5f913a37d39af1591115fc164a7063bd204ce76d1fbb709a1aa41965ad452"
+        },
+        "compileManifest": {
+          "path": "first-attempt/candidate/basic-for/manifest.json",
+          "bytes": 15197,
+          "sha256": "cefd5293a5d3683b5117cf06c448d521e4f68dd95f0ff4e711b8d3babbb5c496"
+        },
+        "runtime": {
+          "receipt": {
+            "path": "first-attempt/candidate/basic-for/run-manifest.json",
+            "bytes": 14695,
+            "sha256": "59911b36064acd0b65917f0fe22a126cebda9450a26dbea235f0d1059d9b5a5e"
+          },
+          "passed": false,
+          "createdAt": "2026-11-29T07:05:06.881Z",
+          "compiler": {
+            "revision": "47e9d2b1035ed8780bd4f8a1226bfc488579584c",
+            "dirty": false,
+            "toolchainSha256": "1a4413f520724bd1fccfdb1318433b31fe27a6d1a8dbfbb1d76038186c5c88ee",
+            "toolchainFileCount": 134
+          },
+          "inputs": {
+            "revision": "47e9d2b1035ed8780bd4f8a1226bfc488579584c",
+            "dirty": false,
+            "sha256": "af3d03b89aafb3e0e58d422af628f97a4c40dd4b2665a8680047401b39ea7d9b"
+          },
+          "fixtures": {
+            "revision": "47e9d2b1035ed8780bd4f8a1226bfc488579584c",
+            "dirty": false,
+            "sourceDirty": false
+          },
+          "qualifier": {
+            "revision": "f522a8592a71695e50b4a1da26da2f0d4ceeb777",
+            "dirty": false,
+            "sourceDirty": false,
+            "path": "projects/ack/qualify-basic-for.mjs",
+            "sha256": "3c04d781e5e1a72f5df389cfe5db6d05ae4e0e35a66680f7b6234b0f3d810210",
+            "artifactReaderSha256": "fadc8f4d79c0c976ff6e2fbe7298b8b62d06a3fd5cd8a55b75e2530d17313be2"
+          },
+          "runtimes": {
+            "bwBoard": {
+              "revision": "f9164caa06d037f5709325534861641cc3ddad7f",
+              "dirty": false,
+              "sourceDirty": false
+            },
+            "brickwright": {
+              "revision": "466cac44c91d056f80bb9b310f5cf19c8b20813e",
+              "dirty": false,
+              "sourceDirty": false
+            }
+          },
+          "observationsPassed": false,
+          "regressionPasses": 4,
+          "expectedLimitations": 0,
+          "expectedUnsupported": 2,
+          "qualificationFailures": [],
+          "maxSteps": 8000000,
+          "outcomes": {
+            "regression-pass": 4,
+            "blocked": 4,
+            "failed": 2,
+            "expected-unsupported": 2
+          }
+        }
+      }
+    ],
+    "preservedRatherThanReplaced": true
+  },
+  "diagnostics": {
+    "directory": "diagnostics",
+    "standaloneQualificationChanged": false,
+    "description": "Bounded read-only traces distinguish the retained DATA sidecar dependency and the absent DOS floating-point coprocessor; mounted sidecars are explicit diagnostic controls."
+  },
+  "engineCiGate": {
+    "revision": "f9164caa06d037f5709325534861641cc3ddad7f",
+    "fullTestRun": "https://github.com/CrispStrobe/bw-board/actions/runs/46235523453",
+    "conclusion": "failure",
+    "diagnosisDirectory": "diagnostics/engine-ci",
+    "sameFocusedFailureReproducedOnBaseline": "7edad380200f800fd42b4fee6c859d1cf908db33",
+    "unrelatedFailure": "Analog PNP+NPN relaxation pair: transient-solve-not-converged at 718 ms",
+    "thoroughCorpusVectorRun": "https://github.com/CrispStrobe/bw-board/actions/runs/46235630219",
+    "thoroughCorpusVectorConclusion": "success",
+    "harrisRun": "https://github.com/CrispStrobe/bw-board/actions/runs/46235630192",
+    "harrisConclusion": "success",
+    "gateBypassed": false
+  },
+  "license": {
+    "runtimeNotices": "../../COPYING.ACK",
+    "sha256": "9cd72a06dabcb75ce3a80d255ba37c507d43fa781e84780467e5c0b7d57eab02"
+  },
+  "payloads": [
+    {
+      "path": "README.md",
+      "bytes": 14037,
+      "sha256": "54573d6065eb1ef9b548a2094c53be7de12d208839c508e713f98a8fdc866e0f"
+    },
+    {
+      "path": "consumer-pin/basic-for/cpm/floating-for-optimized.com",
+      "bytes": 22229,
+      "sha256": "6691db295f184495d6fd6763e4bfa756a3c3ca77363e1c1a35b30e576c64e6c9"
+    },
+    {
+      "path": "consumer-pin/basic-for/cpm/floating-for-unoptimized.com",
+      "bytes": 22241,
+      "sha256": "c710191ba6a3626acca65393f7ee18d565a8538fed4dfb24d48d35f1402a6574"
+    },
+    {
+      "path": "consumer-pin/basic-for/cpm/integer-for-optimized.com",
+      "bytes": 24999,
+      "sha256": "919ffa332747f0b892d1f7bcb6214fbc265540659a27d6d96cba28ae5dbb59e7"
+    },
+    {
+      "path": "consumer-pin/basic-for/cpm/integer-for-overflow-optimized.com",
+      "bytes": 19561,
+      "sha256": "2615e2cae672e645445bb6fb2f73975884523b0e6767aa365e585b138f544767"
+    },
+    {
+      "path": "consumer-pin/basic-for/cpm/integer-for-overflow-unoptimized.com",
+      "bytes": 19567,
+      "sha256": "398b3b9dbd8d941bb0726fa5c5a97dd087aacbd85bca0322a1a759799e601dd6"
+    },
+    {
+      "path": "consumer-pin/basic-for/cpm/integer-for-unoptimized.com",
+      "bytes": 25053,
+      "sha256": "66ab0a02956d43b8d8f9b097438094ab1ebd177f261142431a67a787c74f625b"
+    },
+    {
+      "path": "consumer-pin/basic-for/github-artifact.zip",
+      "bytes": 147401,
+      "sha256": "023363f0e3bce50cb8a239fc6e12b3cf0cf746ed703f115fa3569c9be28bffe4"
+    },
+    {
+      "path": "consumer-pin/basic-for/github-metadata.json",
+      "bytes": 1241,
+      "sha256": "a413bdece446b2454938a9ed4ae3e8eb0548d2dc9c86e90572a2c77faea5526f"
+    },
+    {
+      "path": "consumer-pin/basic-for/manifest.json",
+      "bytes": 15203,
+      "sha256": "e68ffa4f819ec5cc67cd98bb4ead296b8c37e057e94ede9ecc9260b751bad808"
+    },
+    {
+      "path": "consumer-pin/basic-for/msdos86/floating-for-optimized.com",
+      "bytes": 22120,
+      "sha256": "0a6f221367f01d404077364857eba30aafc91ae6ea956a3b26b257199890e626"
+    },
+    {
+      "path": "consumer-pin/basic-for/msdos86/floating-for-unoptimized.com",
+      "bytes": 22120,
+      "sha256": "e4081093210340f2e55d1d72e2db74ca3d96a6e4094d696bc87016789807d8ce"
+    },
+    {
+      "path": "consumer-pin/basic-for/msdos86/integer-for-optimized.com",
+      "bytes": 25404,
+      "sha256": "4629417caaf72c6025514bb90bfcbfddb3623b63f9822ce26935420a7e7cb7b5"
+    },
+    {
+      "path": "consumer-pin/basic-for/msdos86/integer-for-overflow-optimized.com",
+      "bytes": 20398,
+      "sha256": "4a3e50bfb6ca4847b304f382ed9fc19509f512e863b15538a5e858bb51bafedf"
+    },
+    {
+      "path": "consumer-pin/basic-for/msdos86/integer-for-overflow-unoptimized.com",
+      "bytes": 20398,
+      "sha256": "ed6483ef2f39540a6bfeb9b1db26e631e73920fe60cf13700b091d072975d4e6"
+    },
+    {
+      "path": "consumer-pin/basic-for/msdos86/integer-for-unoptimized.com",
+      "bytes": 25404,
+      "sha256": "7817580dd4189c29b7e26cce690725899fe203fa7ae104a70994b8d325b1bc7a"
+    },
+    {
+      "path": "consumer-pin/basic-for/run-manifest.json",
+      "bytes": 17329,
+      "sha256": "6b9e259224affb65d9c7d31fa9dd1de9085b40109f91761bad761299a11d713f"
+    },
+    {
+      "path": "consumer-pin/smoke/cpm/basic.com",
+      "bytes": 19119,
+      "sha256": "ca5cf26281b98c37862fa9e92c322dc8167d02a639a9e8c542fdc7840f21e0c1"
+    },
+    {
+      "path": "consumer-pin/smoke/cpm/c.com",
+      "bytes": 5659,
+      "sha256": "43bfbc1c9c15f6edf3ecd8e4b49338d96b8c1183d2b1bc56bc1c65cd648008fb"
+    },
+    {
+      "path": "consumer-pin/smoke/cpm/modula2.com",
+      "bytes": 26239,
+      "sha256": "da211e4057d500476307f26b34e4e9956c77312fd55da5d4fe61a4fe1d6ee593"
+    },
+    {
+      "path": "consumer-pin/smoke/cpm/pascal.com",
+      "bytes": 5202,
+      "sha256": "0c91df8b7d2c272118d82b0443adf2c8604ea5908b33740f98a10b7cd7e6a276"
+    },
+    {
+      "path": "consumer-pin/smoke/github-artifact.zip",
+      "bytes": 57224,
+      "sha256": "22a32749bf4c1ebc2f93ed0f0f869450a7cc533e73e4d8347c94fa9f21c63d6e"
+    },
+    {
+      "path": "consumer-pin/smoke/github-metadata.json",
+      "bytes": 1240,
+      "sha256": "ef55588ee4d0c406494c25801eb1315b9ba8e8f3516060198328a27e612bdffb"
+    },
+    {
+      "path": "consumer-pin/smoke/manifest.json",
+      "bytes": 10040,
+      "sha256": "5b3c040eab67c3d92378c786546f19c7d86e0ec6892e53f7cc6f5b4d113757a2"
+    },
+    {
+      "path": "consumer-pin/smoke/msdos86/basic.com",
+      "bytes": 19992,
+      "sha256": "aa0e4098a89c2ce65fe1fb0c1717f93de62982ab1b48a4292aaf20a461c69b9d"
+    },
+    {
+      "path": "consumer-pin/smoke/msdos86/c.com",
+      "bytes": 3088,
+      "sha256": "56582d5d5333e0bd626fdf032ac0813be896de0ef927dc9955ac7807b617b0d1"
+    },
+    {
+      "path": "consumer-pin/smoke/msdos86/modula2.com",
+      "bytes": 18462,
+      "sha256": "5090a64043a139af08f9ef2b57e53ac7d3abb265c806f5cb92c04b311f7e13f3"
+    },
+    {
+      "path": "consumer-pin/smoke/msdos86/pascal.com",
+      "bytes": 3858,
+      "sha256": "3e695ac41792bc0d34f32312e537788a4161667dff6696ff85efb9ff8412c4b4"
+    },
+    {
+      "path": "consumer-pin/smoke/run-manifest.json",
+      "bytes": 10330,
+      "sha256": "f2cb865eaa6f73fcf5fc6c75244bee4c9a555e067798b3f3003b37213e6ea1fe"
+    },
+    {
+      "path": "diagnostics/README.md",
+      "bytes": 4396,
+      "sha256": "8af865e20b2e8cecbd2cd096501f96340137f79e1db1facef0d66be38c3c3c51"
+    },
+    {
+      "path": "diagnostics/diagnose-dos-basic-data.mjs",
+      "bytes": 8964,
+      "sha256": "e471d5796182de7ca762c3aee47c88c156e19e70ec97ecd80e218a94d930ef69"
+    },
+    {
+      "path": "diagnostics/diagnose-dos-basic-floating-final.mjs",
+      "bytes": 17879,
+      "sha256": "130b61af8b42767ef98dc54fe50c68e7e4cfea6f71de5fc180b7d34411c2d159"
+    },
+    {
+      "path": "diagnostics/dos-basic-data-trace.json",
+      "bytes": 6841,
+      "sha256": "7d4a942a96211779bf64a0249b0af49796de62984cb7f0523dfc8af04d0caf36"
+    },
+    {
+      "path": "diagnostics/dos-basic-floating-final-diagnosis.md",
+      "bytes": 9722,
+      "sha256": "d105a62cd07ef994f48aa669cd3dd436e26afa6110f726fb8b892fb29c14b359"
+    },
+    {
+      "path": "diagnostics/dos-basic-floating-final-source-chain.json",
+      "bytes": 12443,
+      "sha256": "8e30e1fed0aa875c5f3a3ce0ff7f628ced40534357bdfc61593a217260f253e6"
+    },
+    {
+      "path": "diagnostics/dos-basic-floating-final-trace.json",
+      "bytes": 73498,
+      "sha256": "cfec611578192c6f301e474bab221caa81780982abad9bcced7d482f71ca4461"
+    },
+    {
+      "path": "diagnostics/engine-ci/README.md",
+      "bytes": 3638,
+      "sha256": "9a1231a6c44f14d277a6350d2884ce0c724f5dec189850f1d4c75771a5ca8885"
+    },
+    {
+      "path": "diagnostics/engine-ci/baseline-solver-replay.log",
+      "bytes": 1197,
+      "sha256": "99160834f62e6d1f93690601c6d131973fafb28c9461796f8551c971dbe013c0"
+    },
+    {
+      "path": "diagnostics/engine-ci/candidate-solver-replay.log",
+      "bytes": 1198,
+      "sha256": "fb3e76fca028402d386f7e4f0e2233ba15ede6320dea0e4f89823580c62903e1"
+    },
+    {
+      "path": "diagnostics/engine-ci/failure-comparison.json",
+      "bytes": 4202,
+      "sha256": "c6b4142d107b756d43cb0868541e4fc420e5105dd94ce3eb5a9fe4e6fb8bfc61"
+    },
+    {
+      "path": "diagnostics/engine-ci/github-metadata.json",
+      "bytes": 973,
+      "sha256": "8a81ad0d60b195085b28abe1c44e54e570440937283ec4f556d4486378326afc"
+    },
+    {
+      "path": "diagnostics/engine-ci/hosted-excerpt.txt",
+      "bytes": 3295,
+      "sha256": "01b6f6df543987f33d06a148d5261e81f3da30ae0aa8b4636b1aa5e08814dbb3"
+    },
+    {
+      "path": "first-attempt/candidate/basic-for/cpm/floating-for-optimized.com",
+      "bytes": 21921,
+      "sha256": "c5de3db88f0e9ff00a2b7d8adda61db9a17bc06c3ef8911713768fd1a2c7287d"
+    },
+    {
+      "path": "first-attempt/candidate/basic-for/cpm/floating-for-unoptimized.com",
+      "bytes": 21941,
+      "sha256": "28febd754365d0b9f3afb2dbc45dd8a87dc02e50e6a2581cde5eac14b4cb4b35"
+    },
+    {
+      "path": "first-attempt/candidate/basic-for/cpm/integer-for-optimized.com",
+      "bytes": 22579,
+      "sha256": "735c1b5ef6925562c475d1c3824b5a7713a64634125cf3e39ff97124eb68b5a1"
+    },
+    {
+      "path": "first-attempt/candidate/basic-for/cpm/integer-for-unoptimized.com",
+      "bytes": 22711,
+      "sha256": "5e94bb2e2d256b1ad224a516e535715184bc341ccc6ad5f2623cf085247f332a"
+    },
+    {
+      "path": "first-attempt/candidate/basic-for/github-artifact.zip",
+      "bytes": 99878,
+      "sha256": "f0a4f8d63b1ba320f5f036a036f9a2d0392f3db748d13472a516b8a6dc9b1d01"
+    },
+    {
+      "path": "first-attempt/candidate/basic-for/github-metadata.json",
+      "bytes": 2803,
+      "sha256": "aac5f913a37d39af1591115fc164a7063bd204ce76d1fbb709a1aa41965ad452"
+    },
+    {
+      "path": "first-attempt/candidate/basic-for/manifest.json",
+      "bytes": 15197,
+      "sha256": "cefd5293a5d3683b5117cf06c448d521e4f68dd95f0ff4e711b8d3babbb5c496"
+    },
+    {
+      "path": "first-attempt/candidate/basic-for/msdos86/floating-for-optimized.com",
+      "bytes": 22152,
+      "sha256": "5ee10bd3a121479b251609d322bf831c02d6276a542b6758ad955358b643893c"
+    },
+    {
+      "path": "first-attempt/candidate/basic-for/msdos86/floating-for-unoptimized.com",
+      "bytes": 22152,
+      "sha256": "5ee10bd3a121479b251609d322bf831c02d6276a542b6758ad955358b643893c"
+    },
+    {
+      "path": "first-attempt/candidate/basic-for/msdos86/integer-for-optimized.com",
+      "bytes": 23376,
+      "sha256": "f539675ccc2ab4bf6496b9b831d258fcf397b1cae17979dde2fca0414a20c480"
+    },
+    {
+      "path": "first-attempt/candidate/basic-for/msdos86/integer-for-unoptimized.com",
+      "bytes": 23376,
+      "sha256": "f539675ccc2ab4bf6496b9b831d258fcf397b1cae17979dde2fca0414a20c480"
+    },
+    {
+      "path": "first-attempt/candidate/basic-for/run-manifest.json",
+      "bytes": 14695,
+      "sha256": "59911b36064acd0b65917f0fe22a126cebda9450a26dbea235f0d1059d9b5a5e"
+    },
+    {
+      "path": "first-attempt/candidate/smoke/cpm/basic.com",
+      "bytes": 18703,
+      "sha256": "4dd549f62abcd3157870865b3db81567830294c9b030fc7f630164b9b407a28c"
+    },
+    {
+      "path": "first-attempt/candidate/smoke/cpm/c.com",
+      "bytes": 5686,
+      "sha256": "bc31fdf2856775a6e9c08e3d1e7aec4f4b60913ddde438d40528833c367e9063"
+    },
+    {
+      "path": "first-attempt/candidate/smoke/cpm/modula2.com",
+      "bytes": 26239,
+      "sha256": "da211e4057d500476307f26b34e4e9956c77312fd55da5d4fe61a4fe1d6ee593"
+    },
+    {
+      "path": "first-attempt/candidate/smoke/cpm/pascal.com",
+      "bytes": 5202,
+      "sha256": "0c91df8b7d2c272118d82b0443adf2c8604ea5908b33740f98a10b7cd7e6a276"
+    },
+    {
+      "path": "first-attempt/candidate/smoke/github-artifact.zip",
+      "bytes": 57018,
+      "sha256": "56502e23c313faccd2ea3f54ae2cfa800b5a475347b7e9b231df38a178bb7113"
+    },
+    {
+      "path": "first-attempt/candidate/smoke/github-metadata.json",
+      "bytes": 1234,
+      "sha256": "598a206ef8bfd8316149bb03a8f6a20af246606cd86060ae94bc8a118146cc47"
+    },
+    {
+      "path": "first-attempt/candidate/smoke/manifest.json",
+      "bytes": 9878,
+      "sha256": "a634a7ea2347a66dd0087d9ded1874a1bd476468008edc190a664e45eb1c8dc3"
+    },
+    {
+      "path": "first-attempt/candidate/smoke/msdos86/basic.com",
+      "bytes": 20002,
+      "sha256": "675cb2ef7f61321af8f4903fe22877b48b34f97c2e185698c9e95aca2580ef9b"
+    },
+    {
+      "path": "first-attempt/candidate/smoke/msdos86/c.com",
+      "bytes": 3096,
+      "sha256": "30d642bf5b33fb81d39a0697c4e3ba13c89d74ad54fb204d5b58878c67ab1ac9"
+    },
+    {
+      "path": "first-attempt/candidate/smoke/msdos86/modula2.com",
+      "bytes": 18462,
+      "sha256": "5090a64043a139af08f9ef2b57e53ac7d3abb265c806f5cb92c04b311f7e13f3"
+    },
+    {
+      "path": "first-attempt/candidate/smoke/msdos86/pascal.com",
+      "bytes": 3858,
+      "sha256": "3e695ac41792bc0d34f32312e537788a4161667dff6696ff85efb9ff8412c4b4"
+    },
+    {
+      "path": "first-attempt/candidate/smoke/run-manifest.json",
+      "bytes": 10138,
+      "sha256": "1abddd925c5d9d31202eddf073f49185df061926f14dbf65d1fe15079dd3804d"
+    },
+    {
+      "path": "first-attempt/github-artifact.zip",
+      "bytes": 102449,
+      "sha256": "ec4b1b8ee90bf96314d374b2d3ad9353ed898a85f3417ccd67fd6912ef555ace"
+    },
+    {
+      "path": "first-attempt/manifest.json",
+      "bytes": 15431,
+      "sha256": "bc1f19138cf37a414916196fd18b934ca46f3b208acf09d7d86748c50d89873a"
+    },
+    {
+      "path": "first-attempt/provenance.json",
+      "bytes": 1090,
+      "sha256": "d04df97297475e64c8fe2c3bb1c70bc10525e436498e27f4f7ca5d5bd2259878"
+    },
+    {
+      "path": "fork-head/basic-for/cpm/floating-for-optimized.com",
+      "bytes": 21921,
+      "sha256": "c5de3db88f0e9ff00a2b7d8adda61db9a17bc06c3ef8911713768fd1a2c7287d"
+    },
+    {
+      "path": "fork-head/basic-for/cpm/floating-for-unoptimized.com",
+      "bytes": 21941,
+      "sha256": "28febd754365d0b9f3afb2dbc45dd8a87dc02e50e6a2581cde5eac14b4cb4b35"
+    },
+    {
+      "path": "fork-head/basic-for/cpm/integer-for-optimized.com",
+      "bytes": 22579,
+      "sha256": "735c1b5ef6925562c475d1c3824b5a7713a64634125cf3e39ff97124eb68b5a1"
+    },
+    {
+      "path": "fork-head/basic-for/cpm/integer-for-overflow-optimized.com",
+      "bytes": 19019,
+      "sha256": "70b2df5cb39aeda8180d01f207678b1c305b507cfa288a653f400bc20afc33be"
+    },
+    {
+      "path": "fork-head/basic-for/cpm/integer-for-overflow-unoptimized.com",
+      "bytes": 19033,
+      "sha256": "1ab7d0c947b54c8d67961ec835e4d3172de00f35c1691c08b8ee0c96691f0653"
+    },
+    {
+      "path": "fork-head/basic-for/cpm/integer-for-unoptimized.com",
+      "bytes": 22711,
+      "sha256": "5e94bb2e2d256b1ad224a516e535715184bc341ccc6ad5f2623cf085247f332a"
+    },
+    {
+      "path": "fork-head/basic-for/github-artifact.zip",
+      "bytes": 144356,
+      "sha256": "70041f425fa8cff58c89ef0d454c45fec440f6c7ccc12ad96548f964181c3d77"
+    },
+    {
+      "path": "fork-head/basic-for/github-metadata.json",
+      "bytes": 1235,
+      "sha256": "fb9d473d18e186d5dc5604a211444edf4251c2bfe8dff84bb9f3d6084d3e5158"
+    },
+    {
+      "path": "fork-head/basic-for/manifest.json",
+      "bytes": 14969,
+      "sha256": "132f1a249de2f812d000e14180718edc5610ba7a3c9b9239fa213d5bab5f6bfa"
+    },
+    {
+      "path": "fork-head/basic-for/msdos86/floating-for-optimized.com",
+      "bytes": 22152,
+      "sha256": "5ee10bd3a121479b251609d322bf831c02d6276a542b6758ad955358b643893c"
+    },
+    {
+      "path": "fork-head/basic-for/msdos86/floating-for-unoptimized.com",
+      "bytes": 22152,
+      "sha256": "5ee10bd3a121479b251609d322bf831c02d6276a542b6758ad955358b643893c"
+    },
+    {
+      "path": "fork-head/basic-for/msdos86/integer-for-optimized.com",
+      "bytes": 23376,
+      "sha256": "f539675ccc2ab4bf6496b9b831d258fcf397b1cae17979dde2fca0414a20c480"
+    },
+    {
+      "path": "fork-head/basic-for/msdos86/integer-for-overflow-optimized.com",
+      "bytes": 20292,
+      "sha256": "c195bf6ef5f3f614db7c39fc2c626bb1ee4643b6db72a9269c3daf423bcde0aa"
+    },
+    {
+      "path": "fork-head/basic-for/msdos86/integer-for-overflow-unoptimized.com",
+      "bytes": 20292,
+      "sha256": "c195bf6ef5f3f614db7c39fc2c626bb1ee4643b6db72a9269c3daf423bcde0aa"
+    },
+    {
+      "path": "fork-head/basic-for/msdos86/integer-for-unoptimized.com",
+      "bytes": 23376,
+      "sha256": "f539675ccc2ab4bf6496b9b831d258fcf397b1cae17979dde2fca0414a20c480"
+    },
+    {
+      "path": "fork-head/basic-for/run-manifest.json",
+      "bytes": 16847,
+      "sha256": "51389fce48e514e754284152c0a15e033f3faf3f457b7200a6d4233671e82f95"
+    },
+    {
+      "path": "fork-head/smoke/cpm/basic.com",
+      "bytes": 18703,
+      "sha256": "4dd549f62abcd3157870865b3db81567830294c9b030fc7f630164b9b407a28c"
+    },
+    {
+      "path": "fork-head/smoke/cpm/c.com",
+      "bytes": 5686,
+      "sha256": "bc31fdf2856775a6e9c08e3d1e7aec4f4b60913ddde438d40528833c367e9063"
+    },
+    {
+      "path": "fork-head/smoke/cpm/modula2.com",
+      "bytes": 26239,
+      "sha256": "da211e4057d500476307f26b34e4e9956c77312fd55da5d4fe61a4fe1d6ee593"
+    },
+    {
+      "path": "fork-head/smoke/cpm/pascal.com",
+      "bytes": 5202,
+      "sha256": "0c91df8b7d2c272118d82b0443adf2c8604ea5908b33740f98a10b7cd7e6a276"
+    },
+    {
+      "path": "fork-head/smoke/github-artifact.zip",
+      "bytes": 57016,
+      "sha256": "a4daeb08bde7d0c81bd2a866fc3f2b32b55b4b9480a965c948f7e6e46e3131e5"
+    },
+    {
+      "path": "fork-head/smoke/github-metadata.json",
+      "bytes": 1234,
+      "sha256": "78ff3161166c51b37ddd08c7264a15c4372e7998c3d64cf1eb37b14c4fed8ebe"
+    },
+    {
+      "path": "fork-head/smoke/manifest.json",
+      "bytes": 9878,
+      "sha256": "9a62945e3387b84830457b30c8197d00b1196046f6a861bc29c31881c81ee7e9"
+    },
+    {
+      "path": "fork-head/smoke/msdos86/basic.com",
+      "bytes": 20002,
+      "sha256": "675cb2ef7f61321af8f4903fe22877b48b34f97c2e185698c9e95aca2580ef9b"
+    },
+    {
+      "path": "fork-head/smoke/msdos86/c.com",
+      "bytes": 3096,
+      "sha256": "30d642bf5b33fb81d39a0697c4e3ba13c89d74ad54fb204d5b58878c67ab1ac9"
+    },
+    {
+      "path": "fork-head/smoke/msdos86/modula2.com",
+      "bytes": 18462,
+      "sha256": "5090a64043a139af08f9ef2b57e53ac7d3abb265c806f5cb92c04b311f7e13f3"
+    },
+    {
+      "path": "fork-head/smoke/msdos86/pascal.com",
+      "bytes": 3858,
+      "sha256": "3e695ac41792bc0d34f32312e537788a4161667dff6696ff85efb9ff8412c4b4"
+    },
+    {
+      "path": "fork-head/smoke/run-manifest.json",
+      "bytes": 10138,
+      "sha256": "2cba54a5ba2f8165bf0dffbc5fc91b7f7148fab299decd920df038384448d1bc"
+    },
+    {
+      "path": "replays/baseline-consumer-pin.json",
+      "bytes": 10516,
+      "sha256": "f263db2870c535bd3607a16bf1363e74b817ad244870ec68d58ada6f76be6d82"
+    },
+    {
+      "path": "replays/baseline-fork-head.json",
+      "bytes": 10379,
+      "sha256": "bbfcf841a4b8d57d6d85e534427f4c422b12f3cc46551eb5ff21fc8391c9a729"
+    },
+    {
+      "path": "replays/final-candidate-old-engine.json",
+      "bytes": 10326,
+      "sha256": "3a76b2d3d8e5da13733e2a527356a393657d83d002d472b18636582b734a729f"
+    },
+    {
+      "path": "replays/historical-repaired.json",
+      "bytes": 4147,
+      "sha256": "5582121089b5fc073f246798c7dcd20b62872233092797e6ac79022561996d42"
+    },
+    {
+      "path": "replays/repaired-engine-consumer-pin.json",
+      "bytes": 10330,
+      "sha256": "7b7ed3772789623ed8d07339de25ebe2828a2ddc031cd87e992b90e298f290af"
+    },
+    {
+      "path": "replays/repaired-engine-fork-head.json",
+      "bytes": 10193,
+      "sha256": "6c351a6910a6a18eb6be675df32fc323f4997a2212ee1c0b56266534f9a51862"
+    }
+  ]
+}

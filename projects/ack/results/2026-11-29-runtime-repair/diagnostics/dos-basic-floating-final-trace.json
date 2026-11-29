@@ -1,0 +1,2714 @@
+{
+  "schemaVersion": 1,
+  "stage": "diagnostic",
+  "createdAt": "2026-11-29T07:14:26.108Z",
+  "observer": {
+    "sha256": "130b61af8b42767ef98dc54fe50c68e7e4cfea6f71de5fc180b7d34411c2d159",
+    "readOnly": true
+  },
+  "engine": {
+    "repository": "https://github.com/CrispStrobe/bw-board",
+    "revision": "f9164caa06d037f5709325534861641cc3ddad7f",
+    "sourceDirty": false,
+    "cpuSourceSha256": "814d2a96184f7b490905f25317197ec0dcea8128e234efcf3fe3f173f799300a"
+  },
+  "sourceFixture": {
+    "path": "lang/basic/test/test37.bas",
+    "bytes": 756,
+    "sha256": "0148829065de2318fdf12a99da01b1877154710d4ed4d67aa8552db6b1ee45da",
+    "text": "10 REM Floating FOR control and integer coercions retain their old paths.\n20 S% = 0\n30 FOR D# = 1.5 TO 3.5 STEP 0.5\n40 S% = S% + 1\n50 NEXT D#\n60 IF S% <> 5 THEN GOTO 9000\n70 IF D# <> 4.0 THEN GOTO 9000\n80 S% = 0\n90 FOR F! = 3.5 TO 1.5 STEP -0.5\n100 S% = S% + 1\n110 NEXT F!\n120 IF S% <> 5 THEN GOTO 9000\n130 IF F! <> 1.0 THEN GOTO 9000\n140 REM Conversion to integer still rounds each FOR expression.\n150 S% = 0\n160 FOR I% = 1.4 TO 3.4 STEP 1.4\n170 S% = S% + I%\n180 NEXT I%\n190 IF S% <> 6 THEN GOTO 9000\n200 IF I% <> 4 THEN GOTO 9000\n210 S% = 0\n220 FOR I% = -1.4 TO -3.4 STEP -1.4\n230 S% = S% + I%\n240 NEXT I%\n250 IF S% <> -6 THEN GOTO 9000\n260 IF I% <> -4 THEN GOTO 9000\n270 PRINT \"ACK floating FOR ok\"\n280 END\n9000 PRINT \"ACK floating FOR failed\"\n9010 END\n"
+  },
+  "maxSteps": 100000,
+  "maxMemorySamplesPerRun": 8,
+  "scope": "Observed nontermination before integer FOR code in unchanged test37 DOS binaries; the retained DATA sidecar is a diagnostic control, not standalone acceptance",
+  "qualificationGatesChanged": false,
+  "standaloneQualificationChanged": false,
+  "sourceReferences": [
+    "https://github.com/CrispStrobe/bw-board/blob/f9164caa06d037f5709325534861641cc3ddad7f/src/i8086.js",
+    "https://github.com/CrispStrobe/ack/blob/3c843306b4645dad1a56c3616bcba8689bc03169/mach/i86/libem/fp8087.s",
+    "https://github.com/CrispStrobe/ack/blob/3c843306b4645dad1a56c3616bcba8689bc03169/lang/basic/src/gencode.c",
+    "https://github.com/CrispStrobe/ack/blob/7afa32a0a0f13e865fa2e8104e442689005cd627/mach/i86/libem/fp8087.s",
+    "https://github.com/CrispStrobe/ack/blob/7afa32a0a0f13e865fa2e8104e442689005cd627/lang/basic/src/gencode.c"
+  ],
+  "records": [
+    {
+      "fixture": "candidate",
+      "optimization": "unoptimized",
+      "compilerRevision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+      "inputRevision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+      "manifestSha256": "132f1a249de2f812d000e14180718edc5610ba7a3c9b9239fa213d5bab5f6bfa",
+      "artifactPath": "msdos86/floating-for-unoptimized.com",
+      "bytes": 22152,
+      "sha256": "5ee10bd3a121479b251609d322bf831c02d6276a542b6758ad955358b643893c",
+      "compileCommand": [
+        "/home/runner/work/ack/ack/.obj/brickwright/staging/bin/ack",
+        "-mmsdos86",
+        "-o",
+        "/tmp/ack-basic-for-c3zcii84/test.com",
+        "/home/runner/work/ack/ack/lang/basic/test/test37.bas"
+      ],
+      "purpose": "candidate-standalone-floating-loop-diagnostic",
+      "mountedFiles": [],
+      "standaloneQualificationChanged": false,
+      "sourceLocations": {
+        "lineCounter": 23062,
+        "loopVariable": 20128,
+        "counter": 22422,
+        "body": 788,
+        "increment": 665,
+        "adf8": 15196,
+        "firstIntegerLine": 1347,
+        "adf8Hex": "89e39bdd47029bdc470a9bdd5f0a9bc3"
+      },
+      "result": {
+        "terminated": false,
+        "exitCode": 0,
+        "steps": 100000,
+        "exhausted": true
+      },
+      "report": {
+        "unsupported": [],
+        "stdout": "",
+        "stdoutChars": 0,
+        "stdoutTruncated": false,
+        "terminated": false,
+        "exitCode": 0,
+        "breakpoints": 0,
+        "rebooted": 0,
+        "keyRequests": 0
+      },
+      "calls": [],
+      "observation": {
+        "basicLinesExecuted": [
+          20,
+          30,
+          40
+        ],
+        "firstIntegerLineExecutions": 0,
+        "loopBodyExecutions": 319,
+        "addF8Executions": 319,
+        "executedEscapes": 8001,
+        "loopSamples": [
+          {
+            "progress": 1264,
+            "cs": "0800",
+            "ip": "0314",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 0
+          },
+          {
+            "progress": 1574,
+            "cs": "0800",
+            "ip": "0314",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 1
+          },
+          {
+            "progress": 1884,
+            "cs": "0800",
+            "ip": "0314",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 2
+          },
+          {
+            "progress": 2194,
+            "cs": "0800",
+            "ip": "0314",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 3
+          },
+          {
+            "progress": 2504,
+            "cs": "0800",
+            "ip": "0314",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 4
+          },
+          {
+            "progress": 2814,
+            "cs": "0800",
+            "ip": "0314",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 5
+          },
+          {
+            "progress": 3124,
+            "cs": "0800",
+            "ip": "0314",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 6
+          },
+          {
+            "progress": 3434,
+            "cs": "0800",
+            "ip": "0314",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 7
+          }
+        ],
+        "lastLoopSample": {
+          "progress": 99844,
+          "cs": "0800",
+          "ip": "0314",
+          "doubleValue": {
+            "hex": "000000000000f83f",
+            "doubleLE": 1.5
+          },
+          "integerCounter": 318
+        },
+        "storeSamples": [
+          {
+            "progress": 1306,
+            "cs": "0800",
+            "ip": "3b67",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          },
+          {
+            "progress": 1616,
+            "cs": "0800",
+            "ip": "3b67",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          },
+          {
+            "progress": 1926,
+            "cs": "0800",
+            "ip": "3b67",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          },
+          {
+            "progress": 2236,
+            "cs": "0800",
+            "ip": "3b67",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          },
+          {
+            "progress": 2546,
+            "cs": "0800",
+            "ip": "3b67",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          },
+          {
+            "progress": 2856,
+            "cs": "0800",
+            "ip": "3b67",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          },
+          {
+            "progress": 3166,
+            "cs": "0800",
+            "ip": "3b67",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          },
+          {
+            "progress": 3476,
+            "cs": "0800",
+            "ip": "3b67",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          }
+        ],
+        "firstAddF8Trace": [
+          {
+            "progress": 1300,
+            "cs": "0800",
+            "ip": "3b5c",
+            "bytes": "89e3",
+            "disassembly": "mov bx, sp",
+            "cycles": 2
+          },
+          {
+            "progress": 1301,
+            "cs": "0800",
+            "ip": "3b5e",
+            "bytes": "9b",
+            "disassembly": "wait",
+            "cycles": 4
+          },
+          {
+            "progress": 1302,
+            "cs": "0800",
+            "ip": "3b5f",
+            "bytes": "dd4702",
+            "disassembly": "esc word [ds:bx+2h]",
+            "cycles": 11
+          },
+          {
+            "progress": 1303,
+            "cs": "0800",
+            "ip": "3b62",
+            "bytes": "9b",
+            "disassembly": "wait",
+            "cycles": 4
+          },
+          {
+            "progress": 1304,
+            "cs": "0800",
+            "ip": "3b63",
+            "bytes": "dc470a",
+            "disassembly": "esc word [ds:bx+Ah]",
+            "cycles": 11
+          },
+          {
+            "progress": 1305,
+            "cs": "0800",
+            "ip": "3b66",
+            "bytes": "9b",
+            "disassembly": "wait",
+            "cycles": 4
+          },
+          {
+            "progress": 1306,
+            "cs": "0800",
+            "ip": "3b67",
+            "bytes": "dd5f0a",
+            "disassembly": "esc word [ds:bx+Ah]",
+            "cycles": 11
+          },
+          {
+            "progress": 1307,
+            "cs": "0800",
+            "ip": "3b6a",
+            "bytes": "9b",
+            "disassembly": "wait",
+            "cycles": 4
+          },
+          {
+            "progress": 1308,
+            "cs": "0800",
+            "ip": "3b6b",
+            "bytes": "c3",
+            "disassembly": "retn",
+            "cycles": 16
+          }
+        ],
+        "hotInstructions": [
+          {
+            "cs": "0800",
+            "ip": "3fb9",
+            "executions": 3206,
+            "bytes": "89f2",
+            "disassembly": "mov dx, si"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fbb",
+            "executions": 3206,
+            "bytes": "89de",
+            "disassembly": "mov si, bx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fbd",
+            "executions": 3206,
+            "bytes": "5b",
+            "disassembly": "pop bx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fbe",
+            "executions": 3206,
+            "bytes": "29cc",
+            "disassembly": "sub sp, cx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fc0",
+            "executions": 3206,
+            "bytes": "d1f9",
+            "disassembly": "sar cx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fc2",
+            "executions": 3206,
+            "bytes": "89f8",
+            "disassembly": "mov ax, di"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fc4",
+            "executions": 3206,
+            "bytes": "89e7",
+            "disassembly": "mov di, sp"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fc6",
+            "executions": 3206,
+            "bytes": "f3a5",
+            "disassembly": "rep movsw"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fc8",
+            "executions": 3206,
+            "bytes": "89d6",
+            "disassembly": "mov si, dx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fca",
+            "executions": 3206,
+            "bytes": "89c7",
+            "disassembly": "mov di, ax"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fcc",
+            "executions": 3206,
+            "bytes": "ffe3",
+            "disassembly": "jmp bx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f61",
+            "executions": 961,
+            "bytes": "89e3",
+            "disassembly": "mov bx, sp"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f63",
+            "executions": 961,
+            "bytes": "53",
+            "disassembly": "push bx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f64",
+            "executions": 961,
+            "bytes": "31c9",
+            "disassembly": "xor cx, cx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f66",
+            "executions": 961,
+            "bytes": "9b",
+            "disassembly": "wait"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f67",
+            "executions": 961,
+            "bytes": "dd470a",
+            "disassembly": "esc word [ds:bx+Ah]"
+          }
+        ],
+        "escapeInstructions": [
+          {
+            "cs": "0800",
+            "ip": "3f67",
+            "executions": 961,
+            "bytes": "dd470a",
+            "disassembly": "esc word [ds:bx+Ah]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f6b",
+            "executions": 961,
+            "bytes": "dd4702",
+            "disassembly": "esc word [ds:bx+2h]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f6f",
+            "executions": 961,
+            "bytes": "ded9",
+            "disassembly": "esc cx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f72",
+            "executions": 961,
+            "bytes": "dd7ffe",
+            "disassembly": "esc word [ds:bx-2h]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3b9f",
+            "executions": 640,
+            "bytes": "dd4702",
+            "disassembly": "esc word [ds:bx+2h]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3ba3",
+            "executions": 640,
+            "bytes": "dc4f0a",
+            "disassembly": "esc word [ds:bx+Ah]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3ba7",
+            "executions": 640,
+            "bytes": "dd5f0a",
+            "disassembly": "esc word [ds:bx+Ah]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3dde",
+            "executions": 640,
+            "bytes": "df4704",
+            "disassembly": "esc word [ds:bx+4h]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3de2",
+            "executions": 640,
+            "bytes": "dd5f02",
+            "disassembly": "esc word [ds:bx+2h]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3b5f",
+            "executions": 319,
+            "bytes": "dd4702",
+            "disassembly": "esc word [ds:bx+2h]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3b63",
+            "executions": 319,
+            "bytes": "dc470a",
+            "disassembly": "esc word [ds:bx+Ah]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3b67",
+            "executions": 319,
+            "bytes": "dd5f0a",
+            "disassembly": "esc word [ds:bx+Ah]"
+          }
+        ],
+        "finalCpu": {
+          "cs": "0800",
+          "ip": "3ddd",
+          "ds": "0800",
+          "ss": "0800",
+          "sp": "ffca",
+          "ax": "0002",
+          "bx": "ffca",
+          "cx": "0000",
+          "dx": "fffe"
+        }
+      },
+      "verification": {
+        "expectedDiagnosticReproduced": true,
+        "reasons": []
+      }
+    },
+    {
+      "fixture": "candidate",
+      "optimization": "optimized",
+      "compilerRevision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+      "inputRevision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+      "manifestSha256": "132f1a249de2f812d000e14180718edc5610ba7a3c9b9239fa213d5bab5f6bfa",
+      "artifactPath": "msdos86/floating-for-optimized.com",
+      "bytes": 22152,
+      "sha256": "5ee10bd3a121479b251609d322bf831c02d6276a542b6758ad955358b643893c",
+      "compileCommand": [
+        "/home/runner/work/ack/ack/.obj/brickwright/staging/bin/ack",
+        "-mmsdos86",
+        "-O",
+        "-o",
+        "/tmp/ack-basic-for-lxxwwdos/test.com",
+        "/home/runner/work/ack/ack/lang/basic/test/test37.bas"
+      ],
+      "purpose": "candidate-standalone-floating-loop-diagnostic",
+      "mountedFiles": [],
+      "standaloneQualificationChanged": false,
+      "sourceLocations": {
+        "lineCounter": 23062,
+        "loopVariable": 20128,
+        "counter": 22422,
+        "body": 788,
+        "increment": 665,
+        "adf8": 15196,
+        "firstIntegerLine": 1347,
+        "adf8Hex": "89e39bdd47029bdc470a9bdd5f0a9bc3"
+      },
+      "result": {
+        "terminated": false,
+        "exitCode": 0,
+        "steps": 100000,
+        "exhausted": true
+      },
+      "report": {
+        "unsupported": [],
+        "stdout": "",
+        "stdoutChars": 0,
+        "stdoutTruncated": false,
+        "terminated": false,
+        "exitCode": 0,
+        "breakpoints": 0,
+        "rebooted": 0,
+        "keyRequests": 0
+      },
+      "calls": [],
+      "observation": {
+        "basicLinesExecuted": [
+          20,
+          30,
+          40
+        ],
+        "firstIntegerLineExecutions": 0,
+        "loopBodyExecutions": 319,
+        "addF8Executions": 319,
+        "executedEscapes": 8001,
+        "loopSamples": [
+          {
+            "progress": 1264,
+            "cs": "0800",
+            "ip": "0314",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 0
+          },
+          {
+            "progress": 1574,
+            "cs": "0800",
+            "ip": "0314",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 1
+          },
+          {
+            "progress": 1884,
+            "cs": "0800",
+            "ip": "0314",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 2
+          },
+          {
+            "progress": 2194,
+            "cs": "0800",
+            "ip": "0314",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 3
+          },
+          {
+            "progress": 2504,
+            "cs": "0800",
+            "ip": "0314",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 4
+          },
+          {
+            "progress": 2814,
+            "cs": "0800",
+            "ip": "0314",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 5
+          },
+          {
+            "progress": 3124,
+            "cs": "0800",
+            "ip": "0314",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 6
+          },
+          {
+            "progress": 3434,
+            "cs": "0800",
+            "ip": "0314",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 7
+          }
+        ],
+        "lastLoopSample": {
+          "progress": 99844,
+          "cs": "0800",
+          "ip": "0314",
+          "doubleValue": {
+            "hex": "000000000000f83f",
+            "doubleLE": 1.5
+          },
+          "integerCounter": 318
+        },
+        "storeSamples": [
+          {
+            "progress": 1306,
+            "cs": "0800",
+            "ip": "3b67",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          },
+          {
+            "progress": 1616,
+            "cs": "0800",
+            "ip": "3b67",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          },
+          {
+            "progress": 1926,
+            "cs": "0800",
+            "ip": "3b67",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          },
+          {
+            "progress": 2236,
+            "cs": "0800",
+            "ip": "3b67",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          },
+          {
+            "progress": 2546,
+            "cs": "0800",
+            "ip": "3b67",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          },
+          {
+            "progress": 2856,
+            "cs": "0800",
+            "ip": "3b67",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          },
+          {
+            "progress": 3166,
+            "cs": "0800",
+            "ip": "3b67",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          },
+          {
+            "progress": 3476,
+            "cs": "0800",
+            "ip": "3b67",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          }
+        ],
+        "firstAddF8Trace": [
+          {
+            "progress": 1300,
+            "cs": "0800",
+            "ip": "3b5c",
+            "bytes": "89e3",
+            "disassembly": "mov bx, sp",
+            "cycles": 2
+          },
+          {
+            "progress": 1301,
+            "cs": "0800",
+            "ip": "3b5e",
+            "bytes": "9b",
+            "disassembly": "wait",
+            "cycles": 4
+          },
+          {
+            "progress": 1302,
+            "cs": "0800",
+            "ip": "3b5f",
+            "bytes": "dd4702",
+            "disassembly": "esc word [ds:bx+2h]",
+            "cycles": 11
+          },
+          {
+            "progress": 1303,
+            "cs": "0800",
+            "ip": "3b62",
+            "bytes": "9b",
+            "disassembly": "wait",
+            "cycles": 4
+          },
+          {
+            "progress": 1304,
+            "cs": "0800",
+            "ip": "3b63",
+            "bytes": "dc470a",
+            "disassembly": "esc word [ds:bx+Ah]",
+            "cycles": 11
+          },
+          {
+            "progress": 1305,
+            "cs": "0800",
+            "ip": "3b66",
+            "bytes": "9b",
+            "disassembly": "wait",
+            "cycles": 4
+          },
+          {
+            "progress": 1306,
+            "cs": "0800",
+            "ip": "3b67",
+            "bytes": "dd5f0a",
+            "disassembly": "esc word [ds:bx+Ah]",
+            "cycles": 11
+          },
+          {
+            "progress": 1307,
+            "cs": "0800",
+            "ip": "3b6a",
+            "bytes": "9b",
+            "disassembly": "wait",
+            "cycles": 4
+          },
+          {
+            "progress": 1308,
+            "cs": "0800",
+            "ip": "3b6b",
+            "bytes": "c3",
+            "disassembly": "retn",
+            "cycles": 16
+          }
+        ],
+        "hotInstructions": [
+          {
+            "cs": "0800",
+            "ip": "3fb9",
+            "executions": 3206,
+            "bytes": "89f2",
+            "disassembly": "mov dx, si"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fbb",
+            "executions": 3206,
+            "bytes": "89de",
+            "disassembly": "mov si, bx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fbd",
+            "executions": 3206,
+            "bytes": "5b",
+            "disassembly": "pop bx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fbe",
+            "executions": 3206,
+            "bytes": "29cc",
+            "disassembly": "sub sp, cx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fc0",
+            "executions": 3206,
+            "bytes": "d1f9",
+            "disassembly": "sar cx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fc2",
+            "executions": 3206,
+            "bytes": "89f8",
+            "disassembly": "mov ax, di"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fc4",
+            "executions": 3206,
+            "bytes": "89e7",
+            "disassembly": "mov di, sp"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fc6",
+            "executions": 3206,
+            "bytes": "f3a5",
+            "disassembly": "rep movsw"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fc8",
+            "executions": 3206,
+            "bytes": "89d6",
+            "disassembly": "mov si, dx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fca",
+            "executions": 3206,
+            "bytes": "89c7",
+            "disassembly": "mov di, ax"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fcc",
+            "executions": 3206,
+            "bytes": "ffe3",
+            "disassembly": "jmp bx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f61",
+            "executions": 961,
+            "bytes": "89e3",
+            "disassembly": "mov bx, sp"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f63",
+            "executions": 961,
+            "bytes": "53",
+            "disassembly": "push bx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f64",
+            "executions": 961,
+            "bytes": "31c9",
+            "disassembly": "xor cx, cx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f66",
+            "executions": 961,
+            "bytes": "9b",
+            "disassembly": "wait"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f67",
+            "executions": 961,
+            "bytes": "dd470a",
+            "disassembly": "esc word [ds:bx+Ah]"
+          }
+        ],
+        "escapeInstructions": [
+          {
+            "cs": "0800",
+            "ip": "3f67",
+            "executions": 961,
+            "bytes": "dd470a",
+            "disassembly": "esc word [ds:bx+Ah]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f6b",
+            "executions": 961,
+            "bytes": "dd4702",
+            "disassembly": "esc word [ds:bx+2h]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f6f",
+            "executions": 961,
+            "bytes": "ded9",
+            "disassembly": "esc cx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f72",
+            "executions": 961,
+            "bytes": "dd7ffe",
+            "disassembly": "esc word [ds:bx-2h]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3b9f",
+            "executions": 640,
+            "bytes": "dd4702",
+            "disassembly": "esc word [ds:bx+2h]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3ba3",
+            "executions": 640,
+            "bytes": "dc4f0a",
+            "disassembly": "esc word [ds:bx+Ah]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3ba7",
+            "executions": 640,
+            "bytes": "dd5f0a",
+            "disassembly": "esc word [ds:bx+Ah]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3dde",
+            "executions": 640,
+            "bytes": "df4704",
+            "disassembly": "esc word [ds:bx+4h]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3de2",
+            "executions": 640,
+            "bytes": "dd5f02",
+            "disassembly": "esc word [ds:bx+2h]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3b5f",
+            "executions": 319,
+            "bytes": "dd4702",
+            "disassembly": "esc word [ds:bx+2h]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3b63",
+            "executions": 319,
+            "bytes": "dc470a",
+            "disassembly": "esc word [ds:bx+Ah]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3b67",
+            "executions": 319,
+            "bytes": "dd5f0a",
+            "disassembly": "esc word [ds:bx+Ah]"
+          }
+        ],
+        "finalCpu": {
+          "cs": "0800",
+          "ip": "3ddd",
+          "ds": "0800",
+          "ss": "0800",
+          "sp": "ffca",
+          "ax": "0002",
+          "bx": "ffca",
+          "cx": "0000",
+          "dx": "fffe"
+        }
+      },
+      "verification": {
+        "expectedDiagnosticReproduced": true,
+        "reasons": []
+      }
+    },
+    {
+      "fixture": "retained",
+      "optimization": "unoptimized",
+      "compilerRevision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "inputRevision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+      "manifestSha256": "e68ffa4f819ec5cc67cd98bb4ead296b8c37e057e94ede9ecc9260b751bad808",
+      "artifactPath": "msdos86/floating-for-unoptimized.com",
+      "bytes": 22120,
+      "sha256": "e4081093210340f2e55d1d72e2db74ca3d96a6e4094d696bc87016789807d8ce",
+      "compileCommand": [
+        "/home/runner/work/ack/ack/.obj/consumer-pin/.obj/brickwright/staging/bin/ack",
+        "-mmsdos86",
+        "-o",
+        "/tmp/ack-basic-for-zqu0y4wp/test.com",
+        "/home/runner/work/ack/ack/lang/basic/test/test37.bas"
+      ],
+      "purpose": "retained-floating-loop-with-sidecar-diagnostic-control",
+      "mountedFiles": [
+        {
+          "name": "test37.bas.d",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "standaloneQualificationChanged": false,
+      "sourceLocations": {
+        "lineCounter": 22606,
+        "loopVariable": 20096,
+        "counter": 22390,
+        "body": 808,
+        "increment": 685,
+        "adf8": 15168,
+        "firstIntegerLine": 1367,
+        "adf8Hex": "89e39bdd47029bdc470a9bdd5f0a9bc3"
+      },
+      "result": {
+        "terminated": false,
+        "exitCode": 0,
+        "steps": 100000,
+        "exhausted": true
+      },
+      "report": {
+        "unsupported": [],
+        "stdout": "",
+        "stdoutChars": 0,
+        "stdoutTruncated": false,
+        "terminated": false,
+        "exitCode": 0,
+        "breakpoints": 0,
+        "rebooted": 0,
+        "keyRequests": 0
+      },
+      "calls": [
+        {
+          "interrupt": 33,
+          "before": {
+            "ax": 15616,
+            "ah": 61,
+            "ds": 2048,
+            "dx": 18620
+          },
+          "path": "test37.bas.d",
+          "pathTruncated": false,
+          "after": {
+            "ax": 5,
+            "carry": false
+          }
+        }
+      ],
+      "observation": {
+        "basicLinesExecuted": [
+          20,
+          30,
+          40
+        ],
+        "firstIntegerLineExecutions": 0,
+        "loopBodyExecutions": 317,
+        "addF8Executions": 317,
+        "executedEscapes": 7956,
+        "loopSamples": [
+          {
+            "progress": 1862,
+            "cs": "0800",
+            "ip": "0328",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 0
+          },
+          {
+            "progress": 2172,
+            "cs": "0800",
+            "ip": "0328",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 1
+          },
+          {
+            "progress": 2482,
+            "cs": "0800",
+            "ip": "0328",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 2
+          },
+          {
+            "progress": 2792,
+            "cs": "0800",
+            "ip": "0328",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 3
+          },
+          {
+            "progress": 3102,
+            "cs": "0800",
+            "ip": "0328",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 4
+          },
+          {
+            "progress": 3412,
+            "cs": "0800",
+            "ip": "0328",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 5
+          },
+          {
+            "progress": 3722,
+            "cs": "0800",
+            "ip": "0328",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 6
+          },
+          {
+            "progress": 4032,
+            "cs": "0800",
+            "ip": "0328",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 7
+          }
+        ],
+        "lastLoopSample": {
+          "progress": 99822,
+          "cs": "0800",
+          "ip": "0328",
+          "doubleValue": {
+            "hex": "000000000000f83f",
+            "doubleLE": 1.5
+          },
+          "integerCounter": 316
+        },
+        "storeSamples": [
+          {
+            "progress": 1904,
+            "cs": "0800",
+            "ip": "3b4b",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          },
+          {
+            "progress": 2214,
+            "cs": "0800",
+            "ip": "3b4b",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          },
+          {
+            "progress": 2524,
+            "cs": "0800",
+            "ip": "3b4b",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          },
+          {
+            "progress": 2834,
+            "cs": "0800",
+            "ip": "3b4b",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          },
+          {
+            "progress": 3144,
+            "cs": "0800",
+            "ip": "3b4b",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          },
+          {
+            "progress": 3454,
+            "cs": "0800",
+            "ip": "3b4b",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          },
+          {
+            "progress": 3764,
+            "cs": "0800",
+            "ip": "3b4b",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          },
+          {
+            "progress": 4074,
+            "cs": "0800",
+            "ip": "3b4b",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          }
+        ],
+        "firstAddF8Trace": [
+          {
+            "progress": 1898,
+            "cs": "0800",
+            "ip": "3b40",
+            "bytes": "89e3",
+            "disassembly": "mov bx, sp",
+            "cycles": 2
+          },
+          {
+            "progress": 1899,
+            "cs": "0800",
+            "ip": "3b42",
+            "bytes": "9b",
+            "disassembly": "wait",
+            "cycles": 4
+          },
+          {
+            "progress": 1900,
+            "cs": "0800",
+            "ip": "3b43",
+            "bytes": "dd4702",
+            "disassembly": "esc word [ds:bx+2h]",
+            "cycles": 11
+          },
+          {
+            "progress": 1901,
+            "cs": "0800",
+            "ip": "3b46",
+            "bytes": "9b",
+            "disassembly": "wait",
+            "cycles": 4
+          },
+          {
+            "progress": 1902,
+            "cs": "0800",
+            "ip": "3b47",
+            "bytes": "dc470a",
+            "disassembly": "esc word [ds:bx+Ah]",
+            "cycles": 11
+          },
+          {
+            "progress": 1903,
+            "cs": "0800",
+            "ip": "3b4a",
+            "bytes": "9b",
+            "disassembly": "wait",
+            "cycles": 4
+          },
+          {
+            "progress": 1904,
+            "cs": "0800",
+            "ip": "3b4b",
+            "bytes": "dd5f0a",
+            "disassembly": "esc word [ds:bx+Ah]",
+            "cycles": 11
+          },
+          {
+            "progress": 1905,
+            "cs": "0800",
+            "ip": "3b4e",
+            "bytes": "9b",
+            "disassembly": "wait",
+            "cycles": 4
+          },
+          {
+            "progress": 1906,
+            "cs": "0800",
+            "ip": "3b4f",
+            "bytes": "c3",
+            "disassembly": "retn",
+            "cycles": 16
+          }
+        ],
+        "hotInstructions": [
+          {
+            "cs": "0800",
+            "ip": "3f9d",
+            "executions": 3187,
+            "bytes": "89f2",
+            "disassembly": "mov dx, si"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f9f",
+            "executions": 3187,
+            "bytes": "89de",
+            "disassembly": "mov si, bx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fa1",
+            "executions": 3186,
+            "bytes": "5b",
+            "disassembly": "pop bx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fa2",
+            "executions": 3186,
+            "bytes": "29cc",
+            "disassembly": "sub sp, cx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fa4",
+            "executions": 3186,
+            "bytes": "d1f9",
+            "disassembly": "sar cx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fa6",
+            "executions": 3186,
+            "bytes": "89f8",
+            "disassembly": "mov ax, di"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fa8",
+            "executions": 3186,
+            "bytes": "89e7",
+            "disassembly": "mov di, sp"
+          },
+          {
+            "cs": "0800",
+            "ip": "3faa",
+            "executions": 3186,
+            "bytes": "f3a5",
+            "disassembly": "rep movsw"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fac",
+            "executions": 3186,
+            "bytes": "89d6",
+            "disassembly": "mov si, dx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fae",
+            "executions": 3186,
+            "bytes": "89c7",
+            "disassembly": "mov di, ax"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fb0",
+            "executions": 3186,
+            "bytes": "ffe3",
+            "disassembly": "jmp bx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f45",
+            "executions": 955,
+            "bytes": "89e3",
+            "disassembly": "mov bx, sp"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f47",
+            "executions": 955,
+            "bytes": "53",
+            "disassembly": "push bx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f48",
+            "executions": 955,
+            "bytes": "31c9",
+            "disassembly": "xor cx, cx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f4a",
+            "executions": 955,
+            "bytes": "9b",
+            "disassembly": "wait"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f4b",
+            "executions": 955,
+            "bytes": "dd470a",
+            "disassembly": "esc word [ds:bx+Ah]"
+          }
+        ],
+        "escapeInstructions": [
+          {
+            "cs": "0800",
+            "ip": "3f4b",
+            "executions": 955,
+            "bytes": "dd470a",
+            "disassembly": "esc word [ds:bx+Ah]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f4f",
+            "executions": 955,
+            "bytes": "dd4702",
+            "disassembly": "esc word [ds:bx+2h]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f53",
+            "executions": 955,
+            "bytes": "ded9",
+            "disassembly": "esc cx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f56",
+            "executions": 955,
+            "bytes": "dd7ffe",
+            "disassembly": "esc word [ds:bx-2h]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3b83",
+            "executions": 637,
+            "bytes": "dd4702",
+            "disassembly": "esc word [ds:bx+2h]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3b87",
+            "executions": 637,
+            "bytes": "dc4f0a",
+            "disassembly": "esc word [ds:bx+Ah]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3b8b",
+            "executions": 637,
+            "bytes": "dd5f0a",
+            "disassembly": "esc word [ds:bx+Ah]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3dc2",
+            "executions": 637,
+            "bytes": "df4704",
+            "disassembly": "esc word [ds:bx+4h]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3dc6",
+            "executions": 637,
+            "bytes": "dd5f02",
+            "disassembly": "esc word [ds:bx+2h]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3b43",
+            "executions": 317,
+            "bytes": "dd4702",
+            "disassembly": "esc word [ds:bx+2h]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3b47",
+            "executions": 317,
+            "bytes": "dc470a",
+            "disassembly": "esc word [ds:bx+Ah]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3b4b",
+            "executions": 317,
+            "bytes": "dd5f0a",
+            "disassembly": "esc word [ds:bx+Ah]"
+          }
+        ],
+        "finalCpu": {
+          "cs": "0800",
+          "ip": "3fa1",
+          "ds": "0800",
+          "ss": "0800",
+          "sp": "ffd2",
+          "ax": "0002",
+          "bx": "4e90",
+          "cx": "0008",
+          "dx": "fffe"
+        }
+      },
+      "verification": {
+        "expectedDiagnosticReproduced": true,
+        "reasons": []
+      }
+    },
+    {
+      "fixture": "retained",
+      "optimization": "optimized",
+      "compilerRevision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "inputRevision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+      "manifestSha256": "e68ffa4f819ec5cc67cd98bb4ead296b8c37e057e94ede9ecc9260b751bad808",
+      "artifactPath": "msdos86/floating-for-optimized.com",
+      "bytes": 22120,
+      "sha256": "0a6f221367f01d404077364857eba30aafc91ae6ea956a3b26b257199890e626",
+      "compileCommand": [
+        "/home/runner/work/ack/ack/.obj/consumer-pin/.obj/brickwright/staging/bin/ack",
+        "-mmsdos86",
+        "-O",
+        "-o",
+        "/tmp/ack-basic-for-7lvxrvg9/test.com",
+        "/home/runner/work/ack/ack/lang/basic/test/test37.bas"
+      ],
+      "purpose": "retained-floating-loop-with-sidecar-diagnostic-control",
+      "mountedFiles": [
+        {
+          "name": "test37.bas.d",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "standaloneQualificationChanged": false,
+      "sourceLocations": {
+        "lineCounter": 22606,
+        "loopVariable": 20096,
+        "counter": 22390,
+        "body": 808,
+        "increment": 685,
+        "adf8": 15168,
+        "firstIntegerLine": 1367,
+        "adf8Hex": "89e39bdd47029bdc470a9bdd5f0a9bc3"
+      },
+      "result": {
+        "terminated": false,
+        "exitCode": 0,
+        "steps": 100000,
+        "exhausted": true
+      },
+      "report": {
+        "unsupported": [],
+        "stdout": "",
+        "stdoutChars": 0,
+        "stdoutTruncated": false,
+        "terminated": false,
+        "exitCode": 0,
+        "breakpoints": 0,
+        "rebooted": 0,
+        "keyRequests": 0
+      },
+      "calls": [
+        {
+          "interrupt": 33,
+          "before": {
+            "ax": 15616,
+            "ah": 61,
+            "ds": 2048,
+            "dx": 18620
+          },
+          "path": "test37.bas.d",
+          "pathTruncated": false,
+          "after": {
+            "ax": 5,
+            "carry": false
+          }
+        }
+      ],
+      "observation": {
+        "basicLinesExecuted": [
+          20,
+          30,
+          40
+        ],
+        "firstIntegerLineExecutions": 0,
+        "loopBodyExecutions": 317,
+        "addF8Executions": 317,
+        "executedEscapes": 7956,
+        "loopSamples": [
+          {
+            "progress": 1862,
+            "cs": "0800",
+            "ip": "0328",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 0
+          },
+          {
+            "progress": 2172,
+            "cs": "0800",
+            "ip": "0328",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 1
+          },
+          {
+            "progress": 2482,
+            "cs": "0800",
+            "ip": "0328",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 2
+          },
+          {
+            "progress": 2792,
+            "cs": "0800",
+            "ip": "0328",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 3
+          },
+          {
+            "progress": 3102,
+            "cs": "0800",
+            "ip": "0328",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 4
+          },
+          {
+            "progress": 3412,
+            "cs": "0800",
+            "ip": "0328",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 5
+          },
+          {
+            "progress": 3722,
+            "cs": "0800",
+            "ip": "0328",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 6
+          },
+          {
+            "progress": 4032,
+            "cs": "0800",
+            "ip": "0328",
+            "doubleValue": {
+              "hex": "000000000000f83f",
+              "doubleLE": 1.5
+            },
+            "integerCounter": 7
+          }
+        ],
+        "lastLoopSample": {
+          "progress": 99822,
+          "cs": "0800",
+          "ip": "0328",
+          "doubleValue": {
+            "hex": "000000000000f83f",
+            "doubleLE": 1.5
+          },
+          "integerCounter": 316
+        },
+        "storeSamples": [
+          {
+            "progress": 1904,
+            "cs": "0800",
+            "ip": "3b4b",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          },
+          {
+            "progress": 2214,
+            "cs": "0800",
+            "ip": "3b4b",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          },
+          {
+            "progress": 2524,
+            "cs": "0800",
+            "ip": "3b4b",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          },
+          {
+            "progress": 2834,
+            "cs": "0800",
+            "ip": "3b4b",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          },
+          {
+            "progress": 3144,
+            "cs": "0800",
+            "ip": "3b4b",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          },
+          {
+            "progress": 3454,
+            "cs": "0800",
+            "ip": "3b4b",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          },
+          {
+            "progress": 3764,
+            "cs": "0800",
+            "ip": "3b4b",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          },
+          {
+            "progress": 4074,
+            "cs": "0800",
+            "ip": "3b4b",
+            "ds": "0800",
+            "ss": "0800",
+            "bx": "ffca",
+            "opcodeHex": "dd5f0a",
+            "interpretationFromRuntimeSource": "fstpd 10(bx)",
+            "before": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              },
+              "argument": {
+                "hex": "000000000000e03f",
+                "doubleLE": 0.5
+              }
+            },
+            "cycles": 11,
+            "after": {
+              "destination": {
+                "hex": "000000000000f83f",
+                "doubleLE": 1.5
+              }
+            }
+          }
+        ],
+        "firstAddF8Trace": [
+          {
+            "progress": 1898,
+            "cs": "0800",
+            "ip": "3b40",
+            "bytes": "89e3",
+            "disassembly": "mov bx, sp",
+            "cycles": 2
+          },
+          {
+            "progress": 1899,
+            "cs": "0800",
+            "ip": "3b42",
+            "bytes": "9b",
+            "disassembly": "wait",
+            "cycles": 4
+          },
+          {
+            "progress": 1900,
+            "cs": "0800",
+            "ip": "3b43",
+            "bytes": "dd4702",
+            "disassembly": "esc word [ds:bx+2h]",
+            "cycles": 11
+          },
+          {
+            "progress": 1901,
+            "cs": "0800",
+            "ip": "3b46",
+            "bytes": "9b",
+            "disassembly": "wait",
+            "cycles": 4
+          },
+          {
+            "progress": 1902,
+            "cs": "0800",
+            "ip": "3b47",
+            "bytes": "dc470a",
+            "disassembly": "esc word [ds:bx+Ah]",
+            "cycles": 11
+          },
+          {
+            "progress": 1903,
+            "cs": "0800",
+            "ip": "3b4a",
+            "bytes": "9b",
+            "disassembly": "wait",
+            "cycles": 4
+          },
+          {
+            "progress": 1904,
+            "cs": "0800",
+            "ip": "3b4b",
+            "bytes": "dd5f0a",
+            "disassembly": "esc word [ds:bx+Ah]",
+            "cycles": 11
+          },
+          {
+            "progress": 1905,
+            "cs": "0800",
+            "ip": "3b4e",
+            "bytes": "9b",
+            "disassembly": "wait",
+            "cycles": 4
+          },
+          {
+            "progress": 1906,
+            "cs": "0800",
+            "ip": "3b4f",
+            "bytes": "c3",
+            "disassembly": "retn",
+            "cycles": 16
+          }
+        ],
+        "hotInstructions": [
+          {
+            "cs": "0800",
+            "ip": "3f9d",
+            "executions": 3187,
+            "bytes": "89f2",
+            "disassembly": "mov dx, si"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f9f",
+            "executions": 3187,
+            "bytes": "89de",
+            "disassembly": "mov si, bx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fa1",
+            "executions": 3186,
+            "bytes": "5b",
+            "disassembly": "pop bx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fa2",
+            "executions": 3186,
+            "bytes": "29cc",
+            "disassembly": "sub sp, cx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fa4",
+            "executions": 3186,
+            "bytes": "d1f9",
+            "disassembly": "sar cx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fa6",
+            "executions": 3186,
+            "bytes": "89f8",
+            "disassembly": "mov ax, di"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fa8",
+            "executions": 3186,
+            "bytes": "89e7",
+            "disassembly": "mov di, sp"
+          },
+          {
+            "cs": "0800",
+            "ip": "3faa",
+            "executions": 3186,
+            "bytes": "f3a5",
+            "disassembly": "rep movsw"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fac",
+            "executions": 3186,
+            "bytes": "89d6",
+            "disassembly": "mov si, dx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fae",
+            "executions": 3186,
+            "bytes": "89c7",
+            "disassembly": "mov di, ax"
+          },
+          {
+            "cs": "0800",
+            "ip": "3fb0",
+            "executions": 3186,
+            "bytes": "ffe3",
+            "disassembly": "jmp bx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f45",
+            "executions": 955,
+            "bytes": "89e3",
+            "disassembly": "mov bx, sp"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f47",
+            "executions": 955,
+            "bytes": "53",
+            "disassembly": "push bx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f48",
+            "executions": 955,
+            "bytes": "31c9",
+            "disassembly": "xor cx, cx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f4a",
+            "executions": 955,
+            "bytes": "9b",
+            "disassembly": "wait"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f4b",
+            "executions": 955,
+            "bytes": "dd470a",
+            "disassembly": "esc word [ds:bx+Ah]"
+          }
+        ],
+        "escapeInstructions": [
+          {
+            "cs": "0800",
+            "ip": "3f4b",
+            "executions": 955,
+            "bytes": "dd470a",
+            "disassembly": "esc word [ds:bx+Ah]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f4f",
+            "executions": 955,
+            "bytes": "dd4702",
+            "disassembly": "esc word [ds:bx+2h]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f53",
+            "executions": 955,
+            "bytes": "ded9",
+            "disassembly": "esc cx"
+          },
+          {
+            "cs": "0800",
+            "ip": "3f56",
+            "executions": 955,
+            "bytes": "dd7ffe",
+            "disassembly": "esc word [ds:bx-2h]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3b83",
+            "executions": 637,
+            "bytes": "dd4702",
+            "disassembly": "esc word [ds:bx+2h]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3b87",
+            "executions": 637,
+            "bytes": "dc4f0a",
+            "disassembly": "esc word [ds:bx+Ah]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3b8b",
+            "executions": 637,
+            "bytes": "dd5f0a",
+            "disassembly": "esc word [ds:bx+Ah]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3dc2",
+            "executions": 637,
+            "bytes": "df4704",
+            "disassembly": "esc word [ds:bx+4h]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3dc6",
+            "executions": 637,
+            "bytes": "dd5f02",
+            "disassembly": "esc word [ds:bx+2h]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3b43",
+            "executions": 317,
+            "bytes": "dd4702",
+            "disassembly": "esc word [ds:bx+2h]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3b47",
+            "executions": 317,
+            "bytes": "dc470a",
+            "disassembly": "esc word [ds:bx+Ah]"
+          },
+          {
+            "cs": "0800",
+            "ip": "3b4b",
+            "executions": 317,
+            "bytes": "dd5f0a",
+            "disassembly": "esc word [ds:bx+Ah]"
+          }
+        ],
+        "finalCpu": {
+          "cs": "0800",
+          "ip": "3fa1",
+          "ds": "0800",
+          "ss": "0800",
+          "sp": "ffd2",
+          "ax": "0002",
+          "bx": "4e90",
+          "cx": "0008",
+          "dx": "fffe"
+        }
+      },
+      "verification": {
+        "expectedDiagnosticReproduced": true,
+        "reasons": []
+      }
+    }
+  ],
+  "expectedDiagnosticReproduced": true
+}

@@ -1,0 +1,103 @@
+{
+  "nodeVersion": "v24.22.3",
+  "ciNodeVersion": "v22.23.5",
+  "ciRun": "https://github.com/CrispStrobe/bw-board/actions/runs/46235523453",
+  "ciJobId": 141260570700,
+  "ciCounts": {
+    "tests": 10552,
+    "pass": 10243,
+    "fail": 1,
+    "skipped": 307,
+    "todo": 1
+  },
+  "sourceDiff": [
+    "src/i8086-dos.js"
+  ],
+  "replays": [
+    {
+      "role": "baseline",
+      "revision": "7edad380200f800fd42b4fee6c859d1cf908db33",
+      "clean": true,
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=a PNP\\+NPN relaxation pair",
+        "test/solver-robustness-r2.test.mjs"
+      ],
+      "returnCode": 1,
+      "log": "baseline-solver-replay.log",
+      "logSha256": "99160834f62e6d1f93690601c6d131973fafb28c9461796f8551c971dbe013c0",
+      "testSha256": "2381fd0786b29b876441c6a036bb8a4fa84a39a2a6253a96ec6b5d9bc4314fd8",
+      "sameFailure": true
+    },
+    {
+      "role": "candidate",
+      "revision": "f9164caa06d037f5709325534861641cc3ddad7f",
+      "clean": true,
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=a PNP\\+NPN relaxation pair",
+        "test/solver-robustness-r2.test.mjs"
+      ],
+      "returnCode": 1,
+      "log": "candidate-solver-replay.log",
+      "logSha256": "fb3e76fca028402d386f7e4f0e2233ba15ede6320dea0e4f89823580c62903e1",
+      "testSha256": "2381fd0786b29b876441c6a036bb8a4fa84a39a2a6253a96ec6b5d9bc4314fd8",
+      "sameFailure": true
+    }
+  ],
+  "conclusion": "The sole counted CI failure reproduces on both unchanged baseline and ACK candidate at the same transient failure state and simulated time. No solver implementation, test or tolerance change is proposed in the ACK lane.",
+  "relevantSourceHashes": [
+    {
+      "path": "test/solver-robustness-r2.test.mjs",
+      "baselineSha256": "2381fd0786b29b876441c6a036bb8a4fa84a39a2a6253a96ec6b5d9bc4314fd8",
+      "candidateSha256": "2381fd0786b29b876441c6a036bb8a4fa84a39a2a6253a96ec6b5d9bc4314fd8",
+      "identical": true
+    },
+    {
+      "path": "src/board.js",
+      "baselineSha256": "e43181cc2680089e4362ef3b9bbd4ec5ac3872cb34b93cca783e6a0f020128c8",
+      "candidateSha256": "e43181cc2680089e4362ef3b9bbd4ec5ac3872cb34b93cca783e6a0f020128c8",
+      "identical": true
+    },
+    {
+      "path": "src/mna.js",
+      "baselineSha256": "b1902e09841365a9aa52ad16b39727a55f6cb51d30186786ed1a8de244f2841b",
+      "candidateSha256": "b1902e09841365a9aa52ad16b39727a55f6cb51d30186786ed1a8de244f2841b",
+      "identical": true
+    },
+    {
+      "path": "src/register-all.js",
+      "baselineSha256": "ca0f6539ca7cbaca0daad16853ab286ac59f78e66608137314771b1551504ca7",
+      "candidateSha256": "ca0f6539ca7cbaca0daad16853ab286ac59f78e66608137314771b1551504ca7",
+      "identical": true
+    },
+    {
+      "path": "src/devices/power.js",
+      "baselineSha256": "295c3e3dac2ccef7d8b305f1edcd3be88d133d1043f879ede23b6d4189453e83",
+      "candidateSha256": "295c3e3dac2ccef7d8b305f1edcd3be88d133d1043f879ede23b6d4189453e83",
+      "identical": true
+    },
+    {
+      "path": "src/devices/display.js",
+      "baselineSha256": "ddb994a0c227105a6658202d8be48ec257cff986f1caba8c13033677bead0612",
+      "candidateSha256": "ddb994a0c227105a6658202d8be48ec257cff986f1caba8c13033677bead0612",
+      "identical": true
+    },
+    {
+      "path": "src/led-color.js",
+      "baselineSha256": "537f777cf759abee81b7a61ba201a31475e34810376a1e21eb0243c58b1875d1",
+      "candidateSha256": "537f777cf759abee81b7a61ba201a31475e34810376a1e21eb0243c58b1875d1",
+      "identical": true
+    }
+  ],
+  "hashScope": "Relevant test, solver, board, registry and used device source files; not asserted to be the complete static import closure. The complete src/ diff contains only src/i8086-dos.js.",
+  "hostedLog": {
+    "originalLogBytes": 10636176,
+    "originalLogSha256": "2e2e75484f19e65415baab4efece92fade2006c2f30aa7a21041763eed9477e7",
+    "excerpt": "hosted-excerpt.txt",
+    "excerptSha256": "01b6f6df543987f33d06a148d5261e81f3da30ae0aa8b4636b1aa5e08814dbb3",
+    "extraction": "The sole counted failed subtest block, final TAP totals/command, and eight added ACK/DOS subtest result pairs. TODO failure excluded from counted failures as TAP reports."
+  }
+}

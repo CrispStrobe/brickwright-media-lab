@@ -16,14 +16,44 @@ C, Pascal, Modula-2 and Basic**. Its `msdos86` platform emits **i86
 MS-DOS `.COM`** programs. This provides an open-source host compiler for
 Pascal and other languages whose output executes on the 8086. The compiler
 itself runs on a modern host. Each guest program still needs its own runtime
-acceptance, including the Pascal cleanup failure documented below.
+acceptance. The engine repair below resolves the measured Pascal cleanup
+failure; numeric and I/O behavior still need their own qualification.
 
 This is the complement to the [Small-C](../small-c) project: Small-C's
 *compiler* is itself a 16-bit DOS program; ACK's compiler is a host tool
 whose *output* is the 8086 program. Both put a libre language on the
 machine.
 
-## Fresh DOS/CP/M matrix, 2026-11-29
+## Repaired DOS/CP/M candidate, 2026-11-29
+
+The [runtime-repair evidence](results/2026-11-29-runtime-repair/README.md)
+preserves a second experiment at exact published revisions: ACK candidate
+`3c843306` and bw-board `f9164caa` pass **8/8 original integer-console smoke
+cells**. DOS standard-handle lifetimes now allow Pascal to close stdout and
+exit successfully; ACK integer `FOR` comparisons avoid the unsupported
+double-precision runtime on CP/M.
+
+| Artifact set | Original engine | Repaired engine |
+| --- | --- | --- |
+| Preserved retained ACK `7afa32a0` | 5/8 pass | 6/8 pass |
+| Preserved earlier candidate `4c4250cf` | 6/8 pass | 7/8 pass |
+| Fresh repaired candidate `3c843306` | 7/8 pass | **8/8 pass** |
+
+A fresh retained-compiler rebuild also produces **6/8** on the repaired
+engine. The retained DOS BASIC program still needs a `.bas.d` sidecar;
+the ordinary standalone fixture remains failed. CP/M BASIC still traps with
+that compiler. Neither compiler nor consumer engine pins have been changed.
+
+The separate twelve-cell BASIC suite records **four integer-loop regression
+passes**, four observed overflow-wrap limitations, two expected CP/M floating
+traps, and **two DOS floating-loop failures** for the repaired candidate.
+Its overall receipt remains failed. The corrected hosted build compiled all
+40 programs across both compiler revisions; raw archives, binaries, compile
+receipts, guest receipts and the first failed fixture attempt are retained.
+The unchanged historical Pascal, C and Modula-2 programs also all exit 0 on
+the repaired engine with exact output checks.
+
+## Original DOS/CP/M matrix, 2026-11-29
 
 The [complete retained evidence](results/2026-11-29-matrix/README.md) contains
 real CI-generated binaries, original compile manifests, strict runtime
@@ -44,7 +74,7 @@ budget and reports no unsupported services or output truncation.
 
 These results preserve the same four fixture sources at ACK fork `4c4250c`
 while varying the compiler revision. The candidate has **not** replaced the
-retained pin. The new result directory is separate from the offered media
+retained pin. That original result directory is separate from the offered media
 manifest and the three historical binaries below. This is a narrow integer
 console test, not general language, file-I/O, floating-point or live service
 qualification.
@@ -107,10 +137,13 @@ node scripts/run-dos.mjs /path/to/brickwright-media-lab/projects/ack/fact.com --
 node scripts/run-dos.mjs /path/to/brickwright-media-lab/projects/ack/sievemod.com --preset xt --variant 8086 --max 6000000
 ```
 
-The first command exits 103. This is an open runtime failure, not a clean
-Pascal acceptance pass. The new probe requires exact output, clean termination
-and no unsupported services, so it does not accept a correct result followed
-by a cleanup error.
+At the original engine revision, the first command exits 103. The
+[new replay](results/2026-11-29-runtime-repair/replays/historical-repaired.json)
+uses unchanged binaries on repaired engine `f9164caa`: Pascal exits 0 after
+18,672 steps, C after 22,119, and Modula-2 after 179,727, all with exact output.
+The original failed receipt and captured output above remain intact. The
+strict probe requires exact output, clean termination and no unsupported
+services, so correct numbers followed by a cleanup error remain a failure.
 
 ## The other ACK path — a compiler inside Minix
 

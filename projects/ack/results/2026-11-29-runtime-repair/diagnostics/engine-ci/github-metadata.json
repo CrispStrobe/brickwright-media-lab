@@ -1,0 +1,25 @@
+{
+  "total_count": 1,
+  "artifacts": [
+    {
+      "id": 15299653544,
+      "node_id": "MDg6QXJ0aWZhY3QxNTI5OTY1MzU0NA==",
+      "name": "bw-board-test-46235523453-1-f9164caa06d037f5709325534861641cc3ddad7f",
+      "size_in_bytes": 1731286,
+      "url": "https://api.github.com/repos/CrispStrobe/bw-board/actions/artifacts/15299653544",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/bw-board/actions/artifacts/15299653544/zip",
+      "expired": false,
+      "digest": "sha256:ee3a79881f68b621c9d3ef90e1c79861fef5c1e513c8a6df7a6e00f0f91ec464",
+      "created_at": "2026-11-29T07:15:03Z",
+      "updated_at": "2026-11-29T07:15:03Z",
+      "expires_at": "2027-02-27T06:53:43Z",
+      "workflow_run": {
+        "id": 46235523453,
+        "repository_id": 1327885818,
+        "head_repository_id": 1327885818,
+        "head_branch": "codex/ack-language-plan-20261129",
+        "head_sha": "f9164caa06d037f5709325534861641cc3ddad7f"
+      }
+    }
+  ]
+}

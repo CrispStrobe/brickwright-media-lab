@@ -1,0 +1,364 @@
+{
+  "schemaVersion": 1,
+  "stage": "run",
+  "createdAt": "2026-11-29T06:47:08.571Z",
+  "compileManifestSha256": "397637940a819027e9a857d54e9362866edb7522808a2e438997c6cdfd3066be",
+  "compiler": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+    "dirty": false,
+    "ackPath": "/home/runner/work/ack/ack/.obj/consumer-pin/.obj/brickwright/staging/bin/ack",
+    "ackSha256": "f9d5e4d6885c0011ff4e9dae050d9bb3a98e921ae51691cebefb968139916a5b",
+    "provenance": "recorded",
+    "toolchainVerified": true,
+    "changedPaths": [],
+    "sourceTreeSha256": "b5b861ed29ed11667864b7124d28fbc7ea12984d643e102de178d7027873c827",
+    "sourceExcludedPaths": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json"
+    ],
+    "toolchainSha256": "0fc6461c4e11eb9a39cb9f6d66b80748cc0820401847c989b5f28b19fc882558",
+    "toolchainFileCount": 134
+  },
+  "inputs": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "4c4250cf8b02f724d8565f2fd86846278af1e777",
+    "dirty": false,
+    "changedPaths": [],
+    "files": [
+      {
+        "path": "examples/brickwright/smoke.bas",
+        "mode": 420,
+        "type": "file",
+        "bytes": 134,
+        "sha256": "0bdfdfcfadea5f81154e07ed0fd655f963933dd5ebdf927a1f7b95f7b6ed9dda"
+      },
+      {
+        "path": "examples/brickwright/smoke.c",
+        "mode": 420,
+        "type": "file",
+        "bytes": 204,
+        "sha256": "dbe60dda66774e37a868acc14998224c69c23b2a90ac2d121e986cfcd64cb3a0"
+      },
+      {
+        "path": "examples/brickwright/smoke.mod",
+        "mode": 420,
+        "type": "file",
+        "bytes": 257,
+        "sha256": "4cbb7efbe64a9db000296993edc89fe4bdeddc93ba2862bb8faf572c7b382d5e"
+      },
+      {
+        "path": "examples/brickwright/smoke.p",
+        "mode": 420,
+        "type": "file",
+        "bytes": 191,
+        "sha256": "278ffdce7bc33df4cfb7cf1e09191d1a90121639515611fa91beb42fc33caaf2"
+      },
+      {
+        "path": "scripts/brickwright-smoke.py",
+        "mode": 493,
+        "type": "file",
+        "bytes": 6032,
+        "sha256": "b497a37481830963ea287f0dbd3b15249df21c30fb2e1b462d83c33f6fe05348"
+      },
+      {
+        "path": "scripts/brickwright_provenance.py",
+        "mode": 420,
+        "type": "file",
+        "bytes": 3417,
+        "sha256": "7cc1687e03ea5e292e83567c32611a3f53b950b8fd99019a83b6c9293baa3d3f"
+      }
+    ],
+    "sha256": "2c198f95bd12677e5b57a374a550b4865db67ad64b6ab4d9ef28759e8a3d4d72",
+    "excludedPaths": []
+  },
+  "fixtures": {
+    "revision": "4c4250cf8b02f724d8565f2fd86846278af1e777",
+    "dirty": false,
+    "sourceDirty": false
+  },
+  "runtimes": {
+    "bwBoard": {
+      "revision": "7edad380200f800fd42b4fee6c859d1cf908db33",
+      "dirty": false,
+      "sourceDirty": false
+    },
+    "brickwright": {
+      "revision": "466cac44c91d056f80bb9b310f5cf19c8b20813e",
+      "dirty": false,
+      "sourceDirty": false
+    }
+  },
+  "scope": "Integer smoke fixtures on DOS/CP-M service layers; no booted OS, browser, float, file-I/O or production endpoint claim",
+  "maxSteps": 8000000,
+  "cells": [
+    {
+      "platform": "msdos86",
+      "language": "c",
+      "abi": "dos",
+      "source": {
+        "path": "examples/brickwright/smoke.c",
+        "sha256": "dbe60dda66774e37a868acc14998224c69c23b2a90ac2d121e986cfcd64cb3a0"
+      },
+      "artifact": {
+        "path": "msdos86/c.com",
+        "bytes": 3088,
+        "sha256": "56582d5d5333e0bd626fdf032ac0813be896de0ef927dc9955ac7807b617b0d1"
+      },
+      "run": {
+        "status": "passed",
+        "reasons": [],
+        "terminated": true,
+        "exitCode": 0,
+        "steps": 2099,
+        "exhausted": false,
+        "report": {
+          "unsupported": [],
+          "stdout": "ACK smoke ok\r\n",
+          "stdoutChars": 14,
+          "stdoutTruncated": false,
+          "terminated": true,
+          "exitCode": 0,
+          "breakpoints": 0,
+          "rebooted": 0,
+          "keyRequests": 0
+        }
+      }
+    },
+    {
+      "platform": "msdos86",
+      "language": "pascal",
+      "abi": "dos",
+      "source": {
+        "path": "examples/brickwright/smoke.p",
+        "sha256": "278ffdce7bc33df4cfb7cf1e09191d1a90121639515611fa91beb42fc33caaf2"
+      },
+      "artifact": {
+        "path": "msdos86/pascal.com",
+        "bytes": 3858,
+        "sha256": "3e695ac41792bc0d34f32312e537788a4161667dff6696ff85efb9ff8412c4b4"
+      },
+      "run": {
+        "status": "failed",
+        "reasons": [
+          "guest exit code 103",
+          "guest output differs from fixture oracle"
+        ],
+        "terminated": true,
+        "exitCode": 103,
+        "steps": 5457,
+        "exhausted": false,
+        "report": {
+          "unsupported": [],
+          "stdout": "ACK smoke ok\r\n/home/runner/work/ack/ack/examples/brickwright/smoke.p, 6: file OUTPUT: close error\r\n",
+          "stdoutChars": 99,
+          "stdoutTruncated": false,
+          "terminated": true,
+          "exitCode": 103,
+          "breakpoints": 0,
+          "rebooted": 0,
+          "keyRequests": 0
+        }
+      }
+    },
+    {
+      "platform": "msdos86",
+      "language": "basic",
+      "abi": "dos",
+      "source": {
+        "path": "examples/brickwright/smoke.bas",
+        "sha256": "0bdfdfcfadea5f81154e07ed0fd655f963933dd5ebdf927a1f7b95f7b6ed9dda"
+      },
+      "artifact": {
+        "path": "msdos86/basic.com",
+        "bytes": 19992,
+        "sha256": "6d3a1a491f8e66a6e35c027157e712f485bfa7b566922188330d6746b04c009d"
+      },
+      "run": {
+        "status": "failed",
+        "reasons": [
+          "guest exit code 255",
+          "guest output differs from fixture oracle"
+        ],
+        "terminated": true,
+        "exitCode": 255,
+        "steps": 6047,
+        "exhausted": false,
+        "report": {
+          "unsupported": [],
+          "stdout": "LINE 0:ERROR 28: File not found\r\n",
+          "stdoutChars": 33,
+          "stdoutTruncated": false,
+          "terminated": true,
+          "exitCode": 255,
+          "breakpoints": 0,
+          "rebooted": 0,
+          "keyRequests": 0
+        }
+      }
+    },
+    {
+      "platform": "msdos86",
+      "language": "modula2",
+      "abi": "dos",
+      "source": {
+        "path": "examples/brickwright/smoke.mod",
+        "sha256": "4cbb7efbe64a9db000296993edc89fe4bdeddc93ba2862bb8faf572c7b382d5e"
+      },
+      "artifact": {
+        "path": "msdos86/modula2.com",
+        "bytes": 18462,
+        "sha256": "5090a64043a139af08f9ef2b57e53ac7d3abb265c806f5cb92c04b311f7e13f3"
+      },
+      "run": {
+        "status": "passed",
+        "reasons": [],
+        "terminated": true,
+        "exitCode": 0,
+        "steps": 3689,
+        "exhausted": false,
+        "report": {
+          "unsupported": [],
+          "stdout": "ACK smoke ok\r\n",
+          "stdoutChars": 14,
+          "stdoutTruncated": false,
+          "terminated": true,
+          "exitCode": 0,
+          "breakpoints": 0,
+          "rebooted": 0,
+          "keyRequests": 0
+        }
+      }
+    },
+    {
+      "platform": "cpm",
+      "language": "c",
+      "abi": "cpm",
+      "source": {
+        "path": "examples/brickwright/smoke.c",
+        "sha256": "dbe60dda66774e37a868acc14998224c69c23b2a90ac2d121e986cfcd64cb3a0"
+      },
+      "artifact": {
+        "path": "cpm/c.com",
+        "bytes": 5659,
+        "sha256": "43bfbc1c9c15f6edf3ecd8e4b49338d96b8c1183d2b1bc56bc1c65cd648008fb"
+      },
+      "run": {
+        "status": "passed",
+        "reasons": [],
+        "terminated": true,
+        "exitCode": 0,
+        "steps": 16718,
+        "exhausted": false,
+        "report": {
+          "unsupported": [],
+          "stdout": "ACK smoke ok\r\n",
+          "stdoutChars": 14,
+          "stdoutTruncated": false,
+          "terminated": true,
+          "exitCode": 0,
+          "keyRequests": 0
+        }
+      }
+    },
+    {
+      "platform": "cpm",
+      "language": "pascal",
+      "abi": "cpm",
+      "source": {
+        "path": "examples/brickwright/smoke.p",
+        "sha256": "278ffdce7bc33df4cfb7cf1e09191d1a90121639515611fa91beb42fc33caaf2"
+      },
+      "artifact": {
+        "path": "cpm/pascal.com",
+        "bytes": 5202,
+        "sha256": "0c91df8b7d2c272118d82b0443adf2c8604ea5908b33740f98a10b7cd7e6a276"
+      },
+      "run": {
+        "status": "passed",
+        "reasons": [],
+        "terminated": true,
+        "exitCode": 0,
+        "steps": 24217,
+        "exhausted": false,
+        "report": {
+          "unsupported": [],
+          "stdout": "ACK smoke ok\r\n",
+          "stdoutChars": 14,
+          "stdoutTruncated": false,
+          "terminated": true,
+          "exitCode": 0,
+          "keyRequests": 0
+        }
+      }
+    },
+    {
+      "platform": "cpm",
+      "language": "basic",
+      "abi": "cpm",
+      "source": {
+        "path": "examples/brickwright/smoke.bas",
+        "sha256": "0bdfdfcfadea5f81154e07ed0fd655f963933dd5ebdf927a1f7b95f7b6ed9dda"
+      },
+      "artifact": {
+        "path": "cpm/basic.com",
+        "bytes": 19119,
+        "sha256": "050be0afec55a28f5bfe32a4dce381f3665cbcdf7de98fc6e58b4e582168aeac"
+      },
+      "run": {
+        "status": "failed",
+        "reasons": [
+          "guest output differs from fixture oracle"
+        ],
+        "terminated": true,
+        "exitCode": 0,
+        "steps": 17101,
+        "exhausted": false,
+        "report": {
+          "unsupported": [],
+          "stdout": "TRAP!\r\n",
+          "stdoutChars": 7,
+          "stdoutTruncated": false,
+          "terminated": true,
+          "exitCode": 0,
+          "keyRequests": 0
+        }
+      }
+    },
+    {
+      "platform": "cpm",
+      "language": "modula2",
+      "abi": "cpm",
+      "source": {
+        "path": "examples/brickwright/smoke.mod",
+        "sha256": "4cbb7efbe64a9db000296993edc89fe4bdeddc93ba2862bb8faf572c7b382d5e"
+      },
+      "artifact": {
+        "path": "cpm/modula2.com",
+        "bytes": 26239,
+        "sha256": "da211e4057d500476307f26b34e4e9956c77312fd55da5d4fe61a4fe1d6ee593"
+      },
+      "run": {
+        "status": "passed",
+        "reasons": [],
+        "terminated": true,
+        "exitCode": 0,
+        "steps": 48113,
+        "exhausted": false,
+        "report": {
+          "unsupported": [],
+          "stdout": "ACK smoke ok\r\n",
+          "stdoutChars": 14,
+          "stdoutTruncated": false,
+          "terminated": true,
+          "exitCode": 0,
+          "keyRequests": 0
+        }
+      }
+    }
+  ],
+  "executionPassed": false,
+  "qualificationFailures": [],
+  "passed": false
+}

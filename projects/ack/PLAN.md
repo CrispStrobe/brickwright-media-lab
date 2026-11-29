@@ -1,7 +1,8 @@
 # ACK language and platform plan — media and qualification
 
-Date: 2026-11-29. Status: first real compile/runtime matrix retained; partial
-runtime acceptance; no additional repository.
+Date: 2026-11-29. Status: repaired candidate passes all eight original smoke
+cells; broader BASIC floating probes remain failed; no consumer pin adoption
+or additional repository.
 
 The [cross-repository plan in Brickwright](https://github.com/CrispStrobe/brickwright/blob/main/docs/ACK-LANGUAGE-PLAN.md)
 is the coordination document. This file owns media packaging, example programs
@@ -42,8 +43,10 @@ adds fresh evidence for those same three DOS binaries on bw-board
 `7edad380200f800fd42b4fee6c859d1cf908db33`: Pascal still reports `OUTPUT` close
 error and exits **103**, C and Modula-2 exit 0, and all three report zero
 unsupported services and bounded termination. The Pascal defect is therefore
-open; the prior missing-DOS-call explanation is unconfirmed. See the README
-for repeatable CLI commands. This does not fill the new eight-cell matrix.
+open at that recorded engine revision; the prior missing-DOS-call explanation
+was unconfirmed by that run. See the later repair evidence below and the
+README for repeatable CLI commands. This historical recheck does not fill
+the new eight-cell matrix.
 
 ## First complete matrix record — partial runtime acceptance
 
@@ -60,7 +63,8 @@ C, Pascal and Modula-2. DOS Pascal emits the correct marker followed by an
 `OUTPUT` close error and exits 103; DOS BASIC emits `LINE 0:ERROR 28: File not
 found` and exits 255; CP/M BASIC prints `TRAP!` despite exit 0. The candidate
 passes **6/8**: its DOS BASIC fixture also passes, while the Pascal DOS and BASIC
-CP/M failures remain. The cause of those differences has not been diagnosed.
+CP/M failures remain. The later runtime-repair record below diagnoses and
+separates those failures; this first matrix remains unchanged.
 
 Both run receipts correctly remain `passed: false`, with no source-provenance
 failures, no unsupported services, no truncated output and bounded termination
@@ -70,6 +74,54 @@ The results index binds the unmodified qualifier to public media-lab commit
 `5964bb9da7ea2ed2b58a2ceee5233b51654d2970`, bw-board execution to
 `7edad380200f800fd42b4fee6c859d1cf908db33`, and the clean Brickwright CP/M runtime
 source to `5890b43a1f6be35bc40bc07ff65c8279bed70db2`.
+
+## Runtime repairs and fresh comparison
+
+The [preserved repair experiment](results/2026-11-29-runtime-repair/README.md)
+uses public source revisions and keeps every original receipt and binary.
+The repaired DOS engine `f9164caa` fixes standard-handle close/duplicate
+lifetimes, demonstrated by the same Pascal bytes changing from exit 103 to
+exit 0. Its 40 focused tests include eight cases that failed before the fix.
+The repaired compiler `3c843306` lowers integer `FOR` entry and boundary
+comparisons without double-precision operations. Floating lowering and
+integer increment behavior are unchanged.
+
+The original retained matrix improves from **5/8 to 6/8** on the repaired
+engine; the original earlier candidate improves from **6/8 to 7/8**. Fresh
+candidate artifacts pass **8/8** with the repaired engine, and **7/8** with
+the old engine, where only Pascal cleanup fails. A fresh retained rebuild
+also passes **6/8** on the repaired engine. This separates the two repairs.
+
+The final hosted build compiled all **40** requested programs: eight smoke
+cells and twelve additional BASIC cases for each compiler. Candidate BASIC
+receipts show **4 integer regression passes**, **4 overflow-wrap limitation
+observations**, **2 expected CP/M floating traps**, and **2 failed DOS floating
+probes**. The broader receipt remains `passed: false`. The retained broader
+suite has zero regression passes, ten failed cells and two expected CP/M
+floating controls. No limitation or unsupported control is a capability pass.
+
+A bounded read-only trace locates the DOS floating failure before the changed
+integer-loop path. The first double loop stays at `1.5` despite an attempted
+`+0.5`: this 8086 profile consumes 8087 ESC instructions without floating-point
+execution. The retained compiler reproduces that behavior after its explicit
+sidecar control. Later floating/coercion statements are never reached and
+remain unvalidated; the ordinary broader receipts remain failed.
+
+The retained DOS BASIC startup failure is separately traced to its missing
+`.bas.d` sidecar. Mounting an empty file is an explicit diagnostic control;
+it does not change standalone acceptance or add a service dependency. The
+candidate's earlier DATA-in-program change removes that dependency.
+
+The first overflow fixture attempt contained a colon inside a REM comment,
+which the compiler parsed as a statement separator. The original failed
+archive and receipts remain available alongside the successful comment-only
+correction. `qualify-basic-for.mjs` validates the independent twelve-cell
+suite; seven receipt-consumer tests now run in media CI. The original
+eight-cell consumer and oracle remain unchanged.
+
+The three unchanged historical packaged programs also pass exact-output,
+exit-zero replay on the repaired engine. Offered media, compiler/engine pins
+and the service/client route have not been promoted by these experiments.
 
 ## Decisions and boundaries
 
@@ -202,7 +254,8 @@ builds, compiles, runs, and uploads both receipts. That CI hookup is still open.
 
 ## Stage 1 — complete the useful DOS/CP/M package
 
-- [ ] Resolve or explicitly retain as blocked the Pascal DOS cleanup behavior.
+- [x] Repair the measured Pascal DOS cleanup failure and retain unchanged-byte
+  evidence on a public engine candidate; landing and consumer adoption remain.
 - [ ] Qualify integer arithmetic, branches, loops, procedures and console
   input for each accepted language/platform cell, then add range/bounds cases.
 - [ ] Add file write/read/close/fresh-machine readback fixtures independently;
@@ -245,7 +298,8 @@ but its output traps, prints a runtime error or asks for unsupported services.
 Use the target's OS ABI, CPU variant and language profile as part of its
 identity; a broad `supports BASIC` or `.COM` badge is insufficient.
 
-This change includes infrastructure, documentation and the first genuine
-compile/runtime evidence set. It leaves offered media, historical samples,
-browser route readiness and live deployment unchanged. Remaining language,
-numeric, file-I/O and service/client gates still need their own evidence.
+This change includes infrastructure, documentation, the original failed
+compile/runtime matrices and the subsequent repair comparison. It leaves
+offered media, historical samples, browser route readiness and live deployment
+unchanged. Remaining language, numeric, file-I/O and service/client gates
+still need their own evidence.

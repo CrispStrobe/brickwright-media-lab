@@ -1,0 +1,342 @@
+{
+  "schemaVersion": 1,
+  "stage": "compile",
+  "compiler": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+    "dirty": false,
+    "ackPath": "/home/runner/work/ack/ack/.obj/consumer-pin/.obj/brickwright/staging/bin/ack",
+    "ackSha256": "f9d5e4d6885c0011ff4e9dae050d9bb3a98e921ae51691cebefb968139916a5b",
+    "provenance": "recorded",
+    "toolchainVerified": true,
+    "changedPaths": [],
+    "sourceTreeSha256": "b5b861ed29ed11667864b7124d28fbc7ea12984d643e102de178d7027873c827",
+    "sourceExcludedPaths": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json"
+    ],
+    "toolchainSha256": "fa5219c70907d98a0152efae922ddfa16809bd548e84b288dbf1bf170af4844d",
+    "toolchainFileCount": 134
+  },
+  "inputs": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+    "dirty": false,
+    "changedPaths": [],
+    "files": [
+      {
+        "path": "examples/brickwright/smoke.bas",
+        "mode": 420,
+        "type": "file",
+        "bytes": 134,
+        "sha256": "0bdfdfcfadea5f81154e07ed0fd655f963933dd5ebdf927a1f7b95f7b6ed9dda"
+      },
+      {
+        "path": "examples/brickwright/smoke.c",
+        "mode": 420,
+        "type": "file",
+        "bytes": 204,
+        "sha256": "dbe60dda66774e37a868acc14998224c69c23b2a90ac2d121e986cfcd64cb3a0"
+      },
+      {
+        "path": "examples/brickwright/smoke.mod",
+        "mode": 420,
+        "type": "file",
+        "bytes": 257,
+        "sha256": "4cbb7efbe64a9db000296993edc89fe4bdeddc93ba2862bb8faf572c7b382d5e"
+      },
+      {
+        "path": "examples/brickwright/smoke.p",
+        "mode": 420,
+        "type": "file",
+        "bytes": 191,
+        "sha256": "278ffdce7bc33df4cfb7cf1e09191d1a90121639515611fa91beb42fc33caaf2"
+      },
+      {
+        "path": "scripts/brickwright-smoke.py",
+        "mode": 493,
+        "type": "file",
+        "bytes": 6032,
+        "sha256": "b497a37481830963ea287f0dbd3b15249df21c30fb2e1b462d83c33f6fe05348"
+      },
+      {
+        "path": "scripts/brickwright_provenance.py",
+        "mode": 420,
+        "type": "file",
+        "bytes": 3417,
+        "sha256": "7cc1687e03ea5e292e83567c32611a3f53b950b8fd99019a83b6c9293baa3d3f"
+      }
+    ],
+    "sha256": "2c198f95bd12677e5b57a374a550b4865db67ad64b6ab4d9ef28759e8a3d4d72",
+    "excludedPaths": []
+  },
+  "cells": [
+    {
+      "platform": "msdos86",
+      "language": "c",
+      "abi": "dos",
+      "format": "com",
+      "source": {
+        "path": "examples/brickwright/smoke.c",
+        "sha256": "dbe60dda66774e37a868acc14998224c69c23b2a90ac2d121e986cfcd64cb3a0"
+      },
+      "artifact": {
+        "path": "msdos86/c.com",
+        "bytes": 3088,
+        "sha256": "56582d5d5333e0bd626fdf032ac0813be896de0ef927dc9955ac7807b617b0d1"
+      },
+      "run": {
+        "status": "not-run"
+      },
+      "expectedOutput": "ACK smoke ok",
+      "compile": {
+        "status": "passed",
+        "command": [
+          "/home/runner/work/ack/ack/.obj/consumer-pin/.obj/brickwright/staging/bin/ack",
+          "-mmsdos86",
+          "-ansi",
+          "-O",
+          "-o",
+          "/tmp/ack-smoke-dp3i93gn/smoke.com",
+          "/home/runner/work/ack/ack/examples/brickwright/smoke.c"
+        ],
+        "returnCode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "platform": "msdos86",
+      "language": "pascal",
+      "abi": "dos",
+      "format": "com",
+      "source": {
+        "path": "examples/brickwright/smoke.p",
+        "sha256": "278ffdce7bc33df4cfb7cf1e09191d1a90121639515611fa91beb42fc33caaf2"
+      },
+      "artifact": {
+        "path": "msdos86/pascal.com",
+        "bytes": 3858,
+        "sha256": "3e695ac41792bc0d34f32312e537788a4161667dff6696ff85efb9ff8412c4b4"
+      },
+      "run": {
+        "status": "not-run"
+      },
+      "expectedOutput": "ACK smoke ok",
+      "compile": {
+        "status": "passed",
+        "command": [
+          "/home/runner/work/ack/ack/.obj/consumer-pin/.obj/brickwright/staging/bin/ack",
+          "-mmsdos86",
+          "-O",
+          "-o",
+          "/tmp/ack-smoke-jmz8nk0g/smoke.com",
+          "/home/runner/work/ack/ack/examples/brickwright/smoke.p"
+        ],
+        "returnCode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "platform": "msdos86",
+      "language": "basic",
+      "abi": "dos",
+      "format": "com",
+      "source": {
+        "path": "examples/brickwright/smoke.bas",
+        "sha256": "0bdfdfcfadea5f81154e07ed0fd655f963933dd5ebdf927a1f7b95f7b6ed9dda"
+      },
+      "artifact": {
+        "path": "msdos86/basic.com",
+        "bytes": 19992,
+        "sha256": "aa0e4098a89c2ce65fe1fb0c1717f93de62982ab1b48a4292aaf20a461c69b9d"
+      },
+      "run": {
+        "status": "not-run"
+      },
+      "expectedOutput": "ACK smoke ok",
+      "compile": {
+        "status": "passed",
+        "command": [
+          "/home/runner/work/ack/ack/.obj/consumer-pin/.obj/brickwright/staging/bin/ack",
+          "-mmsdos86",
+          "-O",
+          "-o",
+          "/tmp/ack-smoke-kks5fmw5/smoke.com",
+          "/home/runner/work/ack/ack/examples/brickwright/smoke.bas"
+        ],
+        "returnCode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "platform": "msdos86",
+      "language": "modula2",
+      "abi": "dos",
+      "format": "com",
+      "source": {
+        "path": "examples/brickwright/smoke.mod",
+        "sha256": "4cbb7efbe64a9db000296993edc89fe4bdeddc93ba2862bb8faf572c7b382d5e"
+      },
+      "artifact": {
+        "path": "msdos86/modula2.com",
+        "bytes": 18462,
+        "sha256": "5090a64043a139af08f9ef2b57e53ac7d3abb265c806f5cb92c04b311f7e13f3"
+      },
+      "run": {
+        "status": "not-run"
+      },
+      "expectedOutput": "ACK smoke ok",
+      "compile": {
+        "status": "passed",
+        "command": [
+          "/home/runner/work/ack/ack/.obj/consumer-pin/.obj/brickwright/staging/bin/ack",
+          "-mmsdos86",
+          "-O",
+          "-o",
+          "/tmp/ack-smoke-87091oq1/smoke.com",
+          "/home/runner/work/ack/ack/examples/brickwright/smoke.mod"
+        ],
+        "returnCode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "platform": "cpm",
+      "language": "c",
+      "abi": "cpm",
+      "format": "com",
+      "source": {
+        "path": "examples/brickwright/smoke.c",
+        "sha256": "dbe60dda66774e37a868acc14998224c69c23b2a90ac2d121e986cfcd64cb3a0"
+      },
+      "artifact": {
+        "path": "cpm/c.com",
+        "bytes": 5659,
+        "sha256": "43bfbc1c9c15f6edf3ecd8e4b49338d96b8c1183d2b1bc56bc1c65cd648008fb"
+      },
+      "run": {
+        "status": "not-run"
+      },
+      "expectedOutput": "ACK smoke ok",
+      "compile": {
+        "status": "passed",
+        "command": [
+          "/home/runner/work/ack/ack/.obj/consumer-pin/.obj/brickwright/staging/bin/ack",
+          "-mcpm",
+          "-ansi",
+          "-O",
+          "-o",
+          "/tmp/ack-smoke-vrk94gxi/smoke.com",
+          "/home/runner/work/ack/ack/examples/brickwright/smoke.c"
+        ],
+        "returnCode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "platform": "cpm",
+      "language": "pascal",
+      "abi": "cpm",
+      "format": "com",
+      "source": {
+        "path": "examples/brickwright/smoke.p",
+        "sha256": "278ffdce7bc33df4cfb7cf1e09191d1a90121639515611fa91beb42fc33caaf2"
+      },
+      "artifact": {
+        "path": "cpm/pascal.com",
+        "bytes": 5202,
+        "sha256": "0c91df8b7d2c272118d82b0443adf2c8604ea5908b33740f98a10b7cd7e6a276"
+      },
+      "run": {
+        "status": "not-run"
+      },
+      "expectedOutput": "ACK smoke ok",
+      "compile": {
+        "status": "passed",
+        "command": [
+          "/home/runner/work/ack/ack/.obj/consumer-pin/.obj/brickwright/staging/bin/ack",
+          "-mcpm",
+          "-O",
+          "-o",
+          "/tmp/ack-smoke-cqiaqg5v/smoke.com",
+          "/home/runner/work/ack/ack/examples/brickwright/smoke.p"
+        ],
+        "returnCode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "platform": "cpm",
+      "language": "basic",
+      "abi": "cpm",
+      "format": "com",
+      "source": {
+        "path": "examples/brickwright/smoke.bas",
+        "sha256": "0bdfdfcfadea5f81154e07ed0fd655f963933dd5ebdf927a1f7b95f7b6ed9dda"
+      },
+      "artifact": {
+        "path": "cpm/basic.com",
+        "bytes": 19119,
+        "sha256": "ca5cf26281b98c37862fa9e92c322dc8167d02a639a9e8c542fdc7840f21e0c1"
+      },
+      "run": {
+        "status": "not-run"
+      },
+      "expectedOutput": "ACK smoke ok",
+      "compile": {
+        "status": "passed",
+        "command": [
+          "/home/runner/work/ack/ack/.obj/consumer-pin/.obj/brickwright/staging/bin/ack",
+          "-mcpm",
+          "-O",
+          "-o",
+          "/tmp/ack-smoke-9x654fdn/smoke.com",
+          "/home/runner/work/ack/ack/examples/brickwright/smoke.bas"
+        ],
+        "returnCode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "platform": "cpm",
+      "language": "modula2",
+      "abi": "cpm",
+      "format": "com",
+      "source": {
+        "path": "examples/brickwright/smoke.mod",
+        "sha256": "4cbb7efbe64a9db000296993edc89fe4bdeddc93ba2862bb8faf572c7b382d5e"
+      },
+      "artifact": {
+        "path": "cpm/modula2.com",
+        "bytes": 26239,
+        "sha256": "da211e4057d500476307f26b34e4e9956c77312fd55da5d4fe61a4fe1d6ee593"
+      },
+      "run": {
+        "status": "not-run"
+      },
+      "expectedOutput": "ACK smoke ok",
+      "compile": {
+        "status": "passed",
+        "command": [
+          "/home/runner/work/ack/ack/.obj/consumer-pin/.obj/brickwright/staging/bin/ack",
+          "-mcpm",
+          "-O",
+          "-o",
+          "/tmp/ack-smoke-rnd20fr7/smoke.com",
+          "/home/runner/work/ack/ack/examples/brickwright/smoke.mod"
+        ],
+        "returnCode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    }
+  ]
+}

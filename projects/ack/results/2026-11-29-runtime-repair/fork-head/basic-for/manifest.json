@@ -1,0 +1,496 @@
+{
+  "schemaVersion": 1,
+  "stage": "compile",
+  "suite": "basic-for",
+  "compiler": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+    "dirty": false,
+    "ackPath": "/home/runner/work/ack/ack/.obj/brickwright/staging/bin/ack",
+    "ackSha256": "c6a9d9b51abe378cd1d87be0b89dd72561aefbef53b9fa6fe8fc3b403ea07a05",
+    "provenance": "recorded",
+    "toolchainVerified": true,
+    "changedPaths": [],
+    "sourceTreeSha256": "9ce9dff7061a8acada16d33c8eb65eeadb740b6da2e5a2506423581fe3a08f09",
+    "sourceExcludedPaths": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json"
+    ],
+    "toolchainSha256": "3e7e0dfc0b54560f8a3c38eecd27d4ce5b7f011fcaff26e1d27f5b9fb9415298",
+    "toolchainFileCount": 134
+  },
+  "inputs": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+    "dirty": false,
+    "changedPaths": [],
+    "files": [
+      {
+        "path": "examples/brickwright/basic-for-overflow.bas",
+        "mode": 420,
+        "type": "file",
+        "bytes": 552,
+        "sha256": "c414ad35179ecc7fc3c626d1fc87fd873a5c96e965425a71d7f129ce3d47295d"
+      },
+      {
+        "path": "lang/basic/test/test36.bas",
+        "mode": 420,
+        "type": "file",
+        "bytes": 3063,
+        "sha256": "d09b266b2c784dce727e118078dd7f5975e03e702129b017bfa642c6300e6744"
+      },
+      {
+        "path": "lang/basic/test/test37.bas",
+        "mode": 420,
+        "type": "file",
+        "bytes": 756,
+        "sha256": "0148829065de2318fdf12a99da01b1877154710d4ed4d67aa8552db6b1ee45da"
+      },
+      {
+        "path": "scripts/brickwright-basic-for.py",
+        "mode": 420,
+        "type": "file",
+        "bytes": 6351,
+        "sha256": "4ef0da042ba7749f754e4fce12cb64707c1d5c182822af68d7eb5fe79cfa1f33"
+      },
+      {
+        "path": "scripts/brickwright_provenance.py",
+        "mode": 420,
+        "type": "file",
+        "bytes": 3417,
+        "sha256": "7cc1687e03ea5e292e83567c32611a3f53b950b8fd99019a83b6c9293baa3d3f"
+      }
+    ],
+    "sha256": "16b1bf4b105c28ebbdde8bb2078dc54580809e95bf2c0822063ae760bbd423f0",
+    "excludedPaths": []
+  },
+  "cells": [
+    {
+      "case": "integer-for",
+      "optimization": "unoptimized",
+      "purpose": "regression",
+      "platform": "msdos86",
+      "language": "basic",
+      "abi": "dos",
+      "format": "com",
+      "source": {
+        "path": "lang/basic/test/test36.bas",
+        "sha256": "d09b266b2c784dce727e118078dd7f5975e03e702129b017bfa642c6300e6744"
+      },
+      "artifact": {
+        "path": "msdos86/integer-for-unoptimized.com",
+        "bytes": 23376,
+        "sha256": "f539675ccc2ab4bf6496b9b831d258fcf397b1cae17979dde2fca0414a20c480"
+      },
+      "expectedOutput": "ACK integer FOR ok",
+      "run": {
+        "status": "not-run"
+      },
+      "compile": {
+        "status": "passed",
+        "command": [
+          "/home/runner/work/ack/ack/.obj/brickwright/staging/bin/ack",
+          "-mmsdos86",
+          "-o",
+          "/tmp/ack-basic-for-a25a_4db/test.com",
+          "/home/runner/work/ack/ack/lang/basic/test/test36.bas"
+        ],
+        "returnCode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "integer-for",
+      "optimization": "optimized",
+      "purpose": "regression",
+      "platform": "msdos86",
+      "language": "basic",
+      "abi": "dos",
+      "format": "com",
+      "source": {
+        "path": "lang/basic/test/test36.bas",
+        "sha256": "d09b266b2c784dce727e118078dd7f5975e03e702129b017bfa642c6300e6744"
+      },
+      "artifact": {
+        "path": "msdos86/integer-for-optimized.com",
+        "bytes": 23376,
+        "sha256": "f539675ccc2ab4bf6496b9b831d258fcf397b1cae17979dde2fca0414a20c480"
+      },
+      "expectedOutput": "ACK integer FOR ok",
+      "run": {
+        "status": "not-run"
+      },
+      "compile": {
+        "status": "passed",
+        "command": [
+          "/home/runner/work/ack/ack/.obj/brickwright/staging/bin/ack",
+          "-mmsdos86",
+          "-O",
+          "-o",
+          "/tmp/ack-basic-for-gmfy7k3g/test.com",
+          "/home/runner/work/ack/ack/lang/basic/test/test36.bas"
+        ],
+        "returnCode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "integer-for-overflow",
+      "optimization": "unoptimized",
+      "purpose": "known-limitation",
+      "platform": "msdos86",
+      "language": "basic",
+      "abi": "dos",
+      "format": "com",
+      "source": {
+        "path": "examples/brickwright/basic-for-overflow.bas",
+        "sha256": "c414ad35179ecc7fc3c626d1fc87fd873a5c96e965425a71d7f129ce3d47295d"
+      },
+      "artifact": {
+        "path": "msdos86/integer-for-overflow-unoptimized.com",
+        "bytes": 20292,
+        "sha256": "c195bf6ef5f3f614db7c39fc2c626bb1ee4643b6db72a9269c3daf423bcde0aa"
+      },
+      "expectedOutput": "ACK integer FOR overflow wraps",
+      "run": {
+        "status": "not-run"
+      },
+      "compile": {
+        "status": "passed",
+        "command": [
+          "/home/runner/work/ack/ack/.obj/brickwright/staging/bin/ack",
+          "-mmsdos86",
+          "-o",
+          "/tmp/ack-basic-for-lpls914k/test.com",
+          "/home/runner/work/ack/ack/examples/brickwright/basic-for-overflow.bas"
+        ],
+        "returnCode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "integer-for-overflow",
+      "optimization": "optimized",
+      "purpose": "known-limitation",
+      "platform": "msdos86",
+      "language": "basic",
+      "abi": "dos",
+      "format": "com",
+      "source": {
+        "path": "examples/brickwright/basic-for-overflow.bas",
+        "sha256": "c414ad35179ecc7fc3c626d1fc87fd873a5c96e965425a71d7f129ce3d47295d"
+      },
+      "artifact": {
+        "path": "msdos86/integer-for-overflow-optimized.com",
+        "bytes": 20292,
+        "sha256": "c195bf6ef5f3f614db7c39fc2c626bb1ee4643b6db72a9269c3daf423bcde0aa"
+      },
+      "expectedOutput": "ACK integer FOR overflow wraps",
+      "run": {
+        "status": "not-run"
+      },
+      "compile": {
+        "status": "passed",
+        "command": [
+          "/home/runner/work/ack/ack/.obj/brickwright/staging/bin/ack",
+          "-mmsdos86",
+          "-O",
+          "-o",
+          "/tmp/ack-basic-for-xvp67in0/test.com",
+          "/home/runner/work/ack/ack/examples/brickwright/basic-for-overflow.bas"
+        ],
+        "returnCode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "floating-for",
+      "optimization": "unoptimized",
+      "purpose": "regression",
+      "platform": "msdos86",
+      "language": "basic",
+      "abi": "dos",
+      "format": "com",
+      "source": {
+        "path": "lang/basic/test/test37.bas",
+        "sha256": "0148829065de2318fdf12a99da01b1877154710d4ed4d67aa8552db6b1ee45da"
+      },
+      "artifact": {
+        "path": "msdos86/floating-for-unoptimized.com",
+        "bytes": 22152,
+        "sha256": "5ee10bd3a121479b251609d322bf831c02d6276a542b6758ad955358b643893c"
+      },
+      "expectedOutput": "ACK floating FOR ok",
+      "run": {
+        "status": "not-run"
+      },
+      "compile": {
+        "status": "passed",
+        "command": [
+          "/home/runner/work/ack/ack/.obj/brickwright/staging/bin/ack",
+          "-mmsdos86",
+          "-o",
+          "/tmp/ack-basic-for-c3zcii84/test.com",
+          "/home/runner/work/ack/ack/lang/basic/test/test37.bas"
+        ],
+        "returnCode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "floating-for",
+      "optimization": "optimized",
+      "purpose": "regression",
+      "platform": "msdos86",
+      "language": "basic",
+      "abi": "dos",
+      "format": "com",
+      "source": {
+        "path": "lang/basic/test/test37.bas",
+        "sha256": "0148829065de2318fdf12a99da01b1877154710d4ed4d67aa8552db6b1ee45da"
+      },
+      "artifact": {
+        "path": "msdos86/floating-for-optimized.com",
+        "bytes": 22152,
+        "sha256": "5ee10bd3a121479b251609d322bf831c02d6276a542b6758ad955358b643893c"
+      },
+      "expectedOutput": "ACK floating FOR ok",
+      "run": {
+        "status": "not-run"
+      },
+      "compile": {
+        "status": "passed",
+        "command": [
+          "/home/runner/work/ack/ack/.obj/brickwright/staging/bin/ack",
+          "-mmsdos86",
+          "-O",
+          "-o",
+          "/tmp/ack-basic-for-lxxwwdos/test.com",
+          "/home/runner/work/ack/ack/lang/basic/test/test37.bas"
+        ],
+        "returnCode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "integer-for",
+      "optimization": "unoptimized",
+      "purpose": "regression",
+      "platform": "cpm",
+      "language": "basic",
+      "abi": "cpm",
+      "format": "com",
+      "source": {
+        "path": "lang/basic/test/test36.bas",
+        "sha256": "d09b266b2c784dce727e118078dd7f5975e03e702129b017bfa642c6300e6744"
+      },
+      "artifact": {
+        "path": "cpm/integer-for-unoptimized.com",
+        "bytes": 22711,
+        "sha256": "5e94bb2e2d256b1ad224a516e535715184bc341ccc6ad5f2623cf085247f332a"
+      },
+      "expectedOutput": "ACK integer FOR ok",
+      "run": {
+        "status": "not-run"
+      },
+      "compile": {
+        "status": "passed",
+        "command": [
+          "/home/runner/work/ack/ack/.obj/brickwright/staging/bin/ack",
+          "-mcpm",
+          "-o",
+          "/tmp/ack-basic-for-jxx_pw86/test.com",
+          "/home/runner/work/ack/ack/lang/basic/test/test36.bas"
+        ],
+        "returnCode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "integer-for",
+      "optimization": "optimized",
+      "purpose": "regression",
+      "platform": "cpm",
+      "language": "basic",
+      "abi": "cpm",
+      "format": "com",
+      "source": {
+        "path": "lang/basic/test/test36.bas",
+        "sha256": "d09b266b2c784dce727e118078dd7f5975e03e702129b017bfa642c6300e6744"
+      },
+      "artifact": {
+        "path": "cpm/integer-for-optimized.com",
+        "bytes": 22579,
+        "sha256": "735c1b5ef6925562c475d1c3824b5a7713a64634125cf3e39ff97124eb68b5a1"
+      },
+      "expectedOutput": "ACK integer FOR ok",
+      "run": {
+        "status": "not-run"
+      },
+      "compile": {
+        "status": "passed",
+        "command": [
+          "/home/runner/work/ack/ack/.obj/brickwright/staging/bin/ack",
+          "-mcpm",
+          "-O",
+          "-o",
+          "/tmp/ack-basic-for-gbxnb4x6/test.com",
+          "/home/runner/work/ack/ack/lang/basic/test/test36.bas"
+        ],
+        "returnCode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "integer-for-overflow",
+      "optimization": "unoptimized",
+      "purpose": "known-limitation",
+      "platform": "cpm",
+      "language": "basic",
+      "abi": "cpm",
+      "format": "com",
+      "source": {
+        "path": "examples/brickwright/basic-for-overflow.bas",
+        "sha256": "c414ad35179ecc7fc3c626d1fc87fd873a5c96e965425a71d7f129ce3d47295d"
+      },
+      "artifact": {
+        "path": "cpm/integer-for-overflow-unoptimized.com",
+        "bytes": 19033,
+        "sha256": "1ab7d0c947b54c8d67961ec835e4d3172de00f35c1691c08b8ee0c96691f0653"
+      },
+      "expectedOutput": "ACK integer FOR overflow wraps",
+      "run": {
+        "status": "not-run"
+      },
+      "compile": {
+        "status": "passed",
+        "command": [
+          "/home/runner/work/ack/ack/.obj/brickwright/staging/bin/ack",
+          "-mcpm",
+          "-o",
+          "/tmp/ack-basic-for-7597od5d/test.com",
+          "/home/runner/work/ack/ack/examples/brickwright/basic-for-overflow.bas"
+        ],
+        "returnCode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "integer-for-overflow",
+      "optimization": "optimized",
+      "purpose": "known-limitation",
+      "platform": "cpm",
+      "language": "basic",
+      "abi": "cpm",
+      "format": "com",
+      "source": {
+        "path": "examples/brickwright/basic-for-overflow.bas",
+        "sha256": "c414ad35179ecc7fc3c626d1fc87fd873a5c96e965425a71d7f129ce3d47295d"
+      },
+      "artifact": {
+        "path": "cpm/integer-for-overflow-optimized.com",
+        "bytes": 19019,
+        "sha256": "70b2df5cb39aeda8180d01f207678b1c305b507cfa288a653f400bc20afc33be"
+      },
+      "expectedOutput": "ACK integer FOR overflow wraps",
+      "run": {
+        "status": "not-run"
+      },
+      "compile": {
+        "status": "passed",
+        "command": [
+          "/home/runner/work/ack/ack/.obj/brickwright/staging/bin/ack",
+          "-mcpm",
+          "-O",
+          "-o",
+          "/tmp/ack-basic-for-lcvtnkyb/test.com",
+          "/home/runner/work/ack/ack/examples/brickwright/basic-for-overflow.bas"
+        ],
+        "returnCode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "floating-for",
+      "optimization": "unoptimized",
+      "purpose": "unsupported-control",
+      "platform": "cpm",
+      "language": "basic",
+      "abi": "cpm",
+      "format": "com",
+      "source": {
+        "path": "lang/basic/test/test37.bas",
+        "sha256": "0148829065de2318fdf12a99da01b1877154710d4ed4d67aa8552db6b1ee45da"
+      },
+      "artifact": {
+        "path": "cpm/floating-for-unoptimized.com",
+        "bytes": 21941,
+        "sha256": "28febd754365d0b9f3afb2dbc45dd8a87dc02e50e6a2581cde5eac14b4cb4b35"
+      },
+      "expectedOutput": "TRAP!",
+      "run": {
+        "status": "not-run"
+      },
+      "compile": {
+        "status": "passed",
+        "command": [
+          "/home/runner/work/ack/ack/.obj/brickwright/staging/bin/ack",
+          "-mcpm",
+          "-o",
+          "/tmp/ack-basic-for-wf1l_gh5/test.com",
+          "/home/runner/work/ack/ack/lang/basic/test/test37.bas"
+        ],
+        "returnCode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "floating-for",
+      "optimization": "optimized",
+      "purpose": "unsupported-control",
+      "platform": "cpm",
+      "language": "basic",
+      "abi": "cpm",
+      "format": "com",
+      "source": {
+        "path": "lang/basic/test/test37.bas",
+        "sha256": "0148829065de2318fdf12a99da01b1877154710d4ed4d67aa8552db6b1ee45da"
+      },
+      "artifact": {
+        "path": "cpm/floating-for-optimized.com",
+        "bytes": 21921,
+        "sha256": "c5de3db88f0e9ff00a2b7d8adda61db9a17bc06c3ef8911713768fd1a2c7287d"
+      },
+      "expectedOutput": "TRAP!",
+      "run": {
+        "status": "not-run"
+      },
+      "compile": {
+        "status": "passed",
+        "command": [
+          "/home/runner/work/ack/ack/.obj/brickwright/staging/bin/ack",
+          "-mcpm",
+          "-O",
+          "-o",
+          "/tmp/ack-basic-for-i5f234d_/test.com",
+          "/home/runner/work/ack/ack/lang/basic/test/test37.bas"
+        ],
+        "returnCode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    }
+  ]
+}
