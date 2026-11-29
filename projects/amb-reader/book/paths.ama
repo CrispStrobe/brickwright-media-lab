@@ -1,0 +1,7 @@
+%hVirtual machines and circuits
+
+Functional mode uses the machine's declared memory and devices.
+The Circuits path opens a board and follows its wired device map.
+Look for Run on circuit when the same firmware supports both.
+
+%lindex.ama:Return to Machine Notes
