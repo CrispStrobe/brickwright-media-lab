@@ -1,0 +1,26 @@
+# Sudoku86 1.0.3
+
+Open **Machines → 80386 → Sudoku86 1.0.3** in Brickwright. Select the
+official FreeDOS 1.4 Floppy Edition ZIP or its `120m/x86BOOT.img`. Also select
+the original Sudoku86 1.0.3 ZIP. Brickwright checks the archives, downloads
+the pinned CuteMouse driver and starts the game in Controller.
+
+Press **1–9** or click the digit selector. Left-click a square to enter the
+digit. Right-click an empty square to toggle a pencil mark, or a filled square
+to erase your entry. Press **F5** to save, **F7** to load, and **Esc** to exit.
+**Save image** in Controller downloads the floppy with `SUDOKU86.SAV`.
+
+Mateusz Viste’s release includes a BSD-2-Clause notice. Upstream identifies
+Turbo C 2.0.1 as the toolchain for the original executable. The game archive
+comes from the user. The session uses the 80386 AT profile for its PS/2 mouse
+and displays the game's native 320×200 VGA output.
+
+The pinned driver from OpenGEM 7 RC3 matches `bin/ctmouse.exe` in the
+CuteMouse 2.1 beta 4 release. Its source is available from the driver project.
+
+[Sudoku86 archive](https://sourceforge.net/projects/sudoku86/files/v1.0.3/sudoku86.zip/download) · [FreeDOS 1.4](https://download.freedos.org/1.4/) · [CuteMouse](https://cutemouse.sourceforge.net/)
+
+The Chromium replay launches from Machines, rejects a ZIP with the wrong
+checksum, checks VGA output, enters a digit with the Controller mouse,
+reads that move from the exported floppy, clears and restores it with F7,
+and toggles full screen. [Brickwright browser check](https://github.com/CrispStrobe/brickwright/blob/36aff62bd5d8b0aae8536bb8b10b71e78f492b01/scripts/verify-sudoku86-machine.mjs)

@@ -1,0 +1,7 @@
+%hFloppy Workshop
+
+Drive A: is the guest floppy. Save inside the guest first.
+Close the file so old DOS libraries can flush buffered writes.
+Use Save image in Controller to keep the disk after the session.
+
+%lindex.ama:Return to Machine Notes

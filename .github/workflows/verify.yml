@@ -83,7 +83,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: CrispStrobe/bw-board
-          ref: 8f823cbacdf2ea9ce74818151b870892e568d0bd
+          # Includes the corrected Brickwright ROM TTY entry points for CP/M-65.
+          ref: e3943522a7ef965678a447cfea2d7692ac7db2a4
           path: bw-board
           sparse-checkout: src
       - uses: actions/setup-node@v4

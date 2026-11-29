@@ -1,0 +1,29 @@
+{
+  "title": "Berkeley Logo 3.6 (DOS)",
+  "machine": "i8086",
+  "license": "GPL-2.0-or-later",
+  "author": "The Regents of the University of California and Berkeley Logo contributors",
+  "source": "https://people.eecs.berkeley.edu/~bh/logo.html",
+  "archive": {
+    "url": "https://people.eecs.berkeley.edu/~bh/downloads/blogo.exe",
+    "bytes": 1116327,
+    "sha256": "5016ea9530e9645a67360945c3408083c01970a55ea83f5ee3c4691af70e426d",
+    "innerMember": "INSTALLU.EXE",
+    "innerSha256": "fd0561da0538b001bee633823c1d5158a624a1ba60a75c90e802dc7c939325cf",
+    "exe": "UCBLOGO/BL.EXE",
+    "exeSha256": "55fc8d1e65019f9147909ca92eba0d795441c8e2eb0a27e57ed1d0894fbaf444",
+    "notice": "UCBLOGO/README",
+    "licenseFile": "UCBLOGO/GPL"
+  },
+  "run": {
+    "host": "FreeDOS 1.4 Floppy Edition",
+    "bootMember": "120m/x86BOOT.img",
+    "bootSha256": "03df6088be016e57a6c44275f5bb9ab0244db71de1360957fd76ba83243b6a77",
+    "floppyGeometry": {"cylinders": 80, "heads": 2, "sectors": 15, "bytesPerSector": 512},
+    "startup": ["SET FG_DISPLAY=CGAHIRES", "BL"],
+    "machineConfig": "PCXT8086",
+    "display": "CGA 640×200 graphics",
+    "input": "XT keyboard"
+  },
+  "notes": "The upstream DOS package is labeled 5.3. Its 8086-compatible BL.EXE reports version 3.6. The package notices identify the linked Zortech/Symantec runtime as separately licensed. Brickwright downloads the original package from Berkeley and extracts its selected members as data."
+}

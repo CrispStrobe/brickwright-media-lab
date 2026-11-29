@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Fetch the fully-libre Doom: Freedoom (BSD-3 data) + FastDoom (GPL-2 engine),
-# sha-verify both release zips, unpack the WADs + the 386 engine.
+# Verify and unpack the separate upstream Freedoom and FastDoom releases.
+# The selected prebuilt engine still has component review pending.
 set -euo pipefail
 FD_URL="https://github.com/freedoom/freedoom/releases/download/v0.13.0/freedoom-0.13.0.zip"
 FDOOM_URL="https://github.com/viti95/FastDoom/releases/download/1.3.0/FastDoom_1.3.0.zip"
@@ -14,6 +14,6 @@ echo "${FDOOM_SHA}  FastDoom_1.3.0.zip" | sha256sum -c -
 
 unzip -o freedoom-0.13.0.zip 'freedoom-0.13.0/freedoom1.wad' 'freedoom-0.13.0/freedoom2.wad' 'freedoom-0.13.0/COPYING.txt' >/dev/null
 mv -f freedoom-0.13.0/freedoom1.wad freedoom-0.13.0/freedoom2.wad freedoom-0.13.0/COPYING.txt . 2>/dev/null || true
-unzip -o FastDoom_1.3.0.zip 'FDOOM.EXE' 'DOOM1.TCF' >/dev/null 2>&1 || unzip -o FastDoom_1.3.0.zip >/dev/null
-echo "fetched (verified). On the 386 + FreeDOS:  FDOOM.EXE -iwad FREEDOOM1.WAD"
+unzip -o FastDoom_1.3.0.zip 'FDOOM.EXE' 'FDOOM13H.EXE' 'DOOM1.TCF' 'FREEDM1.TCF' >/dev/null
+echo "Verified both upstream archives. See README.md for the paired disk startup probe."
 echo "FastDoom is GPL-2 (engine); Freedoom is BSD-3 (data) — separately licensed."

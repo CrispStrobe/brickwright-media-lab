@@ -82,7 +82,7 @@ For the next learner-facing activities and their priorities, start with
 | minix-1.7 | i8086 / PCXT8086 | **Boots** — BSD-3 combo floppy reaches the Minix boot monitor; ships ACK (native C/Pascal/Modula-2) once the kernel starts |
 | minix-2.0 | i80386 free-BIOS (LGPL Bochs BIOS, no proprietary ROM) | **Interactive Unix** — BSD-3 Minix 2.0.4 boots in 16-bit protected mode to a multiuser `login:`, logs in `root`, runs shell commands (the 386 tier the 8086 could not reach) |
 | ms-dos | i80386 free-BIOS | **Boots to banner** — genuinely-MIT Microsoft Multitasking MS-DOS; prints the real "MS-DOS version 4.00 … Microsoft Corp." banner, then the beta core halts at Internal Error 4560 before a prompt (full prompt = build v4.0 from source) |
-| opengem | i80386 + DOS + VGA/mouse | **Fetchable GPL desktop** — OpenGEM 7 RC3 (FreeGEM, GPL-2+): the graphical DOS GUI; delivered fetchable + licensed, full run-proof needs a framebuffer + mouse (not the text-scrape harness) |
+| opengem | i80386 + DOS + VGA/mouse | **OpenGEM 7 RC3 desktop** — boots from Machines on a checked FreeDOS floppy with VGA and PS/2 mouse input in Controller |
 | f83 | i8086 DOS layer | **Runs** — public-domain Forth-83; prints its banner and enters the interpreter (bw-board `run-dos.mjs`) |
 | small-c | i8086 DOS layer | **Runs** — public-domain K&R C compiler; `cc.exe` compiles and emits 8086 assembly on the machine (bw-board `run-dos.mjs`) |
 | fe-dos | DOS service, **80186 variant** | **Runs** — MIT fe (rxi), a tiny Lisp with closures, macros, and garbage collection. `FE.EXE` reads `PROG.FE` and produces the arithmetic/factorial/Fibonacci output documented in the project. The pinned build is reproducible; strict 8086 CPU compatibility is not claimed. |
