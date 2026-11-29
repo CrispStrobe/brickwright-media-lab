@@ -27,10 +27,13 @@ quotes for strings.
 ## Run and keep the result
 
 Open **Machines → 8086 → TinyASM (DOS)**. Select the FreeDOS boot media and
-TinyASM ZIP. Leave **ASM source** empty for the built-in sample or upload the
-edited source. FreeDOS runs the original TinyASM executable to produce
-`HELLO.COM` and `HELLO.LST`. A successful build runs the COM in Controller.
-`BUILD` recompiles `HELLO.ASM` and `HELLO` runs the output from the prompt.
+TinyASM ZIP. Leave **ASM source** empty for the built-in sample or upload an
+ASCII file. Both open in the **ASM** editor. Edit the source and choose
+**Assemble & Run (TinyASM)** or press the green flag. Each run boots a new
+session copy of the selected FreeDOS floppy. TinyASM assembles `HELLO.ASM`
+into `HELLO.COM` and `HELLO.LST`. Controller shows program output and
+assembler diagnostics. At the DOS prompt, `BUILD` recompiles the file and
+`HELLO` runs the result.
 
 Use **Save image** in Controller to export the floppy. Reopen it with
 **Machines → 8086 → Boot a local 8086 floppy**. The boot script runs the saved
@@ -57,3 +60,8 @@ full screen. The downloaded floppy contained the edited source, assembler
 listing and exact expected COM bytes. After rebooting the downloaded image,
 the shell accepted HELLO from the Controller keyboard and ran it again.
 An invalid ASM file returned to the shell without a runnable COM.
+
+The Code handoff check reopened the uploaded text in ASM, rebuilt it from the
+toolbar and green flag, and exercised the same action from the overflow menu.
+Invalid ASCII input is reported through Code help and leaves the previous
+guest session available. Invalid assembly syntax is reported in Controller.
