@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "repository": "https://github.com/CrispStrobe/ack",
+  "runId": 46235449798,
+  "event": "pull_request",
+  "headRevision": "47e9d2b1035ed8780bd4f8a1226bfc488579584c",
+  "checkoutRevision": "e80e9977242643bc6f061a19fb0d247b1da077b9",
+  "artifactId": 15299558460,
+  "artifactName": "ack-basic-for-consumer-pin-e80e9977242643bc6f061a19fb0d247b1da077b9",
+  "archiveBytes": 102449,
+  "archiveSha256": "ec4b1b8ee90bf96314d374b2d3ad9353ed898a85f3417ccd67fd6912ef555ace",
+  "url": "https://github.com/CrispStrobe/ack/actions/runs/46235449798",
+  "diagnosis": "ACK treats a colon inside REM as a statement separator; line 10 of the new overflow diagnostic was therefore rejected. All four overflow compiles failed; all eight other BASIC FOR suite compiles passed. No guest execution claim is made for this failed attempt.",
+  "correctionRevision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+  "correction": "Only the REM comment in examples/brickwright/basic-for-overflow.bas changed. Compiler, helper, executable diagnostic statements and expected oracle are unchanged."
+}

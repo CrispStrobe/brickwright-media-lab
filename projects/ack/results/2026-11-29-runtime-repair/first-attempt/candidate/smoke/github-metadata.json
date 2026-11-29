@@ -1,0 +1,32 @@
+{
+  "repository": "CrispStrobe/ack",
+  "runId": 46235446666,
+  "event": "push",
+  "head": "47e9d2b1035ed8780bd4f8a1226bfc488579584c",
+  "artifact": {
+    "id": 15300575527,
+    "name": "ack-compile-matrix-fork-head-47e9d2b1035ed8780bd4f8a1226bfc488579584c",
+    "size_in_bytes": 57018,
+    "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15300575527",
+    "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15300575527/zip",
+    "expired": false,
+    "created_at": "2026-11-29T07:03:03Z",
+    "expires_at": "2027-02-27T06:52:38Z",
+    "updated_at": "2026-11-29T07:03:03Z",
+    "digest": "sha256:56502e23c313faccd2ea3f54ae2cfa800b5a475347b7e9b231df38a178bb7113",
+    "workflow_run": {
+      "id": 46235446666,
+      "repository_id": 1476300213,
+      "head_repository_id": 1476300213,
+      "head_branch": "codex/ack-language-plan-20261129",
+      "head_sha": "47e9d2b1035ed8780bd4f8a1226bfc488579584c"
+    }
+  },
+  "compiler": "fork-head",
+  "suite": "smoke",
+  "archivePath": "github-artifact.zip",
+  "manifestPath": "manifest.json",
+  "archiveSha256": "56502e23c313faccd2ea3f54ae2cfa800b5a475347b7e9b231df38a178bb7113",
+  "verifiedArtifacts": 8,
+  "compileFailures": []
+}

@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "stage": "diagnostic-source-chain",
+  "scope": "Immutable source excerpts for the separately executed DOS floating trace; these excerpts are not substitutes for guest execution evidence.",
+  "executionEvidence": {
+    "path": "dos-basic-floating-final-trace.json",
+    "sha256": "cfec611578192c6f301e474bab221caa81780982abad9bcced7d482f71ca4461"
+  },
+  "sources": [
+    {
+      "repository": "https://github.com/CrispStrobe/bw-board",
+      "revision": "f9164caa06d037f5709325534861641cc3ddad7f",
+      "path": "src/i8086.js",
+      "sha256": "814d2a96184f7b490905f25317197ec0dcea8128e234efcf3fe3f173f799300a",
+      "bytes": 107519,
+      "retrievalMethod": "git show REVISION:PATH",
+      "excerpts": [
+        {
+          "firstLine": 1773,
+          "lastLine": 1773,
+          "text": "            case 0x9b: return 4;                              // WAIT, with no 8087 to wait for\n"
+        },
+        {
+          "firstLine": 1837,
+          "lastLine": 1851,
+          "text": "            // ---- 0xd8-0xdf: the 8087 escape. The operand is read and\n            // nothing else happens, which is what a machine with no\n            // coprocessor does. ------------------------------------------\n            case 0xd8: case 0xd9: case 0xda: case 0xdb:\n            case 0xdc: case 0xdd: case 0xde: case 0xdf: {\n                // A 286 with no coprocessor raises #NM (int 7, \"coprocessor not\n                // available\") on ESC when MSW.EM (emulate, bit 2) or MSW.TS\n                // (task-switched, bit 3) is set. Otherwise the operand is read\n                // and no floating-point work happens (an inactive-lines 287),\n                // and the read itself #GPs on a 0xFFFF word-wrap via _rd16.\n                if (this._is286 && (this.msw & 0x0c)) { this._fault(7); return 0; }\n                const c = this._modrm();\n                if (this.mod !== 3) this._rd16(this.eaSeg, this.ea);\n                return 2 + c;\n            }\n"
+        }
+      ]
+    },
+    {
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "path": "mach/i86/libem/fp8087.s",
+      "sha256": "17a1cbe4cef305885de1cc38f805245490e1f4c16e692f524035386662b65fc6",
+      "bytes": 7221,
+      "retrievalMethod": "git show REVISION:PATH",
+      "excerpts": [
+        {
+          "firstLine": 30,
+          "lastLine": 39,
+          "text": ".adf8:\n\tmov\tbx,sp\n\twait\n\tfldd\t2(bx)\n\twait\n\tfaddd\t10(bx)\n\twait\n\tfstpd\t10(bx)\n\twait\n\tret\n"
+        },
+        {
+          "firstLine": 591,
+          "lastLine": 615,
+          "text": ".cmf8:\n\tmov\tbx,sp\n\tpush\tbx\t\t! room for 8087 status word\n\txor\tcx,cx\n\twait\n\tfldd\t10(bx)\n\twait\n\tfldd\t2(bx)\n\twait\n\tfcompp\t\t\t! compare and pop operands\n\twait\n\tfstsw\t-2(bx)\n\twait\n\tmov\tax,-2(bx)\n\tsahf\n\tje\t1f\n\tjb\t2f\n\tdec\tcx\n\tjmp\t1f\n2:\n\tinc\tcx\n1:\n\tmov\tax,cx\n\tpop\tbx\n\tret\n"
+        }
+      ]
+    },
+    {
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "path": "mach/i86/libem/build.py",
+      "sha256": "bf0db0494253126652f94f206acd91efcbf3d0e3639cac72a4be1816e6087cd5",
+      "bytes": 1571,
+      "retrievalMethod": "git show REVISION:PATH",
+      "excerpts": [
+        {
+          "firstLine": 1,
+          "lastLine": 32,
+          "text": "from build import PLATS\nfrom build.ack import ackclibrary\n\nfor plat in PLATS:\n    ackclibrary(\n        name=f\"lib_{plat}\",\n        srcs=[\n            \"./adi.s\",\n            \"./and.s\",\n            \"./blm.s\",\n            \"./cii.s\",\n            \"./cmi4.s\",\n            \"./cms.s\",\n            \"./cmu4.s\",\n            \"./com.s\",\n            \"./csa2.s\",\n            \"./csa4.s\",\n            \"./csb2.s\",\n            \"./csb4.s\",\n            \"./cuu.s\",\n            \"./dup.s\",\n            \"./dvi4.s\",\n            \"./dvi.s\",\n            \"./dvu4.s\",\n            \"./dvu.s\",\n            \"./error.s\",\n            \"./exg.s\",\n            \"./fat.s\",\n            \"./fp8087.s\",\n            \"./gto.s\",\n            \"./iaar.s\",\n            \"./ilar.s\",\n"
+        }
+      ]
+    },
+    {
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "path": "plat/msdos86/build.py",
+      "sha256": "f67095b15c7dd7117b462b320f55d8b89d9db5bed66583fa8d4cccb4752603c8",
+      "bytes": 868,
+      "retrievalMethod": "git show REVISION:PATH",
+      "excerpts": [
+        {
+          "firstLine": 1,
+          "lastLine": 28,
+          "text": "from build.ab import export\nfrom build.ack import ackcfile\nfrom mach.proto.ncg.build import build_ncg\nfrom plat.build import build_plat_libs\nimport importlib\n\nbuild_as = importlib.import_module(\"mach.proto.as.build\").build_as\n\nbuild_as(name=\"as\", arch=\"i86\")\nbuild_ncg(name=\"ncg\", arch=\"i86\")\nbuild_plat_libs(name=\"plat_libs\", arch=\"i86\", plat=\"msdos86\")\n\nackcfile(name=\"boot\", srcs=[\"./boot.s\"], plat=\"msdos86\")\n\nexport(\n    name=\"tools\",\n    items={\n        \"$(PLATDEP)/msdos86/as$(EXT)\": \".+as\",\n        \"$(PLATDEP)/msdos86/ncg$(EXT)\": \".+ncg\",\n        \"$(PLATIND)/descr/msdos86\": \"./descr\",\n    },\n)\n\nexport(\n    name=\"all\",\n    items={\n        \"$(PLATIND)/msdos86/boot.o\": \".+boot\",\n        \"$(PLATIND)/msdos86/libsys.a\": \"./libsys\",\n"
+        }
+      ]
+    },
+    {
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+      "path": "mach/i86/libem/fp8087.s",
+      "sha256": "17a1cbe4cef305885de1cc38f805245490e1f4c16e692f524035386662b65fc6",
+      "bytes": 7221,
+      "retrievalMethod": "git show REVISION:PATH",
+      "excerpts": [
+        {
+          "firstLine": 30,
+          "lastLine": 39,
+          "text": ".adf8:\n\tmov\tbx,sp\n\twait\n\tfldd\t2(bx)\n\twait\n\tfaddd\t10(bx)\n\twait\n\tfstpd\t10(bx)\n\twait\n\tret\n"
+        },
+        {
+          "firstLine": 591,
+          "lastLine": 615,
+          "text": ".cmf8:\n\tmov\tbx,sp\n\tpush\tbx\t\t! room for 8087 status word\n\txor\tcx,cx\n\twait\n\tfldd\t10(bx)\n\twait\n\tfldd\t2(bx)\n\twait\n\tfcompp\t\t\t! compare and pop operands\n\twait\n\tfstsw\t-2(bx)\n\twait\n\tmov\tax,-2(bx)\n\tsahf\n\tje\t1f\n\tjb\t2f\n\tdec\tcx\n\tjmp\t1f\n2:\n\tinc\tcx\n1:\n\tmov\tax,cx\n\tpop\tbx\n\tret\n"
+        }
+      ]
+    },
+    {
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+      "path": "mach/i86/libem/build.py",
+      "sha256": "bf0db0494253126652f94f206acd91efcbf3d0e3639cac72a4be1816e6087cd5",
+      "bytes": 1571,
+      "retrievalMethod": "git show REVISION:PATH",
+      "excerpts": [
+        {
+          "firstLine": 1,
+          "lastLine": 32,
+          "text": "from build import PLATS\nfrom build.ack import ackclibrary\n\nfor plat in PLATS:\n    ackclibrary(\n        name=f\"lib_{plat}\",\n        srcs=[\n            \"./adi.s\",\n            \"./and.s\",\n            \"./blm.s\",\n            \"./cii.s\",\n            \"./cmi4.s\",\n            \"./cms.s\",\n            \"./cmu4.s\",\n            \"./com.s\",\n            \"./csa2.s\",\n            \"./csa4.s\",\n            \"./csb2.s\",\n            \"./csb4.s\",\n            \"./cuu.s\",\n            \"./dup.s\",\n            \"./dvi4.s\",\n            \"./dvi.s\",\n            \"./dvu4.s\",\n            \"./dvu.s\",\n            \"./error.s\",\n            \"./exg.s\",\n            \"./fat.s\",\n            \"./fp8087.s\",\n            \"./gto.s\",\n            \"./iaar.s\",\n            \"./ilar.s\",\n"
+        }
+      ]
+    },
+    {
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+      "path": "plat/msdos86/build.py",
+      "sha256": "f67095b15c7dd7117b462b320f55d8b89d9db5bed66583fa8d4cccb4752603c8",
+      "bytes": 868,
+      "retrievalMethod": "git show REVISION:PATH",
+      "excerpts": [
+        {
+          "firstLine": 1,
+          "lastLine": 28,
+          "text": "from build.ab import export\nfrom build.ack import ackcfile\nfrom mach.proto.ncg.build import build_ncg\nfrom plat.build import build_plat_libs\nimport importlib\n\nbuild_as = importlib.import_module(\"mach.proto.as.build\").build_as\n\nbuild_as(name=\"as\", arch=\"i86\")\nbuild_ncg(name=\"ncg\", arch=\"i86\")\nbuild_plat_libs(name=\"plat_libs\", arch=\"i86\", plat=\"msdos86\")\n\nackcfile(name=\"boot\", srcs=[\"./boot.s\"], plat=\"msdos86\")\n\nexport(\n    name=\"tools\",\n    items={\n        \"$(PLATDEP)/msdos86/as$(EXT)\": \".+as\",\n        \"$(PLATDEP)/msdos86/ncg$(EXT)\": \".+ncg\",\n        \"$(PLATIND)/descr/msdos86\": \"./descr\",\n    },\n)\n\nexport(\n    name=\"all\",\n    items={\n        \"$(PLATIND)/msdos86/boot.o\": \".+boot\",\n        \"$(PLATIND)/msdos86/libsys.a\": \"./libsys\",\n"
+        }
+      ]
+    },
+    {
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+      "path": "lang/basic/src/gencode.c",
+      "sha256": "85daee6e037439eed7d914b7b53c0a3c94bca82c9b07fef3fbd2a3cced9096b4",
+      "bytes": 13465,
+      "retrievalMethod": "git show REVISION:PATH",
+      "excerpts": [
+        {
+          "firstLine": 463,
+          "lastLine": 483,
+          "text": "void forskipped(struct FORSTRUCT *f)\n{\n\tint type;\n\n\ttype= f->loopvar->symtype;\n\tif (type == INTTYPE) {\n\t\tforinttest(f, f->initaddress);\n\t\treturn;\n\t}\n\t/* evaluate lower bound times sign of step */\n\tC_lae_dlb((label)f->initaddress,(arith)0);\n\tloadvar(type);\n\tconversion(type,DOUBLETYPE);\n\tC_lae_dlb((label)f->stepaddress,(arith)0);\n\tloadvar(type);\n\tconversion(type,DOUBLETYPE);\n\tC_cal(\"_forsgn\");\n\tC_asp((arith)BEMFLTSIZE);\n\tC_lfr((arith)BEMINTSIZE);\n\tconversion(INTTYPE,DOUBLETYPE);\n\tC_mlf((arith)BEMFLTSIZE);\n"
+        },
+        {
+          "firstLine": 503,
+          "lastLine": 539,
+          "text": "void forstep(int type)\n{\n\tint result;\n\tint varaddress;\n\tstruct FORSTRUCT *f;\n\n\tf= fortable+forcnt;\n\tresult= f->loopvar->symtype;\n\tvaraddress= f->loopvar->symalias;\n\tconversion(type,result);\n\tstorevar(f->stepaddress, result);\n\t/* all information available, generate for-loop head */\n\t/* test for ingoring loop */\n\tforskipped(f);\n\t/* set initial value */\n\tC_lae_dlb((label)f->initaddress,(arith)0);\n\tloadvar(result);\n\tC_lae_dlb((label)varaddress,(arith)0);\n\tC_sti((arith)typestring(result));\n\tC_bra((label)f->fortst);\n\t/* increment loop variable */\n\tC_df_ilb((label)f->forinc);\n\tC_lae_dlb((label)varaddress,(arith)0);\n\tloadvar(result);\n\tC_lae_dlb((label)f->stepaddress,(arith)0);\n\tloadvar(result);\n\tif (result == INTTYPE)\n\t\tC_adi((arith)BEMINTSIZE);\n\telse\tC_adf((arith)BEMFLTSIZE);\n\tC_lae_dlb((label)varaddress,(arith)0);\n\tC_sti((arith)typestring(result));\n\t/* test boundary */\n\tC_df_ilb((label)f->fortst);\n\tif (result == INTTYPE) {\n\t\tforinttest(f, varaddress);\n\t\treturn;\n\t}\n"
+        }
+      ]
+    },
+    {
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "3c843306b4645dad1a56c3616bcba8689bc03169",
+      "path": "lang/basic/test/test37.bas",
+      "sha256": "0148829065de2318fdf12a99da01b1877154710d4ed4d67aa8552db6b1ee45da",
+      "bytes": 756,
+      "retrievalMethod": "git show REVISION:PATH",
+      "excerpts": [
+        {
+          "firstLine": 1,
+          "lastLine": 30,
+          "text": "10 REM Floating FOR control and integer coercions retain their old paths.\n20 S% = 0\n30 FOR D# = 1.5 TO 3.5 STEP 0.5\n40 S% = S% + 1\n50 NEXT D#\n60 IF S% <> 5 THEN GOTO 9000\n70 IF D# <> 4.0 THEN GOTO 9000\n80 S% = 0\n90 FOR F! = 3.5 TO 1.5 STEP -0.5\n100 S% = S% + 1\n110 NEXT F!\n120 IF S% <> 5 THEN GOTO 9000\n130 IF F! <> 1.0 THEN GOTO 9000\n140 REM Conversion to integer still rounds each FOR expression.\n150 S% = 0\n160 FOR I% = 1.4 TO 3.4 STEP 1.4\n170 S% = S% + I%\n180 NEXT I%\n190 IF S% <> 6 THEN GOTO 9000\n200 IF I% <> 4 THEN GOTO 9000\n210 S% = 0\n220 FOR I% = -1.4 TO -3.4 STEP -1.4\n230 S% = S% + I%\n240 NEXT I%\n250 IF S% <> -6 THEN GOTO 9000\n260 IF I% <> -4 THEN GOTO 9000\n270 PRINT \"ACK floating FOR ok\"\n280 END\n9000 PRINT \"ACK floating FOR failed\"\n9010 END\n"
+        }
+      ]
+    }
+  ]
+}

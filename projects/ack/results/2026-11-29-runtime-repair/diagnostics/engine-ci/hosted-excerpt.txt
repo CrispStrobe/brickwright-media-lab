@@ -1,0 +1,70 @@
+Hosted Test failure (verbatim excerpt)
+
+# Subtest: a PNP+NPN relaxation pair whose emitter node only a dark LED holds keeps running
+not ok 6967 - a PNP+NPN relaxation pair whose emitter node only a dark LED holds keeps running
+  ---
+  duration_ms: 155.04626
+  type: 'test'
+  location: '/home/runner/work/bw-board/bw-board/test/solver-robustness-r2.test.mjs:100:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    failed at 718 ms
+    + actual - expected
+    
+    + {
+    +   code: 'transient-solve-not-converged',
+    +   stage: 'be',
+    +   timeSec: 0.717999999999999
+    + }
+    - null
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ~
+  actual:
+    code: 'transient-solve-not-converged'
+    stage: 'be'
+    timeSec: 0.717999999999999
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/runner/work/bw-board/bw-board/test/solver-robustness-r2.test.mjs:111:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+
+Hosted totals and command (verbatim excerpt)
+
+1..7818
+# tests 10552
+# suites 1243
+# pass 10243
+# fail 1
+# cancelled 0
+# skipped 307
+# todo 1
+# duration_ms 820663.858944
+Command exited with non-zero status 1
+	Command being timed: "/bin/sh -c exec node --max-old-space-size=1024 --test --test-concurrency=1 test/*.test.js test/*.test.mjs test/74ls193.test.mjs test/74hc75.test.mjs test/pcf8574-address.test.mjs test/bmp280-address.test.mjs test/stepper-bipolar.test.mjs test/gas-sensor-module.test.mjs test/lcapy-oracle.test.mjs test/rail-duplicate-symbols.test.mjs test/dangling-terminal.test.mjs"
+
+Selected ACK/DOS results (verbatim excerpt)
+
+# Subtest: the original ACK Pascal DOS fixture prints its result and closes OUTPUT cleanly
+ok 4479 - the original ACK Pascal DOS fixture prints its result and closes OUTPUT cleanly
+# Subtest: an initially open stdout closes once; a second close reports invalid handle
+ok 4816 - an initially open stdout closes once; a second close reports invalid handle
+# Subtest: all five standard handles have an explicit lifetime shared by handle services
+ok 4817 - all five standard handles have an explicit lifetime shared by handle services
+# Subtest: stdout aliases survive close and force-dup restores the original slot
+ok 4818 - stdout aliases survive close and force-dup restores the original slot
+# Subtest: duplicated stdin follows its device identity and closed reads consume no keys
+ok 4819 - duplicated stdin follows its device identity and closed reads consume no keys
+# Subtest: file duplicates share read/write/seek position and can replace a standard slot
+ok 4820 - file duplicates share read/write/seek position and can replace a standard slot
+# Subtest: unbacked device directions fail without creating virtual files
+ok 4821 - unbacked device directions fail without creating virtual files
+# Subtest: fresh COM and EXE loads reopen standards and discard previous handle aliases
+ok 4822 - fresh COM and EXE loads reopen standards and discard previous handle aliases
