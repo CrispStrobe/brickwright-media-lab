@@ -49,6 +49,7 @@ for (const [kind, imageFile, verb] of drives) {
   const listing = /A>DIR[\s\S]*HELLO +ASM[\s\S]*A>\s*$/i;
   run(bootCycles + 80_000_000, listing);
   assert.match(machine.ttyOutput, listing, kind);
+  console.log(`${kind}: booted in ${bootCycles} cycles and DIR returned to A> at ${machine.cpu.cycles} cycles`);
   if (minimal) {
     const output = /A>TYPE HELLO.ASM[\s\S]*Hello, world![\s\S]*A>\s*$/i;
     controlKim1Machine(machine, 'sendTty', 'TYPE HELLO.ASM\r');
@@ -56,5 +57,4 @@ for (const [kind, imageFile, verb] of drives) {
     assert.match(machine.ttyOutput, output);
     console.log('Minimal SPI: booted, listed HELLO.ASM, and returned its contents with TYPE');
   }
-  console.log(`${kind}: booted in ${bootCycles} cycles and DIR returned to A> at ${machine.cpu.cycles} cycles`);
 }
