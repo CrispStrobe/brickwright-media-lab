@@ -3,8 +3,8 @@
   "machine": "i80386",
   "components": [
     { "name": "Freedoom 0.13.0", "license": "BSD-3-Clause", "role": "game data (WAD)", "files": ["freedoom1.wad", "freedoom2.wad"] },
-    { "name": "FastDoom 1.3.0", "license": "GPL-2.0", "role": "engine (DOS 386 exe)", "files": ["FDOOM.EXE"] }
+    { "name": "FastDoom 1.3.0", "license": "GPL-2.0", "role": "engine (DOS 386 exe)", "files": ["FDOOM.EXE", "FDOOM13H.EXE", "FREEDM1.TCF"] }
   ],
-  "run": { "host": "freedos", "cmd": "FDOOM.EXE -iwad FREEDOOM1.WAD", "needs": ["386 protected mode", "VGA", "user-supplied AT+VGA BIOS ROMs"] },
-  "notes": "GPL-2 engine source and BSD-3 replacement game data are separately licensed. The selected prebuilt engine's exact extender/runtime, linked-component, corresponding-source and notice review remains pending. This packaging recipe establishes no game guest execution or installed GUI qualification. Free AT/VGA BIOS options exist; firmware is not bundled here. Engine and data have separate acquisition and redistribution terms."
+  "run": { "host": "freedos", "cmd": "FDOOM13H -iwad FREEDM1.WAD -nosound -nomouse -warp 1 1", "needs": ["386 protected mode", "VGA", "FreeDOS boot floppy", "FAT16 data disk with Phase 1 as FREEDM1.WAD"] },
+  "notes": "GPL-2 engine source and BSD-3 replacement game data are separately licensed. The selected prebuilt engine's exact extender/runtime, linked-component, corresponding-source and notice review remains pending. The VGA mode 13h release reaches texture initialization with the free Bochs AT and LGPL VGA ROMs. Gameplay and installed GUI qualification are pending. Engine and data have separate acquisition and redistribution terms."
 }
