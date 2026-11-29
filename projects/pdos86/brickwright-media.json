@@ -1,0 +1,22 @@
+{
+  "title": "PDOS/86",
+  "machine": "i8086",
+  "license": "CC0-1.0",
+  "author": "Paul Edwards and contributors",
+  "source": "https://github.com/pdos-project/pdos/tree/0fe81209e78d022b40301f86f97c7f4d3e406d0a",
+  "licenseFile": "https://github.com/pdos-project/pdos/blob/0fe81209e78d022b40301f86f97c7f4d3e406d0a/readme.txt",
+  "floppy": {
+    "url": "https://www.pdos.org/flop360.img",
+    "bytes": 368640,
+    "sha256": "e977ac9a1c95d283777dbcb0a25e913d977770c6ebbc47ebdda10e46b7d75e0f",
+    "geometry": {"cylinders": 40, "heads": 2, "sectors": 9, "bytesPerSector": 512}
+  },
+  "run": {
+    "machineConfig": "PCXT8086",
+    "display": "CGA 80×25",
+    "input": "XT keyboard",
+    "prompt": "A:\\]",
+    "at": {"machine": "i80386", "machineConfig": "freedos-vga", "display": "VGA 80×25", "rtc": true}
+  },
+  "notes": "Import the publisher's raw floppy locally. IO.SYS, PDOS.SYS and COMMAND.EXE match the files in the publisher's UC8086 archive byte for byte. The floppy README calls the disk PDOS/386, but the kernel and its running banner identify PDOS/86."
+}
