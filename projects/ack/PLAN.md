@@ -1,6 +1,7 @@
 # ACK language and platform plan — media and qualification
 
-Date: 2026-11-29. Status: first implementation slice; no additional repository.
+Date: 2026-11-29. Status: first real compile/runtime matrix retained; partial
+runtime acceptance; no additional repository.
 
 The [cross-repository plan in Brickwright](https://github.com/CrispStrobe/brickwright/blob/main/docs/ACK-LANGUAGE-PLAN.md)
 is the coordination document. This file owns media packaging, example programs
@@ -43,6 +44,32 @@ error and exits **103**, C and Modula-2 exit 0, and all three report zero
 unsupported services and bounded termination. The Pascal defect is therefore
 open; the prior missing-DOS-call explanation is unconfirmed. See the README
 for repeatable CLI commands. This does not fill the new eight-cell matrix.
+
+## First complete matrix record — partial runtime acceptance
+
+The [retained 2026-11-29 matrix](results/2026-11-29-matrix/README.md) now contains
+both genuine GitHub CI compile artifacts, all 16 guest binaries and fresh strict
+runtime receipts on public source revisions. Both the retained compiler
+`7afa32a0a0f13e865fa2e8104e442689005cd627` and candidate
+`4c4250cf8b02f724d8565f2fd86846278af1e777` compiled all eight language/platform
+cells. They used the **same fixture/helper source at `4c4250c`**, independently
+of the compiler revision.
+
+The retained compiler passes **5/8** guest cells: DOS C and Modula-2, plus CP/M
+C, Pascal and Modula-2. DOS Pascal emits the correct marker followed by an
+`OUTPUT` close error and exits 103; DOS BASIC emits `LINE 0:ERROR 28: File not
+found` and exits 255; CP/M BASIC prints `TRAP!` despite exit 0. The candidate
+passes **6/8**: its DOS BASIC fixture also passes, while the Pascal DOS and BASIC
+CP/M failures remain. The cause of those differences has not been diagnosed.
+
+Both run receipts correctly remain `passed: false`, with no source-provenance
+failures, no unsupported services, no truncated output and bounded termination
+for every cell. This records a complete experiment with failures; it does not
+complete qualification of every route or promote the candidate compiler.
+The results index binds the unmodified qualifier to public media-lab commit
+`5964bb9da7ea2ed2b58a2ceee5233b51654d2970`, bw-board execution to
+`7edad380200f800fd42b4fee6c859d1cf908db33`, and the clean Brickwright CP/M runtime
+source to `5890b43a1f6be35bc40bc07ff65c8279bed70db2`.
 
 ## Decisions and boundaries
 
@@ -95,11 +122,12 @@ must be checked separately from source-level readiness.
   execute each successful artifact using an explicit CPU/service ABI.
 - [x] Add focused checks for incomplete/duplicate matrices, ABI confusion,
   artifact tampering, path escape and output-only false passes.
-- [ ] Build ACK at the selected pinned source with a recorded build receipt.
-- [ ] Produce the eight compiler results and inspect every failed or blocked
+- [x] Build ACK at the selected pinned source with a recorded build receipt.
+- [x] Produce the eight compiler results and inspect every failed or blocked
   cell; retain full diagnostics rather than calling an absent artifact a skip.
-- [ ] Run all produced artifacts through the strict probe and retain the
-  resulting run receipt after review. No receipt is invented for this step.
+- [x] Run all produced artifacts through the strict probe and retain the
+  resulting run receipts, including the actual failures. Both compiler matrices
+  and all binaries are retained in `results/2026-11-29-matrix/`.
 
 The fork's deterministic `examples/brickwright/smoke.{c,p,bas,mod}` fixtures
 sum integers 1 through 10 and print `ACK smoke ok` only on success. They are
@@ -158,12 +186,13 @@ again and their receipt is linked above. A hand-encoded 8080 console program
 and an infinite-loop negative control also exercise the CP/M adapter; these
 validate the adapter and do **not** count as ACK compiler or language evidence.
 
-The attempted real build of pinned ACK reached target runtime construction but
+The initial local build of pinned ACK reached target runtime construction but
 could not finish in the development workspace: ACK's host assembler uses libc
 `tmpfile()`, which requires the absent `/tmp` there and ignores the configured
-`TMPDIR` for that call. No compiler source patch or generated eight-cell result
-is substituted for a completed build. Run the clean build on a normal supported
-host/CI environment, then perform the still-open compile and runtime matrix.
+`TMPDIR` for that call. No compiler source patch was used to evade that limit.
+The later [successful hosted build](https://github.com/CrispStrobe/ack/actions/runs/46232485163)
+compiled the genuine binaries now retained here. Both resulting matrices were
+then executed by the unchanged strict probe; their failures remain explicit.
 
 Do not replace `brickwright-media.json` or its three committed binaries with
 new fixtures until fresh receipts have been reviewed. The new probe is invoked
@@ -216,6 +245,7 @@ but its output traps, prints a runtime error or asks for unsupported services.
 Use the target's OS ABI, CPU variant and language profile as part of its
 identity; a broad `supports BASIC` or `.COM` badge is insufficient.
 
-This first change is infrastructure and documentation. It intentionally does
-not turn proposal checkboxes into execution evidence, upgrade compiled media
-in place, enable browser routes or claim a live service deployment.
+This change includes infrastructure, documentation and the first genuine
+compile/runtime evidence set. It leaves offered media, historical samples,
+browser route readiness and live deployment unchanged. Remaining language,
+numeric, file-I/O and service/client gates still need their own evidence.

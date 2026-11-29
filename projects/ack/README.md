@@ -1,4 +1,4 @@
-# ACK — libre Pascal (and C, Modula-2) that RUNS on the 8086
+# ACK — retro C, Pascal, Modula-2 and BASIC
 
 Upstream: <https://github.com/davidgiven/ack> — the **Amsterdam Compiler
 Kit**, © 1987–2005 Vrije Universiteit Amsterdam, **BSD-3-Clause**
@@ -23,7 +23,33 @@ This is the complement to the [Small-C](../small-c) project: Small-C's
 whose *output* is the 8086 program. Both put a libre language on the
 machine.
 
-## Proven — compiled by ACK, run on our 8086
+## Fresh DOS/CP/M matrix, 2026-11-29
+
+The [complete retained evidence](results/2026-11-29-matrix/README.md) contains
+real CI-generated binaries, original compile manifests, strict runtime
+receipts and exact source identities for both compilers:
+
+| Compiler | Compilation | Strict guest result |
+| --- | --- | --- |
+| Retained `7afa32a0a0f13e865fa2e8104e442689005cd627` | All 8 cells pass | **5/8 pass**, 3 fail |
+| Candidate `4c4250cf8b02f724d8565f2fd86846278af1e777` | All 8 cells pass | **6/8 pass**, 2 fail |
+
+With the retained compiler, DOS C and Modula-2 and CP/M C, Pascal and Modula-2
+pass the exact integer-console fixture. DOS Pascal still fails at `OUTPUT`
+close with exit 103, DOS ACK BASIC fails with `LINE 0:ERROR 28: File not found`
+and exit 255, and CP/M ACK BASIC prints `TRAP!` even though it exits 0. The
+candidate also passes DOS BASIC; the other two failures remain. Both overall
+runtime receipts therefore remain failures. Every run terminates within its
+budget and reports no unsupported services or output truncation.
+
+These results preserve the same four fixture sources at ACK fork `4c4250c`
+while varying the compiler revision. The candidate has **not** replaced the
+retained pin. The new result directory is separate from the offered media
+manifest and the three historical binaries below. This is a narrow integer
+console test, not general language, file-I/O, floating-point or live service
+qualification.
+
+## Historical DOS examples
 
 The three sources in `samples/` were compiled with ACK
 (`ack -mmsdos86 -O`) at the pinned commit below, and each **runs on the
