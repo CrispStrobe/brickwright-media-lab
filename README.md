@@ -89,7 +89,7 @@ For the next learner-facing activities and their priorities, start with
 | tcl-dos | DOS service, **80186 variant** | **Runs** — MIT partcl, with command substitution and procedures; the project records arithmetic and recursive factorial output and a reproducible build. |
 | volksforth | i8086 DOS layer | **Runs** — BSD-2 Forth-83; prints its banner and the Forth `ok` (bw-board `run-dos.mjs`) |
 | freedoom-fastdoom | i80386 + FreeDOS + VGA | GPL-2 engine source + BSD-3 game data; the selected prebuilt engine's component review and guest execution remain pending. See the [project status](projects/freedoom-fastdoom/README.md#what-runs-and-where). |
-| ack | i8086 DOS layer | **Runs** — BSD-3 Amsterdam Compiler Kit cross-compiles Pascal / C / Modula-2 → 8086 `.COM`; the compiled programs print correct output on the machine (bw-board `run-dos.mjs`). Libre Pascal for our 8086 |
+| [ack](projects/ack) | i8086 DOS layer | Host-compiled C and Modula-2 samples exit cleanly; Pascal produces correct numbers then exits 103 with `OUTPUT` close error. [Fresh recheck and receipts](projects/ack/README.md); [four-language DOS/CP/M plan](projects/ack/PLAN.md). |
 | cpm-software | z80 CP/M layer | **Runs** — BSD-2 libre CP/M 2.2 programs written for BrickWright: `sieve.com` (a real SDCC-compiled C program, primes < 50) and `hello.com` (pasmo asm). A `.COM` in the `com` slot runs interactively on the CP/M layer (the path lite boots BBC BASIC on); `build.sh` rebuilds both from source byte-for-byte. Also runs on the real CP/M 2.2 boot (`scripts/cpm-smoke.mjs`) |
 | bbc-basic-z80 | z80 CP/M layer | **Runs** — zlib R.T. Russell BBC BASIC (Z80) v5.00, the generic CP/M `.COM`, shipped unmodified from rtrussell/BBCZ80. Boots interactively via `runMediaBundle` over the BDOS console shim (`com` slot at 0x0100): prints its `BBC BASIC (Z80) Version 5.00 / (C) Copyright R.T.Russell` banner, computes `PRINT 2+2` → `4`, runs a stored FOR/NEXT loop. Boot proven by `projects/bbc-basic-z80/proof.mjs`; `fetch.sh` verifies the binary byte-for-byte against the pinned upstream. The interpreter lite boots as its built-in BASIC default |
 | alice-pascal | i80386 free-BIOS + FreeDOS | **Runs** — Artistic-1.0 ALICE: The Personal Pascal (1985); on booted FreeDOS it reaches its main menu / editor (needs a real DOS for the PSP `.suf`-overlay path, which `run-dos` lacks) |
@@ -98,6 +98,11 @@ For the next learner-facing activities and their priorities, start with
 | [Whetstone validation](projects/x86-benchmarks/whetstone-validation) | Native experimental i80386 DOS shim; software floating point | **Validated execution** — exact pinned executable completes all ten numeric modules, exits 0, and reports no unsupported services. Manifest and consumer select the qualified native route; retained results are functional emulator evidence. |
 | ubasic-dos | DOS service, **80186 variant** | BSD-3-Clause uBASIC; the project records the selected arithmetic/control-flow programs and reproducible build. |
 | forth-dos / forth-cpm | DOS **80186 variant** / Z80 CP/M | Separate native Forth packages with their own manifests and I/O proofs; see each project for the accepted input and peripheral operations. |
+
+The [ACK language and platform plan](projects/ack/PLAN.md) coordinates ANSI C,
+Pascal, Modula-2 and ACK BASIC across DOS/CP/M with the existing ACK fork and
+Brickwright service. Its new compile-receipt consumer records runtime
+qualification separately from the three already packaged DOS programs.
 
 ## Machine Manager (design)
 

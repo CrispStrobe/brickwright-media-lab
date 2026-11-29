@@ -4,12 +4,19 @@ Upstream: <https://github.com/davidgiven/ack> — the **Amsterdam Compiler
 Kit**, © 1987–2005 Vrije Universiteit Amsterdam, **BSD-3-Clause**
 (license in the repo's `Copyright` file, copied here as `COPYING.ACK`).
 
+Maintained integration fork: <https://github.com/CrispStrobe/ack>. The existing
+binary recipe now fetches that fork at the **same historical upstream commit**;
+it does not upgrade the compiler or replace the shipped binaries. The
+[language and platform plan](PLAN.md) records the eight-cell DOS/CP/M
+qualification work and the longer-term candidates. `qualify.mjs` consumes the
+fork's compile receipt and records actual guest results separately.
+
 ACK is a complete cross toolchain with first-class front ends for **ANSI
 C, Pascal, Modula-2 and Basic**. Its `msdos86` platform emits **i86
-MS-DOS `.COM`** programs. So ACK is the answer to a real gap: *no libre
-Pascal runs natively on our 8086 today.* ACK gives us one — not by
-running the compiler on the 8086 (it runs on a modern host), but by
-producing 8086 programs that **do** run there.
+MS-DOS `.COM`** programs. This provides an open-source host compiler for
+Pascal and other languages whose output executes on the 8086. The compiler
+itself runs on a modern host. Each guest program still needs its own runtime
+acceptance, including the Pascal cleanup failure documented below.
 
 This is the complement to the [Small-C](../small-c) project: Small-C's
 *compiler* is itself a 16-bit DOS program; ACK's compiler is a host tool
@@ -57,31 +64,50 @@ Primes up to 50, from Modula-2:
 done.
 ```
 
-All output is correct. The one cosmetic wart: ACK's **Pascal** runtime
-prints `file OUTPUT: close error` *after* its correct output, because it
-closes the `OUTPUT` file at exit with a DOS call the functional service
-layer doesn't implement. It is a clean-up message, not a failure — the
-numbers are all there and correct. C and Modula-2 exit clean.
+The captured numerical output is correct. The **Pascal** runtime also prints
+`file OUTPUT: close error` after its result. A [fresh recheck on 2026-11-29](results/dos-recheck-2026-11-29.json)
+against bw-board `7edad380200f800fd42b4fee6c859d1cf908db33` reproduced the error
+and found **exit code 103**. It recorded no unsupported services, so the old
+explanation of a missing DOS call is not established by this run. C and
+Modula-2 both exited 0 with no unsupported services. All three runs terminated
+within the six-million-instruction bound; no compiler rebuild was performed.
 
-## The other ACK path — native, inside Minix (not yet reachable here)
+The receipt retains actual output, binary hashes and runtime source identity.
+To reproduce each result from the recorded bw-board checkout:
 
-ACK is also the *native* compiler shipped inside the Minix distributions
-(see the [`minix-1.7`](../minix-1.7) project): there `cc`/`pc`/`m2` run
-**on the 8086 itself**, under Minix. That path needs a booted Minix
-userland, which our Minix floppy reaches the boot monitor of but does not
-yet run to a shell. Until it does, the **cross** path proven here is how
-ACK's Pascal reaches our 8086. This project is that cross path, packaged.
+```sh
+node scripts/run-dos.mjs /path/to/brickwright-media-lab/projects/ack/sieve.com --preset xt --variant 8086 --max 6000000
+node scripts/run-dos.mjs /path/to/brickwright-media-lab/projects/ack/fact.com --preset xt --variant 8086 --max 6000000
+node scripts/run-dos.mjs /path/to/brickwright-media-lab/projects/ack/sievemod.com --preset xt --variant 8086 --max 6000000
+```
+
+The first command exits 103. This is an open runtime failure, not a clean
+Pascal acceptance pass. The new probe requires exact output, clean termination
+and no unsupported services, so it does not accept a correct result followed
+by a cleanup error.
+
+## The other ACK path — a compiler inside Minix
+
+ACK is also associated with the native `cc`/`pc`/`m2` tools in historical
+Minix systems. Our [`minix-1.7`](../minix-1.7) image reaches the boot monitor,
+not a working userland. The separate [`minix-2.0`](../minix-2.0) package reaches
+a shell on the experimental 386 machine in 16-bit protected mode. That shell
+proof does not establish that the selected image includes a working compiler,
+libraries, writable development space or a complete source-to-program loop.
+Those checks remain in [the plan](PLAN.md). The packaged programs here use a
+compiler running on a modern host.
 
 ## Licensing
 
-**BSD-3-Clause** (`COPYING.ACK`). ACK was relicensed from its original
-academic terms to BSD by the Vrije Universiteit. The compiler is a host
-build tool; the `.com` files here are its output and carry the same
-permissive terms. No GPL anywhere in this project.
+ACK's compiler and runtime are **BSD-3-Clause** (`COPYING.ACK`). Keep the ACK
+notices with redistributed runtime code. A compiler's license does not by
+itself determine the license of a user's source program; retain each source
+and dependency's own licensing information when packaging examples.
 
 ## Provenance (pinned in `fetch.sh`)
 
 - Upstream: `github.com/davidgiven/ack`
+- Fetch repository: `github.com/CrispStrobe/ack` (existing integration fork)
 - Pinned commit: `7afa32a0a0f13e865fa2e8104e442689005cd627`
 - Target platform: `msdos86` (i86 MS-DOS `.COM`)
 - Shipped binaries (compiled by ACK from `samples/`):

@@ -13,7 +13,9 @@
 #   lua5.3 lua-posix python3   (ACK needs "Lua with lua-posix", any version)
 set -euo pipefail
 
-ACK_REPO="https://github.com/davidgiven/ack.git"
+# Consume our existing fork; the content pin stays at the historical upstream
+# revision so changing the fetch location does not silently upgrade the compiler.
+ACK_REPO="https://github.com/CrispStrobe/ack.git"
 ACK_COMMIT="7afa32a0a0f13e865fa2e8104e442689005cd627"
 
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -24,7 +26,7 @@ mkdir -p "$work"
 if [ ! -d "$work/ack/.git" ]; then
 	git clone "$ACK_REPO" "$work/ack"
 fi
-git -C "$work/ack" fetch --depth 1 origin "$ACK_COMMIT"
+git -C "$work/ack" fetch --depth 1 "$ACK_REPO" "$ACK_COMMIT"
 git -C "$work/ack" checkout -q "$ACK_COMMIT"
 
 # 2. Build only the msdos86 platform (keeps it to ~1 GB / a few minutes).
@@ -43,7 +45,7 @@ export ACKDIR
 "$ACK" -mmsdos86 -O -o "$here/fact.com"     "$here/samples/fact.c"
 "$ACK" -mmsdos86 -O -o "$here/sievemod.com" "$here/samples/sieve.mod"
 
-# 4. Verify the committed binaries match (integrity of what we ship).
+# 4. Report rebuilt hashes for comparison with README.md's historical records.
 echo "Compiled. sha256 of the shipped .com files:"
 sha256sum "$here/sieve.com" "$here/fact.com" "$here/sievemod.com"
 
