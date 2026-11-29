@@ -26,3 +26,20 @@ read the 179-byte LINES.BIN file size, and the demo rendered in full
 screen. Esc rebooted the guest. After the reboot, the guest copied
 LINES.BIN to SAVED.BIN. The exported FAT12 floppy contained both
 files with identical bytes.
+
+## BASIC from Code
+
+Choose **Machines → 80386 → MikeOS BASIC** and select the same original
+release ZIP or floppy. The [tile calculator](samples/tiles.bas) opens in
+BAS and runs in Controller. Type the number of tiles across and press
+Enter. The sample multiplies your input by the seven rows. Edit the row
+count and rerun with **MikeOS BASIC** in Code or the green flag.
+
+MikeOS BASIC uses unnumbered source and one-letter numeric variables.
+The launcher writes your ASCII source as `AUTORUN.BAS` to a fresh copy
+of the original floppy for every run. **Save image** exports that session
+copy with the source. The original sample is [MIT](samples/LICENSE).
+
+The Chromium test entered 6 in Controller and checked results of 42, 48
+and 54 after editing the row count and rerunning through Code and the
+green flag. The exported FAT12 image contained the last valid listing.
