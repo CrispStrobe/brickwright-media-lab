@@ -1,5 +1,27 @@
 # MikeOS 4.7 on the 386 AT
 
+## Direct boot
+
+Both **MikeOS 4.7** and **MikeOS BASIC** in Brickwright Machines can download
+the [minimal MikeOS floppy](mikeos-4.7-minimal.flp). It contains the boot sector,
+kernel with BASIC, the LINES graphics demo and the original BSD-3-Clause notice.
+Its SHA-256 is `c83c27fcdcffa295454a4c2b6a07e85aabb8b6d43a940cf8a8e4f46564dc6dd5`.
+
+The image uses a fresh FAT12 filesystem. To reproduce it, download the pinned
+publisher ZIP below and use Python 3:
+
+```sh
+python3 prepare-floppy.py mikeos-4.7.0.zip mikeos-4.7-minimal.flp
+```
+
+The builder checks the complete release ZIP and places only the reviewed
+components onto the new floppy. To rebuild those components from source
+as well, add `--reassemble` with NASM 3.02 on your path. This mode compares
+each assembly result to the publisher's binary before creating the disk.
+Both modes produce the same disk. NASM 2.16 emits different kernel bytes.
+
+## Original release
+
 Use the publisher’s [MikeOS 4.7.0 release ZIP](https://mikeos.sourceforge.net/mikeos-4.7.0.zip)
 or extract `mikeos-4.7.0/disk_images/mikeos.flp`. The ZIP includes the
 source and the release’s [BSD-3-Clause notice](LICENSE.TXT). Brickwright
@@ -10,7 +32,7 @@ reads the selected file locally. The release has these SHA-256 values.
 | `mikeos-4.7.0.zip` (787400 bytes) | `c7490936c527213a1413595f2b5005fc32a6af77f231aa1dcd17579f055da1f2` |
 | `mikeos.flp` (1474560 bytes) | `e48ff6be7482589deeb190c2fd7cc265f180cfa98595bf42980efdb0cd94a9c0` |
 
-Open **Machines → 80386 → MikeOS 4.7** and select the ZIP or floppy.
+Open **Machines → 80386 → MikeOS 4.7** and run. Use the optional local image chooser for the publisher’s ZIP or floppy.
 The drive uses 80 cylinders, two heads and 18 sectors per track.
 The bundled AT BIOS reads floppy type 4 from CMOS. Click the Controller
 screen and choose **Cancel** for the guest command line. Enter
@@ -29,8 +51,7 @@ files with identical bytes.
 
 ## BASIC from Code
 
-Choose **Machines → 80386 → MikeOS BASIC** and select the same original
-release ZIP or floppy. The [tile calculator](samples/tiles.bas) opens in
+Choose **Machines → 80386 → MikeOS BASIC** and run. The same local image override is available. The [tile calculator](samples/tiles.bas) opens in
 BAS and runs in Controller. Type the number of tiles across and press
 Enter. The sample multiplies your input by the seven rows. Edit the row
 count and rerun with **MikeOS BASIC** in Code or the green flag.
