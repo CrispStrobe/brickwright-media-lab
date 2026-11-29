@@ -23,20 +23,20 @@ together on the session floppy.
 
 ## Edit and reopen a byte
 
-1. In Brickwright, open **Machines → 80386 → uHex 1.0.4a (DOS)** and select
-   the FreeDOS 1.4 Floppy Edition ZIP or its `120m/x86BOOT.img`, then the
-   uHex ZIP above. Start the guest.
+1. In Brickwright, open **Machines → 8086 or 80386 → uHex 1.0.4a (DOS)**. Select the FreeDOS 1.4
+   Floppy Edition ZIP, or the matching boot image (`720k/x86BOOT.img` for
+   XT, `120m/x86BOOT.img` for AT), then the uHex ZIP above. Start the guest.
 2. Focus the Controller screen. uHex opens the original fixture
    `SAMPLE.BIN` at offset zero. Type `43` to change the first byte from
    `42` (B) to `43` (C).
 3. Press Alt+S in uHex. After **File saved.** appears, press Esc to close the
    file and flush the DOS library’s buffered write. At the DOS prompt, click
    **Save image**.
-4. Open **Machines → 80386 → FreeDOS VGA**, select the exported
-   image and boot. uHex opens the edited file from the new session.
+4. In Machines, select **Boot a local 8086 floppy** on XT or **FreeDOS VGA**
+   on AT. Select the exported image and boot. uHex opens the edited file
+   from the new session.
 
-The complete workflow runs on the AT profile with the bundled Bochs BIOS and
-VGA firmware. On the PC/XT, the editor launched and changed the first byte in
-memory. That BIOS returned plain `s` for Alt+S, so the XT disk save remains
-open. Test evidence for the selected English COM covers VGA text, keyboard,
-FAT12 write and exported-image readback on AT.
+Chromium verified the complete edit, save, export and reboot workflow on PC/XT
+with CGA and on the 386 AT with VGA. The XT floppy BIOS translates Alt+letter
+to a zero ASCII byte with the key's BIOS scan code in the high byte. This
+allows uHex to distinguish Alt+S from plain s.
