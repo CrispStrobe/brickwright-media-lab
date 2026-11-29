@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-11-29T06:55:49.895Z",
+  "scope": "Strict exact-output replay of unchanged historical DOS programs on repaired handle service; no rebuild, consumer pin or endpoint adoption",
+  "compiler": {
+    "revision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+    "provenance": "historical repository record, not rebuilt for this recheck"
+  },
+  "runner": {
+    "repository": "https://github.com/CrispStrobe/bw-board",
+    "revision": "f9164caa06d037f5709325534861641cc3ddad7f",
+    "sourceDirty": false,
+    "machine": "DOSBOX8086_XT",
+    "variant": "8086",
+    "maxSteps": 6000000,
+    "files": [
+      {
+        "path": "src/i8086-machine.js",
+        "sha256": "7cf7fdf4e6de451071809e32e128aa0ac663524eaf8b2e08581780b0ec4f167c"
+      },
+      {
+        "path": "src/i8086-dos.js",
+        "sha256": "b92b0e02dbea1188dfd7dab8a8c85e10cff69a4e93e9a2edfac7b74f371f8851"
+      }
+    ],
+    "reproduce": {
+      "cwd": "bw-board checkout at runner.revision",
+      "command": "node scripts/run-dos.mjs /path/to/brickwright-media-lab/projects/ack/ARTIFACT --preset xt --variant 8086 --max 6000000",
+      "artifacts": [
+        "sieve.com",
+        "fact.com",
+        "sievemod.com"
+      ]
+    }
+  },
+  "baselineReceipt": {
+    "path": "projects/ack/results/dos-recheck-2026-11-29.json",
+    "sha256": "c9731e48398428b3f1d6d5fdb59635319015e9351f9bd258778317017c4cb91d"
+  },
+  "cells": [
+    {
+      "language": "pascal",
+      "artifact": {
+        "path": "sieve.com",
+        "bytes": 4138,
+        "sha256": "db1ce4885bc04a942ac503730168af5e639c584a81e1077e3fc7e21fb732ae5c"
+      },
+      "expectedOutput": "Primes up to 50:\r\n   2   3   5   7  11  13  17  19  23  29  31  37  41  43  47\r\ndone.\r\n",
+      "status": "passed",
+      "reasons": [],
+      "run": {
+        "terminated": true,
+        "exitCode": 0,
+        "steps": 18672,
+        "exhausted": false
+      },
+      "report": {
+        "unsupported": [],
+        "stdout": "Primes up to 50:\r\n   2   3   5   7  11  13  17  19  23  29  31  37  41  43  47\r\ndone.\r\n",
+        "stdoutChars": 87,
+        "stdoutTruncated": false,
+        "terminated": true,
+        "exitCode": 0,
+        "breakpoints": 0,
+        "rebooted": 0,
+        "keyRequests": 0
+      }
+    },
+    {
+      "language": "c",
+      "artifact": {
+        "path": "fact.com",
+        "bytes": 13990,
+        "sha256": "f53d2a613deb2b5da1b107c18570ae3e131c532ed76522279acbe85e0c916bf7"
+      },
+      "expectedOutput": "Factorials, compiled by ACK, running on the 8086:\r\n1! = 1\r\n2! = 2\r\n3! = 6\r\n4! = 24\r\n5! = 120\r\n6! = 720\r\n7! = 5040\r\n8! = 40320\r\n",
+      "status": "passed",
+      "reasons": [],
+      "run": {
+        "terminated": true,
+        "exitCode": 0,
+        "steps": 22119,
+        "exhausted": false
+      },
+      "report": {
+        "unsupported": [],
+        "stdout": "Factorials, compiled by ACK, running on the 8086:\r\n1! = 1\r\n2! = 2\r\n3! = 6\r\n4! = 24\r\n5! = 120\r\n6! = 720\r\n7! = 5040\r\n8! = 40320\r\n",
+        "stdoutChars": 127,
+        "stdoutTruncated": false,
+        "terminated": true,
+        "exitCode": 0,
+        "breakpoints": 0,
+        "rebooted": 0,
+        "keyRequests": 0
+      }
+    },
+    {
+      "language": "modula2",
+      "artifact": {
+        "path": "sievemod.com",
+        "bytes": 18688,
+        "sha256": "c9be50f40ce0b8076872b861852d7c4e9f99491aabc7fdd0a04122fc6f6c66b1"
+      },
+      "expectedOutput": "Primes up to 50, from Modula-2:\r\n   2   3   5   7  11  13  17  19  23  29  31  37  41  43  47\r\ndone.\r\n",
+      "status": "passed",
+      "reasons": [],
+      "run": {
+        "terminated": true,
+        "exitCode": 0,
+        "steps": 179727,
+        "exhausted": false
+      },
+      "report": {
+        "unsupported": [],
+        "stdout": "Primes up to 50, from Modula-2:\r\n   2   3   5   7  11  13  17  19  23  29  31  37  41  43  47\r\ndone.\r\n",
+        "stdoutChars": 102,
+        "stdoutTruncated": false,
+        "terminated": true,
+        "exitCode": 0,
+        "breakpoints": 0,
+        "rebooted": 0,
+        "keyRequests": 0
+      }
+    }
+  ],
+  "passed": true
+}

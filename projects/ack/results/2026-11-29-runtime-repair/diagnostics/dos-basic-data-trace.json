@@ -1,0 +1,266 @@
+{
+  "schemaVersion": 1,
+  "stage": "diagnostic",
+  "createdAt": "2026-11-29T07:02:57.860Z",
+  "observer": {
+    "sha256": "e471d5796182de7ca762c3aee47c88c156e19e70ec97ecd80e218a94d930ef69",
+    "readOnly": true
+  },
+  "engine": {
+    "repository": "https://github.com/CrispStrobe/bw-board",
+    "revision": "f9164caa06d037f5709325534861641cc3ddad7f",
+    "sourceDirty": false
+  },
+  "sourceFixtureRevision": "4c4250cf8b02f724d8565f2fd86846278af1e777",
+  "maxSteps": 100000,
+  "maxRecordedCallsPerRun": 32,
+  "scope": "Causal DATA-sidecar diagnostic on unchanged original DOS BASIC binaries; mounted-sidecar observations do not qualify standalone compiler output",
+  "standaloneQualificationChanged": false,
+  "records": [
+    {
+      "fixture": "consumer-pin",
+      "compilerRevision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "artifactPath": "consumer-pin/msdos86/basic.com",
+      "bytes": 19992,
+      "sha256": "6d3a1a491f8e66a6e35c027157e712f485bfa7b566922188330d6746b04c009d",
+      "purpose": "standalone-baseline-failure",
+      "mountedFiles": [],
+      "standaloneQualificationChanged": false,
+      "result": {
+        "terminated": true,
+        "exitCode": 255,
+        "steps": 6047,
+        "exhausted": false
+      },
+      "calls": [
+        {
+          "interrupt": 33,
+          "before": {
+            "ax": 15616,
+            "ah": 61,
+            "al": 0,
+            "bx": 65430,
+            "cx": 0,
+            "dx": 16754,
+            "ds": 2048
+          },
+          "path": "smoke.bas.d",
+          "pathTruncated": false,
+          "after": {
+            "ax": 2,
+            "carry": true
+          }
+        },
+        {
+          "interrupt": 33,
+          "before": {
+            "ax": 19711,
+            "ah": 76,
+            "al": 255,
+            "bx": 3425,
+            "cx": 2,
+            "dx": 20724,
+            "ds": 2048
+          },
+          "after": {
+            "ax": 19711,
+            "carry": false
+          }
+        }
+      ],
+      "report": {
+        "unsupported": [],
+        "stdout": "LINE 0:ERROR 28: File not found\r\n",
+        "stdoutChars": 33,
+        "stdoutTruncated": false,
+        "terminated": true,
+        "exitCode": 255,
+        "breakpoints": 0,
+        "rebooted": 0,
+        "keyRequests": 0
+      },
+      "verification": {
+        "passed": true,
+        "reasons": []
+      }
+    },
+    {
+      "fixture": "consumer-pin",
+      "compilerRevision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "artifactPath": "consumer-pin/msdos86/basic.com",
+      "bytes": 19992,
+      "sha256": "6d3a1a491f8e66a6e35c027157e712f485bfa7b566922188330d6746b04c009d",
+      "purpose": "sidecar-dependency-control",
+      "mountedFiles": [
+        {
+          "name": "smoke.bas.d",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "standaloneQualificationChanged": false,
+      "result": {
+        "terminated": true,
+        "exitCode": 0,
+        "steps": 5417,
+        "exhausted": false
+      },
+      "calls": [
+        {
+          "interrupt": 33,
+          "before": {
+            "ax": 15616,
+            "ah": 61,
+            "al": 0,
+            "bx": 65430,
+            "cx": 0,
+            "dx": 16754,
+            "ds": 2048
+          },
+          "path": "smoke.bas.d",
+          "pathTruncated": false,
+          "after": {
+            "ax": 5,
+            "carry": false
+          }
+        },
+        {
+          "interrupt": 33,
+          "before": {
+            "ax": 19456,
+            "ah": 76,
+            "al": 0,
+            "bx": 3425,
+            "cx": 2,
+            "dx": 21236,
+            "ds": 2048
+          },
+          "after": {
+            "ax": 19456,
+            "carry": false
+          }
+        }
+      ],
+      "report": {
+        "unsupported": [],
+        "stdout": "ACK smoke ok\r\n",
+        "stdoutChars": 14,
+        "stdoutTruncated": false,
+        "terminated": true,
+        "exitCode": 0,
+        "breakpoints": 0,
+        "rebooted": 0,
+        "keyRequests": 0
+      },
+      "verification": {
+        "passed": true,
+        "reasons": []
+      }
+    },
+    {
+      "fixture": "fork-head",
+      "compilerRevision": "4c4250cf8b02f724d8565f2fd86846278af1e777",
+      "artifactPath": "fork-head/msdos86/basic.com",
+      "bytes": 20256,
+      "sha256": "5398bcc7370ccc38b53c05b49ce434882c844abd9f1c52b1dcfa8e48ef9a4ada",
+      "purpose": "standalone-candidate-comparison",
+      "mountedFiles": [],
+      "standaloneQualificationChanged": false,
+      "result": {
+        "terminated": true,
+        "exitCode": 0,
+        "steps": 4795,
+        "exhausted": false
+      },
+      "calls": [
+        {
+          "interrupt": 33,
+          "before": {
+            "ax": 19456,
+            "ah": 76,
+            "al": 0,
+            "bx": 3423,
+            "cx": 2,
+            "dx": 21412,
+            "ds": 2048
+          },
+          "after": {
+            "ax": 19456,
+            "carry": false
+          }
+        }
+      ],
+      "report": {
+        "unsupported": [],
+        "stdout": "ACK smoke ok\r\n",
+        "stdoutChars": 14,
+        "stdoutTruncated": false,
+        "terminated": true,
+        "exitCode": 0,
+        "breakpoints": 0,
+        "rebooted": 0,
+        "keyRequests": 0
+      },
+      "verification": {
+        "passed": true,
+        "reasons": []
+      }
+    },
+    {
+      "fixture": "fork-head",
+      "compilerRevision": "4c4250cf8b02f724d8565f2fd86846278af1e777",
+      "artifactPath": "fork-head/msdos86/basic.com",
+      "bytes": 20256,
+      "sha256": "5398bcc7370ccc38b53c05b49ce434882c844abd9f1c52b1dcfa8e48ef9a4ada",
+      "purpose": "sidecar-dependency-control",
+      "mountedFiles": [
+        {
+          "name": "smoke.bas.d",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "standaloneQualificationChanged": false,
+      "result": {
+        "terminated": true,
+        "exitCode": 0,
+        "steps": 4795,
+        "exhausted": false
+      },
+      "calls": [
+        {
+          "interrupt": 33,
+          "before": {
+            "ax": 19456,
+            "ah": 76,
+            "al": 0,
+            "bx": 3423,
+            "cx": 2,
+            "dx": 21412,
+            "ds": 2048
+          },
+          "after": {
+            "ax": 19456,
+            "carry": false
+          }
+        }
+      ],
+      "report": {
+        "unsupported": [],
+        "stdout": "ACK smoke ok\r\n",
+        "stdoutChars": 14,
+        "stdoutTruncated": false,
+        "terminated": true,
+        "exitCode": 0,
+        "breakpoints": 0,
+        "rebooted": 0,
+        "keyRequests": 0
+      },
+      "verification": {
+        "passed": true,
+        "reasons": []
+      }
+    }
+  ],
+  "diagnosticPassed": true
+}

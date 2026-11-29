@@ -1,0 +1,383 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-11-29",
+  "scope": "One integer-console fixture per language on DOS86 and CP/M service layers; both complete runtime matrices fail; no offered-media, compiler-pin, floating-point, file-I/O, physical-hardware or live-endpoint promotion.",
+  "workflow": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "runId": 46232485163,
+    "event": "push",
+    "headRevision": "4c4250cf8b02f724d8565f2fd86846278af1e777",
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/46232485163",
+    "definitionUrl": "https://github.com/CrispStrobe/ack/blob/4c4250cf8b02f724d8565f2fd86846278af1e777/.github/workflows/brickwright-smoke.yml"
+  },
+  "qualifier": {
+    "repository": "https://github.com/CrispStrobe/brickwright-media-lab",
+    "revision": "5964bb9da7ea2ed2b58a2ceee5233b51654d2970",
+    "path": "projects/ack/qualify.mjs",
+    "sha256": "fadc8f4d79c0c976ff6e2fbe7298b8b62d06a3fd5cd8a55b75e2530d17313be2",
+    "url": "https://github.com/CrispStrobe/brickwright-media-lab/blob/5964bb9da7ea2ed2b58a2ceee5233b51654d2970/projects/ack/qualify.mjs",
+    "modifiedForTheseRuns": false
+  },
+  "fixtureSource": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "4c4250cf8b02f724d8565f2fd86846278af1e777",
+    "url": "https://github.com/CrispStrobe/ack/tree/4c4250cf8b02f724d8565f2fd86846278af1e777/examples/brickwright",
+    "inventorySha256": "2c198f95bd12677e5b57a374a550b4865db67ad64b6ab4d9ef28759e8a3d4d72"
+  },
+  "runtimeHost": {
+    "nodeVersion": "v24.22.3",
+    "platform": "linux"
+  },
+  "license": {
+    "runtimeNotices": "../../COPYING.ACK",
+    "sha256": "9cd72a06dabcb75ce3a80d255ba37c507d43fa781e84780467e5c0b7d57eab02",
+    "fixtureSourceNoticeUrl": "https://github.com/CrispStrobe/ack/blob/4c4250cf8b02f724d8565f2fd86846278af1e777/Copyright"
+  },
+  "matrices": [
+    {
+      "name": "consumer-pin",
+      "compilerRevision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "compilerSourceUrl": "https://github.com/CrispStrobe/ack/tree/7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "toolchainSha256": "0fc6461c4e11eb9a39cb9f6d66b80748cc0820401847c989b5f28b19fc882558",
+      "toolchainFileCount": 134,
+      "artifact": {
+        "id": 15298157885,
+        "name": "ack-compile-matrix-consumer-pin-4c4250cf8b02f724d8565f2fd86846278af1e777",
+        "url": "https://github.com/CrispStrobe/ack/actions/runs/46232485163/artifacts/15298157885",
+        "originalExpiresAt": "2027-02-27T06:13:05Z",
+        "archivePath": "consumer-pin/github-artifact.zip",
+        "archiveBytes": 57228,
+        "archiveSha256": "05630cb897f312bb8a7ecb36cefed8aed6277c60bfa21bf3fc49eaa75b29261f"
+      },
+      "compileManifest": {
+        "path": "consumer-pin/manifest.json",
+        "sha256": "397637940a819027e9a857d54e9362866edb7522808a2e438997c6cdfd3066be"
+      },
+      "runManifest": {
+        "path": "consumer-pin/run-manifest.json",
+        "sha256": "7b3e14527286a61e1f1d7716c273b1062dd13b41570d9cf13179aec6142aeabd",
+        "createdAt": "2026-11-29T06:21:14.621Z"
+      },
+      "compilePassedCells": 8,
+      "runtimePassedCells": 5,
+      "runtimeFailedCells": 3,
+      "executionPassed": false,
+      "passed": false,
+      "qualificationFailures": [],
+      "qualifierExitCode": 1,
+      "runtimeSources": {
+        "bwBoard": {
+          "revision": "7edad380200f800fd42b4fee6c859d1cf908db33",
+          "dirty": false,
+          "sourceDirty": false
+        },
+        "brickwright": {
+          "revision": "5890b43a1f6be35bc40bc07ff65c8279bed70db2",
+          "dirty": true,
+          "sourceDirty": false
+        }
+      },
+      "cells": [
+        {
+          "platform": "msdos86",
+          "language": "c",
+          "status": "passed",
+          "exitCode": 0,
+          "steps": 2099,
+          "reasons": []
+        },
+        {
+          "platform": "msdos86",
+          "language": "pascal",
+          "status": "failed",
+          "exitCode": 103,
+          "steps": 5457,
+          "reasons": [
+            "guest exit code 103",
+            "guest output differs from fixture oracle"
+          ]
+        },
+        {
+          "platform": "msdos86",
+          "language": "basic",
+          "status": "failed",
+          "exitCode": 255,
+          "steps": 6047,
+          "reasons": [
+            "guest exit code 255",
+            "guest output differs from fixture oracle"
+          ]
+        },
+        {
+          "platform": "msdos86",
+          "language": "modula2",
+          "status": "passed",
+          "exitCode": 0,
+          "steps": 3689,
+          "reasons": []
+        },
+        {
+          "platform": "cpm",
+          "language": "c",
+          "status": "passed",
+          "exitCode": 0,
+          "steps": 16718,
+          "reasons": []
+        },
+        {
+          "platform": "cpm",
+          "language": "pascal",
+          "status": "passed",
+          "exitCode": 0,
+          "steps": 24217,
+          "reasons": []
+        },
+        {
+          "platform": "cpm",
+          "language": "basic",
+          "status": "failed",
+          "exitCode": 0,
+          "steps": 17101,
+          "reasons": [
+            "guest output differs from fixture oracle"
+          ]
+        },
+        {
+          "platform": "cpm",
+          "language": "modula2",
+          "status": "passed",
+          "exitCode": 0,
+          "steps": 48113,
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "name": "fork-head",
+      "compilerRevision": "4c4250cf8b02f724d8565f2fd86846278af1e777",
+      "compilerSourceUrl": "https://github.com/CrispStrobe/ack/tree/4c4250cf8b02f724d8565f2fd86846278af1e777",
+      "toolchainSha256": "ffd2126b1fbdd3f3347006383ecfb5f5b8f0386cf9467712003f21c0c2432808",
+      "toolchainFileCount": 134,
+      "artifact": {
+        "id": 15298134083,
+        "name": "ack-compile-matrix-fork-head-4c4250cf8b02f724d8565f2fd86846278af1e777",
+        "url": "https://github.com/CrispStrobe/ack/actions/runs/46232485163/artifacts/15298134083",
+        "originalExpiresAt": "2027-02-27T06:13:05Z",
+        "archivePath": "fork-head/github-artifact.zip",
+        "archiveBytes": 57338,
+        "archiveSha256": "a3502c4334a537704fd3a11dadbd24c121a8d82066c91318e682c2d2dd25416f"
+      },
+      "compileManifest": {
+        "path": "fork-head/manifest.json",
+        "sha256": "f61f9d0ea1d53750d40ea4eae5a6d556e35a06d0e50c0ed9b03da000080dadd3"
+      },
+      "runManifest": {
+        "path": "fork-head/run-manifest.json",
+        "sha256": "f6538ea6c492f8dcf01f51482d2c69cf52d6ef216f5acd1e193428cd041ce2c7",
+        "createdAt": "2026-11-29T06:21:14.621Z"
+      },
+      "compilePassedCells": 8,
+      "runtimePassedCells": 6,
+      "runtimeFailedCells": 2,
+      "executionPassed": false,
+      "passed": false,
+      "qualificationFailures": [],
+      "qualifierExitCode": 1,
+      "runtimeSources": {
+        "bwBoard": {
+          "revision": "7edad380200f800fd42b4fee6c859d1cf908db33",
+          "dirty": false,
+          "sourceDirty": false
+        },
+        "brickwright": {
+          "revision": "5890b43a1f6be35bc40bc07ff65c8279bed70db2",
+          "dirty": true,
+          "sourceDirty": false
+        }
+      },
+      "cells": [
+        {
+          "platform": "msdos86",
+          "language": "c",
+          "status": "passed",
+          "exitCode": 0,
+          "steps": 2099,
+          "reasons": []
+        },
+        {
+          "platform": "msdos86",
+          "language": "pascal",
+          "status": "failed",
+          "exitCode": 103,
+          "steps": 5457,
+          "reasons": [
+            "guest exit code 103",
+            "guest output differs from fixture oracle"
+          ]
+        },
+        {
+          "platform": "msdos86",
+          "language": "basic",
+          "status": "passed",
+          "exitCode": 0,
+          "steps": 4795,
+          "reasons": []
+        },
+        {
+          "platform": "msdos86",
+          "language": "modula2",
+          "status": "passed",
+          "exitCode": 0,
+          "steps": 3689,
+          "reasons": []
+        },
+        {
+          "platform": "cpm",
+          "language": "c",
+          "status": "passed",
+          "exitCode": 0,
+          "steps": 16799,
+          "reasons": []
+        },
+        {
+          "platform": "cpm",
+          "language": "pascal",
+          "status": "passed",
+          "exitCode": 0,
+          "steps": 24217,
+          "reasons": []
+        },
+        {
+          "platform": "cpm",
+          "language": "basic",
+          "status": "failed",
+          "exitCode": 0,
+          "steps": 9134,
+          "reasons": [
+            "guest output differs from fixture oracle"
+          ]
+        },
+        {
+          "platform": "cpm",
+          "language": "modula2",
+          "status": "passed",
+          "exitCode": 0,
+          "steps": 48113,
+          "reasons": []
+        }
+      ]
+    }
+  ],
+  "payloads": [
+    {
+      "path": "consumer-pin/cpm/basic.com",
+      "bytes": 19119,
+      "sha256": "050be0afec55a28f5bfe32a4dce381f3665cbcdf7de98fc6e58b4e582168aeac"
+    },
+    {
+      "path": "consumer-pin/cpm/c.com",
+      "bytes": 5659,
+      "sha256": "43bfbc1c9c15f6edf3ecd8e4b49338d96b8c1183d2b1bc56bc1c65cd648008fb"
+    },
+    {
+      "path": "consumer-pin/cpm/modula2.com",
+      "bytes": 26239,
+      "sha256": "da211e4057d500476307f26b34e4e9956c77312fd55da5d4fe61a4fe1d6ee593"
+    },
+    {
+      "path": "consumer-pin/cpm/pascal.com",
+      "bytes": 5202,
+      "sha256": "0c91df8b7d2c272118d82b0443adf2c8604ea5908b33740f98a10b7cd7e6a276"
+    },
+    {
+      "path": "consumer-pin/github-artifact.zip",
+      "bytes": 57228,
+      "sha256": "05630cb897f312bb8a7ecb36cefed8aed6277c60bfa21bf3fc49eaa75b29261f"
+    },
+    {
+      "path": "consumer-pin/manifest.json",
+      "bytes": 10040,
+      "sha256": "397637940a819027e9a857d54e9362866edb7522808a2e438997c6cdfd3066be"
+    },
+    {
+      "path": "consumer-pin/msdos86/basic.com",
+      "bytes": 19992,
+      "sha256": "6d3a1a491f8e66a6e35c027157e712f485bfa7b566922188330d6746b04c009d"
+    },
+    {
+      "path": "consumer-pin/msdos86/c.com",
+      "bytes": 3088,
+      "sha256": "56582d5d5333e0bd626fdf032ac0813be896de0ef927dc9955ac7807b617b0d1"
+    },
+    {
+      "path": "consumer-pin/msdos86/modula2.com",
+      "bytes": 18462,
+      "sha256": "5090a64043a139af08f9ef2b57e53ac7d3abb265c806f5cb92c04b311f7e13f3"
+    },
+    {
+      "path": "consumer-pin/msdos86/pascal.com",
+      "bytes": 3858,
+      "sha256": "3e695ac41792bc0d34f32312e537788a4161667dff6696ff85efb9ff8412c4b4"
+    },
+    {
+      "path": "consumer-pin/run-manifest.json",
+      "bytes": 10515,
+      "sha256": "7b3e14527286a61e1f1d7716c273b1062dd13b41570d9cf13179aec6142aeabd"
+    },
+    {
+      "path": "fork-head/cpm/basic.com",
+      "bytes": 19127,
+      "sha256": "f42a6aa83a8738eac633260768a5d85abe839ff2ebf1fa6e082bb10872fbc36c"
+    },
+    {
+      "path": "fork-head/cpm/c.com",
+      "bytes": 5686,
+      "sha256": "bc31fdf2856775a6e9c08e3d1e7aec4f4b60913ddde438d40528833c367e9063"
+    },
+    {
+      "path": "fork-head/cpm/modula2.com",
+      "bytes": 26239,
+      "sha256": "da211e4057d500476307f26b34e4e9956c77312fd55da5d4fe61a4fe1d6ee593"
+    },
+    {
+      "path": "fork-head/cpm/pascal.com",
+      "bytes": 5202,
+      "sha256": "0c91df8b7d2c272118d82b0443adf2c8604ea5908b33740f98a10b7cd7e6a276"
+    },
+    {
+      "path": "fork-head/github-artifact.zip",
+      "bytes": 57338,
+      "sha256": "a3502c4334a537704fd3a11dadbd24c121a8d82066c91318e682c2d2dd25416f"
+    },
+    {
+      "path": "fork-head/manifest.json",
+      "bytes": 9878,
+      "sha256": "f61f9d0ea1d53750d40ea4eae5a6d556e35a06d0e50c0ed9b03da000080dadd3"
+    },
+    {
+      "path": "fork-head/msdos86/basic.com",
+      "bytes": 20256,
+      "sha256": "5398bcc7370ccc38b53c05b49ce434882c844abd9f1c52b1dcfa8e48ef9a4ada"
+    },
+    {
+      "path": "fork-head/msdos86/c.com",
+      "bytes": 3096,
+      "sha256": "30d642bf5b33fb81d39a0697c4e3ba13c89d74ad54fb204d5b58878c67ab1ac9"
+    },
+    {
+      "path": "fork-head/msdos86/modula2.com",
+      "bytes": 18462,
+      "sha256": "5090a64043a139af08f9ef2b57e53ac7d3abb265c806f5cb92c04b311f7e13f3"
+    },
+    {
+      "path": "fork-head/msdos86/pascal.com",
+      "bytes": 3858,
+      "sha256": "3e695ac41792bc0d34f32312e537788a4161667dff6696ff85efb9ff8412c4b4"
+    },
+    {
+      "path": "fork-head/run-manifest.json",
+      "bytes": 10378,
+      "sha256": "f6538ea6c492f8dcf01f51482d2c69cf52d6ef216f5acd1e193428cd041ce2c7"
+    }
+  ]
+}
