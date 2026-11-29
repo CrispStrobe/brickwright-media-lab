@@ -2,12 +2,12 @@
 
 Open **File → Machines → 80386 → SQLite 3.46 (DOS)**. Choose the official FreeDOS 1.4 Floppy Edition ZIP or its `120m/x86BOOT.img`, the FreeDOS SQLite 3.46.1r1 ZIP, the CWSDPMI ZIP and the DJGPP 2.05 ZIP. Click **Run** and wait for `sqlite>` in Controller.
 
-1. The guest creates a three-row sensor table, adds an index on `sensor`, and reports the initial totals `heat|19` and `light|54`.
-2. Focus the Controller screen. Enter `UPDATE readings SET value=37 WHERE id=2;` and `SELECT value FROM readings WHERE id=2;`. The guest prints 37.
-3. Enter `.quit` to close the database, then click **LAB.DB**. **Save image** also keeps it and the startup SQL on a copy of the floppy.
+1. The guest creates a three-row sensor table, adds an index on `sensor`, and runs the starter query from the SQL tab. Controller reports `heat|19` and `light|54`.
+2. In Code, add `UPDATE readings SET value=37 WHERE id=2;` before the starter query. Click **Run SQL** or the green flag while Code is active. The edited worksheet runs in FreeDOS and prints `light|61` in Controller.
+3. Enter `.quit` to close the database, then click **LAB.DB**. **Save image** also preserves the exact worksheet as `QUERY.SQL`. Use **Open** and **Save** in the Code menu for standalone `.sql` files.
 4. Open the same Machines entry, select the setup files again, and choose the exported database under **Saved LAB.DB (optional)**. The fresh guest reports `heat|19` and `light|61`. Enter `PRAGMA integrity_check;` to verify the saved database.
 
-This lesson uses a single SQLite process and an in-memory rollback journal. The DOS build omits WAL and sync and disables advisory locking in its DJGPP port. The checked path covers completed writes, normal exit and database reopening. The DOS executable uses short paths relative to drive A:. Imports accept rollback-format SQLite databases up to 512 KiB. The packaged startup query expects the lesson's `readings` table.
+This lesson uses a single SQLite process and an in-memory rollback journal. The DOS build omits WAL and sync and disables advisory locking in its DJGPP port. The checked path covers completed writes, normal exit and database reopening. The DOS executable uses short paths relative to drive A:. Imports accept rollback-format SQLite databases up to 512 KiB. The packaged query expects the lesson's `readings` table. Each worksheet run starts a new guest with the starter database or a copy of the file picked in Machines. To carry interactive writes into a later run, export the completed database and choose it as the input.
 
 ## Package pins
 
@@ -25,4 +25,4 @@ sqlite3 -readonly ./lab.db 'PRAGMA integrity_check; SELECT sensor, sum(value) FR
 
 QEMU with 4 MiB and hardware floating point disabled exercised the same mutation and normal exit. Host SQLite read the resulting database, returned `ok`, found the index, and verified the total of 61. A fresh QEMU guest reopened the saved file and reported the same total.
 
-The Chromium test uses the production Machines and Controller UI. It compares the direct download with the saved floppy, rejects a malformed database, and reopens the unchanged export in a fresh guest. The restored query returned 61 and the guest integrity check returned `ok`.
+The Chromium test uses the production Machines and Controller UI. It runs edited SQL from Code, compares the direct download with the saved floppy, rejects a malformed database, and reopens the unchanged export in a fresh guest. The restored query returned 61 and the guest integrity check returned `ok`. The green flag ran a second worksheet against the restored data.
