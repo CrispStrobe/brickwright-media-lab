@@ -1,0 +1,34 @@
+{
+  "freedos-1200.img": {
+    "bytes": 1228800,
+    "sha256": "54b70edf382fff83110c624319e0994e96fa6c05dd22e17dd5299b75b776a410"
+  },
+  "kernel-source.zip": {
+    "bytes": 532278,
+    "sha256": "7260f53587556f2b30a7503459e6d170997d513aabe2e5d52987604e0d16e4f6"
+  },
+  "freecom-source.zip": {
+    "bytes": 1193763,
+    "sha256": "a38aef9c9de694c99fca4449bc05ca14da2206ebed31c68d64e58a024802feb7"
+  },
+  "sqlite-dos.zip": {
+    "bytes": 1553649,
+    "sha256": "5abf43570aa91c5d855bd7dc1fc66666c4bf47555cc063e2d853705b669430d8"
+  },
+  "sqlite-source.zip": {
+    "bytes": 14055810,
+    "sha256": "4757ef6403a938e172b26658454087c62d0ee6a82c6ecfe9a3f08f275774c02a"
+  },
+  "emu387.zip": {
+    "bytes": 89901,
+    "sha256": "b979185a3628c15c65f72c7d078c45b0d7542af9bbdc3dff090b4f2223c895fc"
+  },
+  "cwsdpmi.zip": {
+    "bytes": 163241,
+    "sha256": "6ae65336f780e54dee889b5ac865992cf72738717aff5565ef84ccba3459e141"
+  },
+  "cutemouse.zip": {
+    "bytes": 277435,
+    "sha256": "1d7f04687bafe20d9313db56d15c9df870c055dc63548aa91488e13dd741d50e"
+  }
+}
