@@ -20,3 +20,38 @@ The original sketch uses a 320 × 240, 8-bit VGA screen. `Setup` programs green 
 ```sh
 node scripts/verify-dojs-machine.mjs http://127.0.0.1:8765/ x86BOOT.img dojs-1.14.0.zip djdev205.zip
 ```
+
+## Source-built VGA profile
+
+The publisher's original executable links the Glide import library and the
+3dfx implementation. The publisher's binary and source ZIPs also carry
+noncommercial example assets. This profile builds a new executable from
+[DOjS v1.140 source](https://github.com/SuperIlu/DOjS/tree/1f67c1a3c907c8136301138f5992b0b44e1d8574)
+with the [VGA patch](vga.patch) and [build rules](Makefile.vga).
+
+The build links DOjS, MuJS, Allegro 4.2.2, zip/miniz, INI and DJGPP's
+runtime. The source preparation selects these sources and retains their
+licenses. The three startup files are `jsboot/func.js`, `jsboot/color.js`
+and `jsboot/file.js`. The patch removes Glide, networking, VGM and
+native dynamic extensions. VGA mode selection, palette writes, keyboard input
+and bitmap export still use the same DOjS interfaces as the lesson.
+
+The guest package uses the FreeDOS CWSDPMI 7a extender. Its copying notice
+comes with the binary, and the [shared Media Lab runtime archive](../dos-guest-media/cwsdpmi.zip)
+contains its corresponding source and build rules. The shared
+[EMU387 runtime](../dos-guest-media/emu387.zip) supplies software floating
+point under the original DJGPP terms. The boot disk comes from the [same media
+set](../dos-guest-media/README.md).
+
+To prepare the selected source and build a candidate, put the
+[GCC 12.2.0 DJGPP toolchain](https://github.com/andrewwutw/build-djgpp/releases/tag/v3.4)
+and GNU Make on PATH. Run this command from this directory with the publisher
+input ZIPs. The script checks the SHA-256 of each input before use.
+
+```sh
+python3 prepare-vga.py DOjS-v1140-source.zip cwsdpmi.zip djdev205.zip OUTPUT_DIRECTORY
+```
+
+The command writes the guest ZIP, its corresponding source ZIP and a checksum
+manifest. Qualification requires the VGA square, its movement on Space and
+`FRAME.BMP` output from the candidate binary.
