@@ -1,13 +1,17 @@
 // SPDX-License-Identifier: MIT
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {existsSync, readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
 const board = process.env.BW_BOARD_DIR;
 assert.ok(board, 'Set BW_BOARD_DIR to a bw-board checkout.');
-const {createKim1Machine, controlKim1Machine, stepKim1Machine} =
-    await import(pathToFileURL(resolve(board, 'src/kim1-machine.js')));
+const engine = resolve(board, 'src/kim1-machine.js');
+if (!existsSync(engine)) {
+    console.log('SKIP: this bw-board revision lacks the KIM-1 engine. Use the pin from the KIM CI job.');
+    process.exit(2);
+}
+const {createKim1Machine, controlKim1Machine, stepKim1Machine} = await import(pathToFileURL(engine));
 const bytes = readFileSync(new URL('tinybasic.bin', import.meta.url));
 const program = ['; KIM-1 expanded RAM'];
 for (let offset = 0; offset < bytes.length; offset += 16) {
