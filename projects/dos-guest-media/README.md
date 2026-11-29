@@ -11,7 +11,8 @@ floppy for the 386 AT. Each contains its original FreeDOS boot sector, the
 8086 kernel 2043 and the English FreeCOM shell. [prepare.py](prepare.py)
 preserves the geometry from the official `720k/x86BOOT.img` or
 `120m/x86BOOT.img` and verifies the exact kernel and shell bytes against
-that release before generating the filesystem.
+that release before generating the filesystem. A minimal startup batch
+opens the DOS prompt directly.
 
 - [FreeDOS Kernel source with boot code, build scripts and notices](kernel-source.zip)
 - [FreeCOM source with build scripts and notices](freecom-source.zip)

@@ -75,12 +75,16 @@ def boot_floppy(original, kernel, shell):
     freedos_cluster, freedos_at = store(b'')
     bin_cluster, bin_at = store(b'')
     shell_cluster, _ = store(shell)
-    config = b'SHELL=\\FREEDOS\\BIN\\COMMAND.COM \\FREEDOS\\BIN /E:2048 /P\r\n'
+    # Explicit startup avoids FreeCOM prompting for date and time before A:>.
+    config = b'SHELL=\\FREEDOS\\BIN\\COMMAND.COM \\FREEDOS\\BIN /E:2048 /P=\\FDAUTO.BAT\r\n'
+    startup = b'@ECHO OFF\r\n'
     config_cluster, _ = store(config)
+    startup_cluster, _ = store(startup)
     root = [
         directory_entry('KERNEL.SYS', kernel_cluster, len(kernel)),
         directory_entry('FREEDOS', freedos_cluster, kind=0x10),
         directory_entry('FDCONFIG.SYS', config_cluster, len(config)),
+        directory_entry('FDAUTO.BAT', startup_cluster, len(startup)),
     ]
     # Dot entries need raw short names because the normal name formatter
     # interprets their leading period as an extension separator.
@@ -92,7 +96,7 @@ def boot_floppy(original, kernel, shell):
 
     directory(freedos_at, freedos_cluster, 0, directory_entry('BIN', bin_cluster, kind=0x10))
     directory(bin_at, bin_cluster, freedos_cluster, directory_entry('COMMAND.COM', shell_cluster, len(shell)))
-    output[root_offset:root_offset + 96] = b''.join(root)
+    output[root_offset:root_offset + len(root) * 32] = b''.join(root)
     for index in range(copies):
         start = fat_offset + index * fat_length
         output[start:start + fat_length] = fat
