@@ -113,5 +113,6 @@ jobs:
           projects/ace-kim/fetch.sh
           node projects/ace-kim/proof.mjs
           node projects/kim1-expansion-demos/proof.mjs
+          node projects/kim1-cpm65/proof.mjs --spi-minimal
           projects/kim1-cpm65/fetch.sh
           node projects/kim1-cpm65/proof.mjs
