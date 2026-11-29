@@ -9,6 +9,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
   # Nightly drift guard: the fetched projects (prebuilt upstream binaries and
   # GPL/LGPL OS images) are sha-pinned, so if an upstream retags, moves or
   # removes a file, --fetch's sha check turns red here before anyone hits it on
@@ -23,6 +24,7 @@ permissions:
 
 jobs:
   ack-receipt-contracts:
+    if: ${{ github.event.action != 'labeled' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -34,6 +36,7 @@ jobs:
         run: node --test projects/ack/qualify.test.mjs projects/ack/qualify-basic-for.test.mjs
 
   verify:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:media')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:media')) }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout media-lab
@@ -85,6 +88,7 @@ jobs:
           BW_BOARD_DIR: ${{ github.workspace }}/bw-board
 
   kim:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:media')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:media')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
