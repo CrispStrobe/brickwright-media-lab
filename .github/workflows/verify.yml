@@ -70,6 +70,15 @@ jobs:
           assembler="$(scripts/prepare-64tass.sh "$RUNNER_TEMP/brickwright-64tass")"
           printf 'TASS64=%s\n' "$assembler" >> "$GITHUB_ENV"
 
+      - name: Reproduce the minimal MikeOS floppy
+        working-directory: media-lab/projects/mikeos-at
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm
+          curl -fLsS https://mikeos.sourceforge.net/mikeos-4.7.0.zip -o "$RUNNER_TEMP/mikeos-release.zip"
+          python3 prepare-floppy.py "$RUNNER_TEMP/mikeos-release.zip" "$RUNNER_TEMP/mikeos.flp"
+          cmp mikeos-4.7-minimal.flp "$RUNNER_TEMP/mikeos.flp"
+
       - name: Reproduce Tali Forth ROM from pinned source
         run: projects/tali-forth-65c02/fetch.sh
         working-directory: media-lab
