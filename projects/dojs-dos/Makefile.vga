@@ -1,0 +1,33 @@
+CC := i586-pc-msdosdjgpp-gcc
+AR := i586-pc-msdosdjgpp-ar
+RANLIB := i586-pc-msdosdjgpp-ranlib
+MUJS := 3rdparty/mujs-1.0.5
+ALLEGRO := 3rdparty/allegro-4.2.2-xc-master
+ZIP := 3rdparty/zip-0.3.5/src
+INI := 3rdparty/ini-20220806/src
+CFLAGS := -MMD -Wall -std=gnu99 -O2 -march=i386 -mtune=i586 -ffast-math -fomit-frame-pointer -fgnu89-inline -DGC_BEFORE_MALLOC -DEDI_FAST -DMEDIA_LAB_VGA -I$(MUJS) -I$(ALLEGRO)/include -I$(ZIP) -I$(INI)
+PARTS := blurhash blender bytearray intarray bitmap color dialog DOjS edi_render edit file font flic funcs lowlevel gfx inifile joystick lines midiplay sound syntax util zip/src/zip zipfile systime ini/ini
+OBJS := $(addprefix build-vga/,$(addsuffix .o,$(PARTS)))
+
+dojs.exe: $(OBJS) $(MUJS)/build/release/libmujs.a $(ALLEGRO)/lib/djgpp/liballeg.a
+	$(CC) -s -Wl,-Map,dojs-vga.map -o $@ $(OBJS) -L$(MUJS)/build/release -L$(ALLEGRO)/lib/djgpp -lalleg -lmujs -lm -lemu
+
+$(MUJS)/build/release/libmujs.a:
+	$(MAKE) -C $(MUJS) CC=$(CC) AR=$(AR) RANLIB=$(RANLIB) build/release/libmujs.a
+
+$(ALLEGRO)/lib/djgpp/liballeg.a:
+	$(MAKE) -C $(ALLEGRO) CROSSCOMPILE=1 XPREFIX=i586-pc-msdosdjgpp- NATIVEPATH="$$PATH" lib
+
+build-vga/zip/src/zip.o: $(ZIP)/zip.c
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+build-vga/ini/ini.o: $(INI)/ini.c
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+build-vga/%.o: src/%.c
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+-include $(OBJS:.o=.d)
