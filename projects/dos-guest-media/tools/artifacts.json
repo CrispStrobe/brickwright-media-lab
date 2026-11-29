@@ -1,0 +1,22 @@
+{
+  "wde-dos.zip": {
+    "bytes": 45521,
+    "sha256": "e6fa7c7d2d8d3e064dc8ae18b6bdf7a10c8c010ecf73933d8c4f4b25b9af47a8"
+  },
+  "wde-source.zip": {
+    "bytes": 148582,
+    "sha256": "678bedf38964362a88460f526d76af29a4e319f4c418a52bf54640c637db7b26"
+  },
+  "ldebug-dos.zip": {
+    "bytes": 133631,
+    "sha256": "936bd2b52c9daf43aa32fb9e32c85a94ac502593faac530fa06c542f97df9d08"
+  },
+  "gifsicle-dos.zip": {
+    "bytes": 218023,
+    "sha256": "b250b87618b7b6dc7e5d9404e45dd460261b88141dc8ca2cec16aa9b6d182a8b"
+  },
+  "gifsicle-source.zip": {
+    "bytes": 1245444,
+    "sha256": "cc49ce6625c617764905dbac350f38b8c6957cb56d71f6012555a8a5d1a2bb1e"
+  }
+}

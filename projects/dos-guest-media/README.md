@@ -29,6 +29,8 @@ in that image before generating a fresh filesystem.
 | [TPASM 1.12 DOS](tpasm-dos.zip) | The original assembler, license, manual and extender from the [V1.12 release](https://github.com/SuperIlu/TPASM/releases/tag/V1.12). [Corresponding GPLv2 source and DOS makefile](tpasm-source.zip). The bundled extender matches the FreeDOS CWSDPMI package above byte for byte. |
 | [GrafX2 2.2 DOS](grafx2.zip) | Exact upstream DOS package. Includes the GPLv2 editor, graphics assets, dependency sources and build script under `source/grafx2/`. [DOS port source and packaging](https://github.com/deverac/grafx2-dos/tree/4258bdd7dd527b33cb0f4a7486642587af122d59) |
 
+The [DOS tools collection](tools/README.md) adds WDe, lDebug and gifsicle. It includes their runtime archives, notices and source information.
+
 To reproduce the files, save the upstream archives using the names in
 `INPUTS` in `prepare.py`, then run
 `python3 projects/dos-guest-media/prepare.py INPUT_DIRECTORY OUTPUT_DIRECTORY`.
