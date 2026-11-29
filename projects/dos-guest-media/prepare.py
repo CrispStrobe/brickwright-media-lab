@@ -42,7 +42,7 @@ def boot_floppy(original, kernel, shell):
     sectors_per_cluster = original[13]
     reserved, copies, root_count = struct.unpack_from('<HBH', original, 14)
     fat_sectors = struct.unpack_from('<H', original, 22)[0]
-    assert len(original) == 1200 * 1024 and original[510:512] == b'\x55\xaa'
+    assert len(original) in (720 * 1024, 1200 * 1024) and original[510:512] == b'\x55\xaa'
     assert sector_size == struct.unpack_from('<H', original, 11)[0] and copies == 2
     assert kernel in original and shell in original, 'floppy and source packages differ'
     block_size = sector_size * sectors_per_cluster
@@ -75,12 +75,16 @@ def boot_floppy(original, kernel, shell):
     freedos_cluster, freedos_at = store(b'')
     bin_cluster, bin_at = store(b'')
     shell_cluster, _ = store(shell)
-    config = b'SHELL=\\FREEDOS\\BIN\\COMMAND.COM \\FREEDOS\\BIN /E:2048 /P\r\n'
+    # Explicit startup avoids FreeCOM prompting for date and time before A:>.
+    config = b'SHELL=\\FREEDOS\\BIN\\COMMAND.COM \\FREEDOS\\BIN /E:2048 /P=\\FDAUTO.BAT\r\n'
+    startup = b'@ECHO OFF\r\n'
     config_cluster, _ = store(config)
+    startup_cluster, _ = store(startup)
     root = [
         directory_entry('KERNEL.SYS', kernel_cluster, len(kernel)),
         directory_entry('FREEDOS', freedos_cluster, kind=0x10),
         directory_entry('FDCONFIG.SYS', config_cluster, len(config)),
+        directory_entry('FDAUTO.BAT', startup_cluster, len(startup)),
     ]
     # Dot entries need raw short names because the normal name formatter
     # interprets their leading period as an extension separator.
@@ -92,7 +96,7 @@ def boot_floppy(original, kernel, shell):
 
     directory(freedos_at, freedos_cluster, 0, directory_entry('BIN', bin_cluster, kind=0x10))
     directory(bin_at, bin_cluster, freedos_cluster, directory_entry('COMMAND.COM', shell_cluster, len(shell)))
-    output[root_offset:root_offset + 96] = b''.join(root)
+    output[root_offset:root_offset + len(root) * 32] = b''.join(root)
     for index in range(copies):
         start = fat_offset + index * fat_length
         output[start:start + fat_length] = fat
@@ -114,8 +118,10 @@ def main():
             raise SystemExit(f'checksum differs: {name}')
     with ZipFile(import_dir / 'freedos14.zip') as floppy, ZipFile(import_dir / 'kernel.zip') as kernel, \
             ZipFile(import_dir / 'freecom.zip') as freecom:
-        disk = boot_floppy(floppy.read('120m/x86BOOT.img'), kernel.read('BIN/KERNL86.SYS'), freecom.read('BIN/COMMAND.COM'))
-        (output / 'freedos-1200.img').write_bytes(disk)
+        boot_files = kernel.read('BIN/KERNL86.SYS'), freecom.read('BIN/COMMAND.COM')
+        for size, member in [(720, '720k/x86BOOT.img'), (1200, '120m/x86BOOT.img')]:
+            disk = boot_floppy(floppy.read(member), *boot_files)
+            (output / f'freedos-{size}.img').write_bytes(disk)
         for name, archive in [('kernel', kernel), ('freecom', freecom)]:
             (output / f'{name}-source.zip').write_bytes(archive.read(f'SOURCE/{name.upper()}/SOURCES.ZIP'))
     with ZipFile(import_dir / 'sqlite.zip') as sqlite:
@@ -131,7 +137,7 @@ def main():
                   [folder + name for name in ('tpasm.exe', 'CWSDPMI.EXE', 'LICENSE.TXT', 'MANUAL.TXT')])
     for name in ('cwsdpmi.zip', 'cutemouse.zip', 'tpasm-source.zip', 'grafx2.zip'):
         (output / name).write_bytes((import_dir / name).read_bytes())
-    names = ('freedos-1200.img', 'kernel-source.zip', 'freecom-source.zip', 'sqlite-dos.zip',
+    names = ('freedos-720.img', 'freedos-1200.img', 'kernel-source.zip', 'freecom-source.zip', 'sqlite-dos.zip',
              'sqlite-source.zip', 'emu387.zip', 'cwsdpmi.zip', 'cutemouse.zip', 'tpasm-dos.zip',
              'tpasm-source.zip', 'grafx2.zip')
     manifest = {}

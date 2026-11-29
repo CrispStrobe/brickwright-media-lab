@@ -1,7 +1,11 @@
 {
+  "freedos-720.img": {
+    "bytes": 737280,
+    "sha256": "d1b2f735daab1adc838653c3cf4cae442d7be0f86b546da178728f3046f9eb93"
+  },
   "freedos-1200.img": {
     "bytes": 1228800,
-    "sha256": "54b70edf382fff83110c624319e0994e96fa6c05dd22e17dd5299b75b776a410"
+    "sha256": "5feef85e05b161d242f9e816b86d72e16ed24ffe90d5c19cbfc215beb109e7d9"
   },
   "kernel-source.zip": {
     "bytes": 532278,
