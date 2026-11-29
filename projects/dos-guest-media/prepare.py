@@ -42,7 +42,7 @@ def boot_floppy(original, kernel, shell):
     sectors_per_cluster = original[13]
     reserved, copies, root_count = struct.unpack_from('<HBH', original, 14)
     fat_sectors = struct.unpack_from('<H', original, 22)[0]
-    assert len(original) == 1200 * 1024 and original[510:512] == b'\x55\xaa'
+    assert len(original) in (720 * 1024, 1200 * 1024) and original[510:512] == b'\x55\xaa'
     assert sector_size == struct.unpack_from('<H', original, 11)[0] and copies == 2
     assert kernel in original and shell in original, 'floppy and source packages differ'
     block_size = sector_size * sectors_per_cluster
@@ -114,8 +114,10 @@ def main():
             raise SystemExit(f'checksum differs: {name}')
     with ZipFile(import_dir / 'freedos14.zip') as floppy, ZipFile(import_dir / 'kernel.zip') as kernel, \
             ZipFile(import_dir / 'freecom.zip') as freecom:
-        disk = boot_floppy(floppy.read('120m/x86BOOT.img'), kernel.read('BIN/KERNL86.SYS'), freecom.read('BIN/COMMAND.COM'))
-        (output / 'freedos-1200.img').write_bytes(disk)
+        boot_files = kernel.read('BIN/KERNL86.SYS'), freecom.read('BIN/COMMAND.COM')
+        for size, member in [(720, '720k/x86BOOT.img'), (1200, '120m/x86BOOT.img')]:
+            disk = boot_floppy(floppy.read(member), *boot_files)
+            (output / f'freedos-{size}.img').write_bytes(disk)
         for name, archive in [('kernel', kernel), ('freecom', freecom)]:
             (output / f'{name}-source.zip').write_bytes(archive.read(f'SOURCE/{name.upper()}/SOURCES.ZIP'))
     with ZipFile(import_dir / 'sqlite.zip') as sqlite:
@@ -131,7 +133,7 @@ def main():
                   [folder + name for name in ('tpasm.exe', 'CWSDPMI.EXE', 'LICENSE.TXT', 'MANUAL.TXT')])
     for name in ('cwsdpmi.zip', 'cutemouse.zip', 'tpasm-source.zip', 'grafx2.zip'):
         (output / name).write_bytes((import_dir / name).read_bytes())
-    names = ('freedos-1200.img', 'kernel-source.zip', 'freecom-source.zip', 'sqlite-dos.zip',
+    names = ('freedos-720.img', 'freedos-1200.img', 'kernel-source.zip', 'freecom-source.zip', 'sqlite-dos.zip',
              'sqlite-source.zip', 'emu387.zip', 'cwsdpmi.zip', 'cutemouse.zip', 'tpasm-dos.zip',
              'tpasm-source.zip', 'grafx2.zip')
     manifest = {}

@@ -1,4 +1,8 @@
 {
+  "freedos-720.img": {
+    "bytes": 737280,
+    "sha256": "71a605cd7c3dd87c30a2fc8e5f270545f2bb45400b7e54251f4c7d1df66c30fe"
+  },
   "freedos-1200.img": {
     "bytes": 1228800,
     "sha256": "54b70edf382fff83110c624319e0994e96fa6c05dd22e17dd5299b75b776a410"
