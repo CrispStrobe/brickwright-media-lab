@@ -17,6 +17,9 @@ INPUTS = {
     'djgpp205.zip': '4557dfb6c161d326680ae5fa71f0098ac49425a1b11b90a020b83162eb705dda',
     'cwsdpmi.zip': '6ae65336f780e54dee889b5ac865992cf72738717aff5565ef84ccba3459e141',
     'cutemouse.zip': '1d7f04687bafe20d9313db56d15c9df870c055dc63548aa91488e13dd741d50e',
+    'tpasm.zip': '09158e0b7b32b5b3e92e382e6bdc0c689de1da0085a77b04f334ab41cc5d5301',
+    'tpasm-source.zip': '511798fac2307764d0cc4fa83aff59628f26b2fecb676c28b73164b56c013021',
+    'grafx2.zip': '31c678629ca647a951decda1aa3b39337dd1c9bc40270c2de778b001bb0d8096',
 }
 
 
@@ -120,10 +123,17 @@ def main():
         (output / 'sqlite-source.zip').write_bytes(sqlite.read('SOURCE/SQLITE/SOURCES.ZIP'))
     with ZipFile(import_dir / 'djgpp205.zip') as djgpp:
         write_zip(output / 'emu387.zip', djgpp, ['bin/emu387.dxe', 'copying.dj', 'copying', 'copying.lib'])
-    for name in ('cwsdpmi.zip', 'cutemouse.zip'):
+    with ZipFile(import_dir / 'tpasm.zip') as tpasm, ZipFile(import_dir / 'cwsdpmi.zip') as cwsdpmi:
+        folder = 'tpasm-1.12-dos/'
+        if tpasm.read(folder + 'CWSDPMI.EXE') != cwsdpmi.read('BIN/CWSDPR0.EXE'):
+            raise SystemExit('TPASM extender differs from the source-accompanied package')
+        write_zip(output / 'tpasm-dos.zip', tpasm,
+                  [folder + name for name in ('tpasm.exe', 'CWSDPMI.EXE', 'LICENSE.TXT', 'MANUAL.TXT')])
+    for name in ('cwsdpmi.zip', 'cutemouse.zip', 'tpasm-source.zip', 'grafx2.zip'):
         (output / name).write_bytes((import_dir / name).read_bytes())
     names = ('freedos-1200.img', 'kernel-source.zip', 'freecom-source.zip', 'sqlite-dos.zip',
-             'sqlite-source.zip', 'emu387.zip', 'cwsdpmi.zip', 'cutemouse.zip')
+             'sqlite-source.zip', 'emu387.zip', 'cwsdpmi.zip', 'cutemouse.zip', 'tpasm-dos.zip',
+             'tpasm-source.zip', 'grafx2.zip')
     manifest = {}
     for name in names:
         data = (output / name).read_bytes()

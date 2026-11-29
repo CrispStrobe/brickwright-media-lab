@@ -30,5 +30,17 @@
   "cutemouse.zip": {
     "bytes": 277435,
     "sha256": "1d7f04687bafe20d9313db56d15c9df870c055dc63548aa91488e13dd741d50e"
+  },
+  "tpasm-dos.zip": {
+    "bytes": 391454,
+    "sha256": "af8798b3bf391d9f9d108422673aa187c762e3adeafc485cc39d21875e2de9a6"
+  },
+  "tpasm-source.zip": {
+    "bytes": 237838,
+    "sha256": "511798fac2307764d0cc4fa83aff59628f26b2fecb676c28b73164b56c013021"
+  },
+  "grafx2.zip": {
+    "bytes": 2586292,
+    "sha256": "31c678629ca647a951decda1aa3b39337dd1c9bc40270c2de778b001bb0d8096"
   }
 }

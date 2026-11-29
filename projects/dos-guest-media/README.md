@@ -26,6 +26,8 @@ in that image before generating a fresh filesystem.
 | [DJGPP EMU387](emu387.zip) | The unmodified `bin/emu387.dxe` and its three COPYING files from DJGPP 2.05. The `copying.dj` runtime exception explicitly identifies this file, with instructions for obtaining DJGPP. [Original DJGPP 2.05 archive](https://www.delorie.com/pub/djgpp/current/v2/djdev205.zip) · [Redistribution guide](https://www.delorie.com/djgpp/doc/ug/basics/copy-redist.html) |
 | [CuteMouse 2.1 beta 4](cutemouse.zip) | Unmodified GPL release with the driver, COPYING and build files under `source/ctmouse`. [Upstream project and archive](https://cutemouse.sourceforge.net/) |
 | [SQLite 3.46.1r1 DOS](sqlite-dos.zip) | Original FreeDOS package's unmodified executable and its notices. The public-domain SQLite port is accompanied by the original [corresponding source archive, DOS patch and build rules](sqlite-source.zip). [FreeDOS package record](https://fd.lod.bz/repos/latest/html/en/devel/sqlite/20250410.0/index.html) |
+| [TPASM 1.12 DOS](tpasm-dos.zip) | The original assembler, license, manual and extender from the [V1.12 release](https://github.com/SuperIlu/TPASM/releases/tag/V1.12). [Corresponding GPLv2 source and DOS makefile](tpasm-source.zip). The bundled extender matches the FreeDOS CWSDPMI package above byte for byte. |
+| [GrafX2 2.2 DOS](grafx2.zip) | Exact upstream DOS package. Includes the GPLv2 editor, graphics assets, dependency sources and build script under `source/grafx2/`. [DOS port source and packaging](https://github.com/deverac/grafx2-dos/tree/4258bdd7dd527b33cb0f4a7486642587af122d59) |
 
 To reproduce the files, save the upstream archives using the names in
 `INPUTS` in `prepare.py`, then run
