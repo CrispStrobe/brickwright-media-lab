@@ -8,15 +8,17 @@ kernel with BASIC, the LINES graphics demo and the original BSD-3-Clause notice.
 Its SHA-256 is `c83c27fcdcffa295454a4c2b6a07e85aabb8b6d43a940cf8a8e4f46564dc6dd5`.
 
 The image uses a fresh FAT12 filesystem. To reproduce it, download the pinned
-publisher ZIP below and use Python 3 and NASM:
+publisher ZIP below and use Python 3:
 
 ```sh
 python3 prepare-floppy.py mikeos-4.7.0.zip mikeos-4.7-minimal.flp
 ```
 
-The builder checks the complete release ZIP before extracting the selected source.
-It compares every assembled component against its published binary and places
-only the files named above onto the new floppy.
+The builder checks the complete release ZIP and places only the reviewed
+components onto the new floppy. To rebuild those components from source
+as well, add `--reassemble` with NASM 3.02 on your path. This mode compares
+each assembly result to the publisher's binary before creating the disk.
+Both modes produce the same disk. NASM 2.16 emits different kernel bytes.
 
 ## Original release
 

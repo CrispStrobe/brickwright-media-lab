@@ -52,7 +52,10 @@ def floppy_image(boot, files):
     return image
 
 
-def assemble(archive, root, source):
+def component(archive, root, source):
+    released = archive.read(PREFIX + str(Path(source).with_suffix(".bin")))
+    if root is None:
+        return released
     path = root / source
     output = path.with_suffix(".bin")
     subprocess.run(
@@ -60,7 +63,7 @@ def assemble(archive, root, source):
         cwd=path.parent, check=True,
     )
     data = output.read_bytes()
-    if data != archive.read(PREFIX + str(Path(source).with_suffix(".bin"))):
+    if data != released:
         raise ValueError(f"Assembly of {source} differs from the pinned release")
     return data
 
@@ -69,24 +72,27 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("release_zip", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--reassemble", action="store_true",
+                        help="use NASM 3.02 to rebuild and compare the three components")
     args = parser.parse_args()
     release = args.release_zip.read_bytes()
     if sha256(release).hexdigest() != RELEASE_SHA256:
         raise ValueError("MikeOS release ZIP checksum differs")
     with ZipFile(BytesIO(release)) as archive, TemporaryDirectory() as directory:
-        root = Path(directory)
-        sources = ["source/bootload/bootload.asm", "source/kernel.asm",
-                   "programs/lines.asm", "programs/mikedev.inc"]
-        sources.extend(name.removeprefix(PREFIX) for name in archive.namelist()
-                       if name.startswith(PREFIX + "source/features/") and name.endswith(".asm"))
-        for name in sources:
-            path = root / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(archive.read(PREFIX + name))
-        boot = assemble(archive, root, "source/bootload/bootload.asm")
+        root = Path(directory) if args.reassemble else None
+        if root is not None:
+            sources = ["source/bootload/bootload.asm", "source/kernel.asm",
+                       "programs/lines.asm", "programs/mikedev.inc"]
+            sources.extend(name.removeprefix(PREFIX) for name in archive.namelist()
+                           if name.startswith(PREFIX + "source/features/") and name.endswith(".asm"))
+            for name in sources:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(archive.read(PREFIX + name))
+        boot = component(archive, root, "source/bootload/bootload.asm")
         files = {
-            b"KERNEL  BIN": assemble(archive, root, "source/kernel.asm"),
-            b"LINES   BIN": assemble(archive, root, "programs/lines.asm"),
+            b"KERNEL  BIN": component(archive, root, "source/kernel.asm"),
+            b"LINES   BIN": component(archive, root, "programs/lines.asm"),
             b"LICENSE TXT": archive.read(PREFIX + "doc/LICENSE.TXT"),
         }
         args.output.write_bytes(floppy_image(boot, files))

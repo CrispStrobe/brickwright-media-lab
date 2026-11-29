@@ -73,8 +73,6 @@ jobs:
       - name: Reproduce the minimal MikeOS floppy
         working-directory: media-lab/projects/mikeos-at
         run: |
-          sudo apt-get update
-          sudo apt-get install -y nasm
           curl -fLsS https://mikeos.sourceforge.net/mikeos-4.7.0.zip -o "$RUNNER_TEMP/mikeos-release.zip"
           python3 prepare-floppy.py "$RUNNER_TEMP/mikeos-release.zip" "$RUNNER_TEMP/mikeos.flp"
           cmp mikeos-4.7-minimal.flp "$RUNNER_TEMP/mikeos.flp"
