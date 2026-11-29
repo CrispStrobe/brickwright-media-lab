@@ -5,6 +5,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import subprocess
 import tempfile
 from pathlib import Path
@@ -63,6 +64,47 @@ def zip_files(path, members):
             output.writestr(ZipInfo(name, STAMP), data, compress_type=ZIP_DEFLATED, compresslevel=9)
 
 
+def package(output, executable, sources, cwsdpmi_archive, djgpp_archive):
+    boot = io.BytesIO()
+    zip_files(boot, {f'jsboot/{name}': sources[f'jsboot/{name}'] for name in BOOT})
+    notices = io.BytesIO()
+    miniz = sources['3rdparty/zip-0.3.5/src/miniz.h']
+    miniz_notices = [comment for comment in re.findall(rb'/\*.*?\*/', miniz, re.S)
+                     if b'Permission is hereby granted' in comment or b'This is free and unencumbered' in comment]
+    zip_files(notices, {
+        'Allegro-LICENSE.html': sources['3rdparty/allegro-4.2.2-xc-master/docs/html/license.html'],
+        'Allegro-fork-readme.md': sources['3rdparty/allegro-4.2.2-xc-master/readme.md'],
+        'Blurhash-LICENSE.txt': sources['src/blurhash.c'].split(b'*/', 1)[0][2:].strip() + b'\n',
+        'INI-LICENSE.txt': sources['3rdparty/ini-20220806/LICENSE'],
+        'MuJS-COPYING.txt': sources['3rdparty/mujs-1.0.5/COPYING'],
+        'zip-LICENSE.txt': sources['3rdparty/zip-0.3.5/LICENSE.txt'],
+        'miniz-LICENSE.txt': b'\n\n'.join(miniz_notices) + b'\n',
+        'COPYING3': (PROJECT / 'notices/GCC-COPYING3').read_bytes(),
+        'COPYING.RUNTIME': (PROJECT / 'notices/GCC-COPYING.RUNTIME').read_bytes(),
+    })
+    members = {
+        'dojs.exe': executable,
+        'JSBOOT.ZIP': boot.getvalue(),
+        'LICENSE': sources['LICENSE'],
+        'COMPONENTS.TXT': (PROJECT / 'COMPONENTS.TXT').read_bytes(),
+        'THIRDPARTY.ZIP': notices.getvalue(),
+    }
+    with ZipFile(cwsdpmi_archive) as cws, ZipFile(djgpp_archive) as djgpp:
+        members['CWSDPMI.EXE'] = cws.read('BIN/CWSDPR0.EXE')
+        members['COPYING.CWS'] = cws.read('DOC/CWSDPMI/COPYING.CWS')
+        members['COPYING.DJ'] = djgpp.read('copying.dj')
+        members['COPYING.LIB'] = djgpp.read('copying.lib')
+        members['COPYING.GPL'] = djgpp.read('copying')
+    zip_files(output / 'dojs-vga.zip', members)
+    zip_files(output / 'dojs-vga-source.zip', sources)
+
+    entries = {}
+    for name in ('dojs-vga.zip', 'dojs-vga-source.zip'):
+        data = (output / name).read_bytes()
+        entries[name] = {'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
+    (output / 'vga-artifacts.json').write_text(json.dumps(entries, indent=2) + '\n')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('upstream_source', type=Path)
@@ -83,27 +125,7 @@ def main():
         sources = {p.relative_to(work).as_posix(): p.read_bytes() for p in work.rglob('*') if p.is_file()}
         environment = dict(os.environ, SOURCE_DATE_EPOCH='1763769600')
         subprocess.run(['gmake', f'-j{args.jobs}', '-f', 'Makefile.vga'], cwd=work, check=True, env=environment)
-
-        boot = io.BytesIO()
-        zip_files(boot, {f'jsboot/{name}': sources[f'jsboot/{name}'] for name in BOOT})
-        members = {
-            'dojs.exe': (work / 'dojs.exe').read_bytes(),
-            'JSBOOT.ZIP': boot.getvalue(),
-            'LICENSE': sources['LICENSE'],
-        }
-        with ZipFile(args.cwsdpmi) as cws, ZipFile(args.djgpp) as djgpp:
-            members['CWSDPMI.EXE'] = cws.read('BIN/CWSDPR0.EXE')
-            members['COPYING.CWS'] = cws.read('DOC/CWSDPMI/COPYING.CWS')
-            members['COPYING.DJ'] = djgpp.read('copying.dj')
-            members['COPYING.LIB'] = djgpp.read('copying.lib')
-        zip_files(args.output / 'dojs-vga.zip', members)
-        zip_files(args.output / 'dojs-vga-source.zip', sources)
-
-    entries = {}
-    for name in ('dojs-vga.zip', 'dojs-vga-source.zip'):
-        data = (args.output / name).read_bytes()
-        entries[name] = {'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
-    (args.output / 'vga-artifacts.json').write_text(json.dumps(entries, indent=2) + '\n')
+        package(args.output, (work / 'dojs.exe').read_bytes(), sources, args.cwsdpmi, args.djgpp)
 
 
 if __name__ == '__main__':

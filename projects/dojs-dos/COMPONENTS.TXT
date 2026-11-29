@@ -1,0 +1,30 @@
+DOjS 1.14.0 VGA build for Brickwright Media Lab
+
+The accompanying LICENSE is the upstream notice for the full distribution.
+This build contains DOjS (MIT), Blurhash (MIT), MuJS 1.0.5 (ISC),
+Allegro 4.2.2 (Giftware and public-domain fork changes), zip 0.3.5
+(Unlicense, with miniz's MIT/public-domain notice), and INI (MIT).
+THIRDPARTY.ZIP contains the applicable component notices. jsboot/color.js
+contains p5.js-derived code under the LGPL-2.1-or-later. Its unminified
+source and notices are in JSBOOT.ZIP and the adjacent dojs-vga-source.zip.
+
+The pinned upstream commit is 1f67c1a3c907c8136301138f5992b0b44e1d8574.
+https://github.com/SuperIlu/DOjS/tree/1f67c1a3c907c8136301138f5992b0b44e1d8574
+The adjacent dojs-vga-source.zip contains the patched buildable sources.
+The VGA build excludes Glide/3dfx, networking/Watt-32, VGM, native dynamic
+extensions, and the upstream example assets.
+
+CWSDPMI.EXE is the original BIN/CWSDPR0.EXE from the FreeDOS 1.4 CWSDPMI
+package. See COPYING.CWS and SOURCE/CWSDPMI/SOURCES.ZIP in that package.
+https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.4/tools/cwsdpmi.zip
+
+The executable links the original DJGPP 2.05 runtime objects and libraries.
+See COPYING.DJ, COPYING.GPL and COPYING.LIB. The DJGPP runtime and source
+archives are available at these addresses.
+https://www.delorie.com/pub/djgpp/current/v2/djdev205.zip
+https://www.delorie.com/pub/djgpp/current/v2/djlsr205.zip
+
+GCC 12.2.0's libgcc is covered by GPL-3.0-or-later with the GCC Runtime
+Library Exception 3.1. See COPYING3 and COPYING.RUNTIME in THIRDPARTY.ZIP.
+https://ftp.gnu.org/gnu/gcc/gcc-12.2.0/gcc-12.2.0.tar.xz
+https://github.com/andrewwutw/build-djgpp/releases/tag/v3.4
