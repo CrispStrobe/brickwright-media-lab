@@ -218,12 +218,12 @@ with platform/quirk metadata described in its
 Keep Octo's host authoring tools, a CHIP-8 interpreter, and each program's media
 as separate artifacts in the provenance record.
 
-**Scope.** Start with one explicitly defined baseline CHIP-8 profile and an
-original sample. Select one host CPU configuration whose framebuffer and keys
-are already exercised, then implement/port the guest VM and its I/O adapter.
-The exact machine is an implementation decision to record before packaging.
-Do not promise that every archive entry runs: instruction extensions, draw
-behavior, and other quirks differ.
+**Scope.** [Pulse Panel](../projects/chip8-octo/README.md) is an original
+baseline CHIP-8 lesson with a downloadable ROM, editable Octo source and an
+offline player. Its proof covers the initial frame, input and timers, plus a
+recompiled sprite and movement change. To run a guest interpreter on hardware,
+select a host CPU with a proven framebuffer and keypad and qualify that path
+separately. SCHIP and XO-CHIP need their own profiles.
 
 **Make and observe.** Draw a sprite, move it with a key, then change collision
 behavior or a delay. Show the corresponding instruction, registers, and display

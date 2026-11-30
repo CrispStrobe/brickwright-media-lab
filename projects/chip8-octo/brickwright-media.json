@@ -1,0 +1,19 @@
+{
+  "title": "Pulse Panel (CHIP-8)",
+  "machine": "chip8",
+  "slots": {
+    "source": "pulse-panel.8o",
+    "rom": "pulse-panel.ch8",
+    "octo": "octo-source.tar.gz",
+    "cOcto": "c-octo-source.tar.gz"
+  },
+  "license": "MIT",
+  "profile": {
+    "width": 64,
+    "height": 32,
+    "romAddress": 512,
+    "timersHz": 60,
+    "key": 9
+  },
+  "notes": "Host qualification with Octo and C-Octo. The original ROM uses a base CHIP-8 opcode subset."
+}
