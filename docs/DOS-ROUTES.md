@@ -9,7 +9,7 @@ route. [Current machine matrix](MATRIX.md)
 | Candidate | License evidence | Current result | Next qualification |
 | --- | --- | --- | --- |
 | EDR-DOS and SvarDOS | EDR-DOS cites the 2022 DRDOS, Inc. grant for CP/M derivatives. The minimal image includes FreeDOS SYS under GPL-2.0-or-later. SvarDOS packages have their own terms. | EDR-DOS single-kernel floppy boots on PC/XT and 386 AT and reads a guest-written file after a fresh boot. | Review the selected distribution's packages and notices for Machines. Qualify applications, TSRs, and protected-mode programs individually. |
-| PDOS/86 and PDOS/386 | PDOS/86 source and disk notices use public-domain or CC0 terms. The 32-bit publisher disk keeps its component-specific terms. | PDOS/86 is already in Machines for 8086 and 80386 AT. Both rows boot the 16-bit guest. The [32-bit disk](../projects/pdos386/README.md) reaches PCOMM on both QEMU and bw-board. | Use the prepared local disk in Brickwright. Fresh-boot persistence and a reviewed distributable disk remain open. |
+| PDOS/86 and PDOS/386 | PDOS/86 source and disk notices use public-domain or CC0 terms. The 32-bit publisher disk keeps its component-specific terms. | PDOS/86 is already in Machines for 8086 and 80386 AT. The [32-bit disk](../projects/pdos386/README.md) reaches PCOMM on QEMU and bw-board. bw-board reopens an exported disk in a fresh AT and reads the guest-written file. | Qualify the installed Controller workflow and review a distributable 32-bit disk. |
 | Mainstream MS-DOS 4.00 | Microsoft and IBM's `v4.0` repository release is MIT. | [Mainstream source build](../projects/ms-dos-4.00/README.md) reaches `A>` and reads back a guest-written file after a fresh boot on the XT and the 1.44 MB AT profile. | Qualify installed-app launch. The separate Multitasking beta still reaches error 4560. |
 | Takeda Toshiya's MS-DOS Player | The selected source README says GNU GPL version 2. It identifies CPU core and other upstream components with their own notices. | Candidate for Windows console tool testing. | Pin the Windows build and test a COM, an MZ with relocations, then one DPMI client on a named CPU build. Verify any native Linux/macOS port and its terms independently. |
 
@@ -41,8 +41,8 @@ PCOMM and executed `echo pdos386`. The bw-board 4 MiB functional AT also
 boots the disk and executes PCOMM commands. The previous 15-million-step
 run stopped while the loader was still reading kernel sectors. The repeatable
 proof budgets 90 million steps and reports ATA progress. It reached the
-interactive prompt after about 58 million steps and verified guest copy
-and readback. [PDOS/386 preparation and proof](../projects/pdos386/README.md)
+interactive prompt after about 58 million steps and read the guest-written
+file after booting the saved HDD in a fresh machine. [PDOS/386 preparation and proof](../projects/pdos386/README.md)
 
 ## Microsoft MS-DOS 4.00
 

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {readFileSync} from 'node:fs';
+import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {manifest, readPublisherVhd} from './media.mjs';
@@ -14,7 +15,7 @@ const {InteractiveConsole} = await load('src/interactive-console.js');
 
 const args = process.argv.slice(2);
 assert(args.length <= 1, 'Usage: node proof.mjs [/path/to/pdos.vhd]');
-const image = readPublisherVhd(args[0] || join(here, manifest.slots.publisherVhd));
+const publisherImage = readPublisherVhd(args[0] || join(here, manifest.slots.publisherVhd));
 const geometry = manifest.geometry;
 const {cylinders, heads, sectors} = geometry;
 
@@ -49,53 +50,76 @@ const profile = {
     })
 };
 
-const machine = new ExperimentalI80386ATMachine(profile, {ataImage: image, ataGeometry: geometry});
-machine.loadRom(bios, 0xf0000);
-machine.loadRom(bios, 0xff0000);
-machine.loadRom(vga, 0xc0000);
-const bootStarted = performance.now();
-machine.reset();
-const terminal = new InteractiveConsole({
-    step: () => machine.step(),
-    keyIn: scancode => machine.keyIn(scancode),
-    mem: {subarray: (start, end) => Uint8Array.from({length: end - start},
-        (_, offset) => machine._read386(start + offset))}
-}, {perKeySteps: 9000});
-const rows = () => terminal.screen().match(/.{80}/g).map(row => row.trim());
-
 const [kernel, shell, prompt] = manifest.expect;
 const chunk = 100_000;
-let bootSteps = 0;
-let lastLba;
-while (bootSteps < manifest.bootStepBudget) {
-    terminal.spin(chunk);
-    bootSteps += chunk;
-    const screen = rows();
-    if (screen.some(row => row.includes(kernel)) && screen.some(row => row.includes(shell)) &&
-        screen.includes(prompt)) break;
-    if (bootSteps % 5_000_000 === 0) {
-        lastLba = machine.ata._lba();
-        console.log(`Still booting after ${bootSteps.toLocaleString('en-US')} steps · ATA LBA ${lastLba}`);
-    }
-}
-assert(rows().includes(prompt),
-    `PCOMM did not reach its prompt within ${manifest.bootStepBudget} steps (last ATA LBA ${lastLba})\n${terminal.compact()}`);
-assert(rows().some(row => row.includes(kernel)) && rows().some(row => row.includes(shell)), terminal.compact());
-const bootSeconds = (performance.now() - bootStarted) / 1000;
-console.log(`PDOS/386 reached PCOMM after ${bootSteps.toLocaleString('en-US')} steps (${bootSeconds.toFixed(2)} s wall time).`);
 
-function command(text, expected) {
+function boot(image, label) {
+    const machine = new ExperimentalI80386ATMachine(profile, {ataImage: image, ataGeometry: geometry});
+    machine.loadRom(bios, 0xf0000);
+    machine.loadRom(bios, 0xff0000);
+    machine.loadRom(vga, 0xc0000);
+    const bootStarted = performance.now();
+    machine.reset();
+    const terminal = new InteractiveConsole({
+        step: () => machine.step(),
+        keyIn: scancode => machine.keyIn(scancode),
+        mem: {subarray: (start, end) => Uint8Array.from({length: end - start},
+            (_, offset) => machine._read386(start + offset))}
+    }, {perKeySteps: 9000});
+    const rows = () => terminal.screen().match(/.{80}/g).map(row => row.trim()).filter(Boolean);
+    for (let steps = chunk; steps <= manifest.bootStepBudget; steps += chunk) {
+        terminal.spin(chunk);
+        const screen = rows();
+        if (screen.some(row => row.includes(kernel)) && screen.some(row => row.includes(shell)) &&
+            screen.at(-1) === prompt) {
+            const seconds = (performance.now() - bootStarted) / 1000;
+            console.log(`${label}: reached PCOMM after ${steps.toLocaleString('en-US')} steps (${seconds.toFixed(2)} s wall time).`);
+            return {machine, terminal, rows};
+        }
+        if (steps % 5_000_000 === 0) {
+            console.log(`${label}: still booting after ${steps.toLocaleString('en-US')} steps · ATA LBA ${machine.ata._lba()}`);
+        }
+    }
+    assert.fail(`${label}: PCOMM did not reach its prompt within ${manifest.bootStepBudget} steps (ATA LBA ${machine.ata._lba()})\n${terminal.compact()}`);
+}
+
+function command({terminal, rows}, text, expected) {
     assert.deepEqual(terminal.type(text + '\n'), [], text);
-    for (let step = 0; step < 8_000_000; step += chunk) {
-        const screen = rows().filter(Boolean);
+    for (let step = 0; step <= 8_000_000; step += chunk) {
+        const screen = rows();
         const start = screen.lastIndexOf(prompt + text);
         if (start >= 0 && screen.slice(start + 1).some(expected) && screen.at(-1) === prompt) return;
-        terminal.spin(chunk);
+        if (step < 8_000_000) terminal.spin(chunk);
     }
     assert.fail(`Expected output from ${text}\n${terminal.compact()}`);
 }
-command('echo pdos386', row => row === 'pdos386');
-command('type readme.txt', row => row === 'This is the PDOS/386 full distribution.');
-command('copy readme.txt bwprobe.txt', row => row === prompt);
-command('type bwprobe.txt', row => row === 'This is the PDOS/386 full distribution.');
-console.log('PCOMM executed ECHO, read the publisher file, and read back a guest-created copy.');
+
+const fileLine = row => row === 'This is the PDOS/386 full distribution.';
+const filename = 'bwprobe.txt';
+const directoryName = Buffer.from('BWPROBE TXT');
+const inputBytes = Buffer.from(publisherImage.buffer, publisherImage.byteOffset, publisherImage.byteLength);
+assert.equal(inputBytes.includes(directoryName), false, 'publisher media already contains the probe name');
+
+function saveGuestDisk(path) {
+    const guest = boot(publisherImage, 'Publisher disk');
+    command(guest, 'echo pdos386', row => row === 'pdos386');
+    command(guest, 'type readme.txt', fileLine);
+    command(guest, `copy readme.txt ${filename}`, row => row === prompt);
+    command(guest, `type ${filename}`, fileLine);
+    writeFileSync(path, guest.machine.ata.mediaBytes(), {flag: 'wx'});
+}
+
+const temporary = mkdtempSync(join(tmpdir(), 'pdos386-proof-'));
+try {
+    const path = join(temporary, 'guest.img');
+    saveGuestDisk(path);
+    assert.equal(inputBytes.includes(directoryName), false, 'guest changed the source image');
+    const saved = readFileSync(path);
+    assert.equal(saved.length, publisherImage.length, 'exported HDD length');
+    assert.equal(saved.includes(directoryName), true, 'saved HDD lacks the guest-created FAT directory entry');
+    const reopened = boot(saved, 'Reopened guest disk');
+    command(reopened, `type ${filename}`, fileLine);
+    console.log('PDOS/386 reopened its saved HDD on a fresh AT and read back the guest-created file.');
+} finally {
+    rmSync(temporary, {recursive: true, force: true});
+}
