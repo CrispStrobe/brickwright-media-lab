@@ -44,6 +44,33 @@ BW_BOARD_DIR=/path/to/bw-board node proof.mjs
 BW_BOARD_DIR=/path/to/bw-board node proof.mjs --snapshot
 ```
 
+## Start a child process and read its exit status
+
+At the `bwb#` prompt, set up a named pipe (FIFO) in a fresh guest directory.
+Save the short worker script and run it with BusyBox.
+
+```sh
+work=$(busybox mktemp -d /tmp/bw-process.XXXXXX) && cd "$work"
+busybox mkfifo gate
+printf '%s\n' 'busybox cat gate & pid=$!' > worker.sh
+printf '%s\n' 'test -d /proc/$pid && echo child-live' >> worker.sh
+printf '%s\n' 'echo released > gate' >> worker.sh
+printf '%s\n' 'wait "$pid"; echo exit:$?' >> worker.sh
+printf '%s\n' 'test ! -d /proc/$pid && echo child-reaped' >> worker.sh
+busybox sh worker.sh
+busybox sh -c 'busybox sh -c "exit 7" & p=$!; wait "$p"; echo exit:$?'
+```
+
+The first child waits for input on the pipe. The parent records its PID
+with `$!`, finds it in `/proc`, sends the release line and reads the exit
+status from `wait`. The output is `child-live`, `released`, `exit:0` and
+`child-reaped` on separate lines. The second child exits with status 7,
+which the parent prints as `exit:7`.
+
+The [process fixture](process-wait.json) runs through the same UART proof
+as the file exercise above. Both cold and snapshot launches must produce
+the same output.
+
 ## Provenance
 
 Both files are from **rv32emu-prebuilt** release

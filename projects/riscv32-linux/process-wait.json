@@ -1,0 +1,45 @@
+[
+  {
+    "line": "work=$(busybox mktemp -d /tmp/bw-process.XXXXXX) && cd \"$work\"",
+    "stdout": []
+  },
+  {
+    "line": "busybox mkfifo gate",
+    "stdout": []
+  },
+  {
+    "line": "printf '%s\\n' 'busybox cat gate & pid=$!' > worker.sh",
+    "stdout": []
+  },
+  {
+    "line": "printf '%s\\n' 'test -d /proc/$pid && echo child-live' >> worker.sh",
+    "stdout": []
+  },
+  {
+    "line": "printf '%s\\n' 'echo released > gate' >> worker.sh",
+    "stdout": []
+  },
+  {
+    "line": "printf '%s\\n' 'wait \"$pid\"; echo exit:$?' >> worker.sh",
+    "stdout": []
+  },
+  {
+    "line": "printf '%s\\n' 'test ! -d /proc/$pid && echo child-reaped' >> worker.sh",
+    "stdout": []
+  },
+  {
+    "line": "busybox sh worker.sh",
+    "stdout": [
+      "child-live",
+      "released",
+      "exit:0",
+      "child-reaped"
+    ]
+  },
+  {
+    "line": "busybox sh -c 'busybox sh -c \"exit 7\" & p=$!; wait \"$p\"; echo exit:$?'",
+    "stdout": [
+      "exit:7"
+    ]
+  }
+]
