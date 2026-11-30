@@ -36,7 +36,7 @@ def directory_entry(name, cluster, size=0, kind=0x20):
     return entry
 
 
-def boot_floppy(original, kernel, shell):
+def boot_floppy(original, kernel, shell, *, startup=b"@ECHO OFF\r\n", root_files=()):
     """Keep the reviewed FreeDOS FAT boot sector and construct a minimal filesystem."""
     sector_size = 512
     sectors_per_cluster = original[13]
@@ -77,7 +77,6 @@ def boot_floppy(original, kernel, shell):
     shell_cluster, _ = store(shell)
     # Explicit startup avoids FreeCOM prompting for date and time before A:>.
     config = b'SHELL=\\FREEDOS\\BIN\\COMMAND.COM \\FREEDOS\\BIN /E:2048 /P=\\FDAUTO.BAT\r\n'
-    startup = b'@ECHO OFF\r\n'
     config_cluster, _ = store(config)
     startup_cluster, _ = store(startup)
     root = [
@@ -86,6 +85,9 @@ def boot_floppy(original, kernel, shell):
         directory_entry('FDCONFIG.SYS', config_cluster, len(config)),
         directory_entry('FDAUTO.BAT', startup_cluster, len(startup)),
     ]
+    for name, data in root_files:
+        cluster, _ = store(data)
+        root.append(directory_entry(name, cluster, len(data)))
     # Dot entries need raw short names because the normal name formatter
     # interprets their leading period as an extension separator.
     def directory(at, own, parent, child):

@@ -1,0 +1,26 @@
+{
+  "title": "GW-BASIC (FreeDOS XT)",
+  "machine": "i8086",
+  "machineConfig": "PCXT8086",
+  "boot": true,
+  "license": "MIT interpreter and sample; GPL FreeDOS components",
+  "source": "https://codeberg.org/tkchia/GW-BASIC/src/commit/1432e385776554e43784b411eda7b8b2a9709e73",
+  "slots": {
+    "floppy": {
+      "url": "gwbasic-720.img",
+      "file": "gwbasic-720.img",
+      "sha256": "2812409a9422de4fa86ddfa3ab3533aac07c20fe817d59c4cb0e1b9446822eeb"
+    }
+  },
+  "floppy": {
+    "geometry": {"cylinders": 80, "heads": 2, "sectors": 9, "bytesPerSector": 512}
+  },
+  "steps": 20000000,
+  "expect": ["GW-BASIC RESULT 91", "Ok"],
+  "widgets": [
+    {"name": "screen", "type": "simplevga", "config": {"width": 640, "height": 200},
+      "layout": {"x": 0, "y": 0, "w": 24, "h": 14}, "source": "video"},
+    {"name": "keyboard", "type": "keyboard", "config": {},
+      "layout": {"x": 0, "y": 15, "w": 24, "h": 3}, "source": "keyIn"}
+  ]
+}
