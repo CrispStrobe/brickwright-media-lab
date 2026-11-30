@@ -33,6 +33,34 @@ without the controller's error flag. With the same floppy and disk geometry,
 QEMU 11.0.2 with SeaBIOS completed the second-stage package installation
 and displayed `SvarDOS has been installed`. The native failure remains open.
 
+To prepare a local boot disk, start in a new scratch directory with the
+extracted floppy and create a blank 10 MiB HDD:
+
+```sh
+qemu-img create -f raw svardos.img 10653696
+svar_qemu() {
+  qemu-system-i386 -M pc -cpu 486 -m 8 \
+    -drive file=svardos.img,if=none,id=disk,format=raw \
+    -device ide-hd,drive=disk,cyls=306,heads=4,secs=17,bios-chs-trans=none "$@"
+}
+svar_qemu -boot order=ac \
+  -drive file=svdos-1.44M-disk-1.img,if=floppy,format=raw,readonly=on
+```
+
+Let the installer reboot with the floppy after partitioning. At the prompt
+to remove the installation disk, quit QEMU and start it again using
+`svar_qemu -boot order=c`. Wait for the package installation to finish and
+then quit QEMU. Select the resulting `svardos.img` under **HDD** in
+Brickwright's **FreeDOS VGA (named 386 profile)** and boot with the floppy
+field empty.
+
+The board proof can also check a locally prepared HDD. It boots the disk,
+checks for the installed `PKG.EXE`, then creates and reopens a guest file.
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node projects/svardos/proof.mjs /path/to/svardos.img
+```
+
 ## Media and licensing
 
 The project retains the publisher ZIP and floppy SHA-256 digests in its
