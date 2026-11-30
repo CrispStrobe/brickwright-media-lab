@@ -36,16 +36,13 @@ hardware and never widely shipped), and its critical-error path faults on our
 emulated AT. **This project does not claim a DOS prompt — it pins the exact stage
 it reaches.**
 
-### The path to a full A:\> prompt
+### Mainstream 4.00
 
-A clean interactive prompt from MIT bytes is reachable by building **mainstream
-MS-DOS 4.00** from `microsoft/MS-DOS` `v4.0/src` (`BOOT/MSBOOT.ASM` + `MAKEFILE`,
-assembled with the repo's committed MASM/LINK tools into `IO.SYS` / `MSDOS.SYS` /
-`COMMAND.COM`). That is a **DOS-hosted source build**, not a fetch, and is out of
-scope for this packaging pass — noted here so the next step is explicit. (The
-repo's committed `v2.0` binaries can't be booted directly: `v2.0/bin` ships
-`MSDOS.SYS` + `COMMAND.COM` but **no `IO.SYS`**, the OEM bootstrap, so a 2.0 disk
-also has to be assembled/built rather than fetched.)
+The [mainstream MS-DOS 4.00 project](../ms-dos-4.00/README.md) builds
+`v4.0/src` and supplies a boot floppy that reaches `A>`. This directory
+retains the separate Multitasking beta image and its boot evidence.
+Microsoft's `v2.0/bin` release contains `MSDOS.SYS` and `COMMAND.COM`.
+A boot disk still requires an OEM bootstrap such as `IO.SYS`.
 
 ## Licensing
 

@@ -1,0 +1,20 @@
+{
+  "title": "Microsoft MS-DOS 4.00 (mainstream source build)",
+  "machine": "i8086",
+  "machineConfig": "PCXT8086",
+  "slots": {
+    "floppy": "msdos40.img"
+  },
+  "floppy": {
+    "sha256": "0321a6ee20cba5e9b1f590a855167c4f972d90a94ede6669c644fdd21a85572a",
+    "geometry": {
+      "cylinders": 40,
+      "heads": 2,
+      "sectors": 9,
+      "bytesPerSector": 512
+    }
+  },
+  "boot": true,
+  "expect": ["MS-DOS Version 4.00", "A>"],
+  "license": "MIT"
+}
