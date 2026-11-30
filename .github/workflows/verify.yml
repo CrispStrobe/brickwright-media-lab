@@ -103,6 +103,12 @@ jobs:
         env:
           BW_BOARD_DIR: ${{ github.workspace }}/bw-board
 
+      - name: Save and reopen an ELKS BASIC listing
+        run: node projects/elks/proof.mjs --save-reopen
+        working-directory: media-lab
+        env:
+          BW_BOARD_DIR: ${{ github.workspace }}/bw-board
+
   kim:
     if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:media')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:media')) }}
     runs-on: ubuntu-latest
