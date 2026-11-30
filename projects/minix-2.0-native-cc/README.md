@@ -19,6 +19,11 @@ Repeated writes stalled in the same guest session. A `sync` attempt after
 a successful build stalled before disk capture, so reopening a written
 disk and compiler-error recovery remain open.
 
+QEMU 11.0.2 with the full publisher image, IDE and 64 MiB RAM also
+compiled and ran the first program. In separate sessions, `sync` and a
+second source write each failed to return within 40 seconds. This is the
+IDE and memory setup in the [publisher’s QEMU script](https://github.com/davidgiven/minix2/blob/53fce25cc39d7692ed47f89a2b3a6c46f10c61a1/runqemu).
+
 The compressed 5.6 MiB download comes from the [Minix 2 QD v1
 release](https://github.com/davidgiven/minix2/releases/tag/v1), tagged at
 [`53fce25`](https://github.com/davidgiven/minix2/tree/53fce25cc39d7692ed47f89a2b3a6c46f10c61a1).
