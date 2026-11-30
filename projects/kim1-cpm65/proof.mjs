@@ -24,7 +24,45 @@ if (!existsSync(engine) || !files.every(file => existsSync(url(file)))) {
   process.exit(2);
 }
 const {createKim1Machine, controlKim1Machine, stepKim1Machine} = await import(pathToFileURL(engine));
-for (const {kind, file, mount, tape, disk} of selected) {
+function boot({kind, mount}, image, program) {
+  const machine = createKim1Machine('; KIM-1 expanded RAM\n0200: EA');
+  controlKim1Machine(machine, 'useBrickwrightRom');
+  const media = kind === 'k1013' ? {drive: 0, image} : image;
+  if (!controlKim1Machine(machine, mount, media)) {
+    console.log('SKIP: pinned bw-board lacks the KIM-1 storage interfaces');
+    process.exit(2);
+  }
+  controlKim1Machine(machine, 'loadProgram', program);
+  controlKim1Machine(machine, 'setTty', {enabled: true, baud: 300});
+  function run(limit, stop) {
+    while (machine.cpu.cycles < limit && !machine.error && !stop.test(machine.ttyOutput)) {
+      stepKim1Machine(machine);
+    }
+    assert.equal(machine.error, null);
+    assert.match(machine.ttyOutput, stop, kind);
+  }
+  run(800_000, /KIM>/);
+  controlKim1Machine(machine, 'sendTty', '0200 G');
+  run(23_000_000, /CP\/M-65 for the KIM-1[\s\S]*A>\s*$/);
+  return {machine, command(text, stop) {
+    const start = machine.ttyOutput.length;
+    controlKim1Machine(machine, 'sendTty', text + '\r');
+    run(machine.cpu.cycles + 80_000_000, stop);
+    return machine.ttyOutput.slice(start);
+  }};
+}
+
+function capture(machine, kind) {
+  const images = {
+    spi: machine.sdCard?.image,
+    corsham: machine.corshamDisk?.image,
+    k1013: machine.k1013?.chip?.drives[0]?.image
+  };
+  return Uint8Array.from(images[kind]);
+}
+
+for (const drive of selected) {
+  const {kind, file, tape, disk} = drive;
   const bundle = url(kind + '-minimal.zip');
   const unpack = member => execFileSync('unzip', ['-p', fileURLToPath(bundle), member], {maxBuffer: 34 * 1024 * 1024});
   if (minimal) {
@@ -33,35 +71,26 @@ for (const {kind, file, mount, tape, disk} of selected) {
     assert.equal(bytes.length, manifest.bytes);
     assert.equal(createHash('sha256').update(bytes).digest('hex'), manifest.sha256);
   }
-  const machine = createKim1Machine('; KIM-1 expanded RAM\n0200: EA');
-  controlKim1Machine(machine, 'useBrickwrightRom');
   const image = minimal ? unpack(disk) : readFileSync(url(file));
-  if (!controlKim1Machine(machine, mount, kind === 'k1013' ? {drive: 0, image} : image)) {
-    console.log('SKIP: pinned bw-board lacks the KIM-1 storage interfaces');
-    process.exit(2);
-  }
   const program = minimal ? unpack(tape).toString('utf8') : readFileSync(url(kind + '.pap'), 'utf8');
-  controlKim1Machine(machine, 'loadProgram', program);
-  controlKim1Machine(machine, 'setTty', {enabled: true, baud: 300});
-  const run = (limit, stop) => {
-    while (machine.cpu.cycles < limit && !machine.error && !stop.test(machine.ttyOutput)) stepKim1Machine(machine);
-    assert.equal(machine.error, null);
-  };
-  run(800_000, /KIM>/);
-  controlKim1Machine(machine, 'sendTty', '0200 G');
-  run(23_000_000, /A>/);
-  assert.match(machine.ttyOutput, /CP\/M-65 for the KIM-1[\s\S]*A>/, kind);
-  const bootCycles = machine.cpu.cycles;
-  controlKim1Machine(machine, 'sendTty', 'DIR\r');
-  const listing = /A>DIR[\s\S]*HELLO +ASM[\s\S]*A>\s*$/i;
-  run(bootCycles + 80_000_000, listing);
-  assert.match(machine.ttyOutput, listing, kind);
-  console.log(`${kind}: booted in ${bootCycles} cycles and DIR returned to A> at ${machine.cpu.cycles} cycles`);
+  const mounted = boot(drive, image, program);
+  const bootCycles = mounted.machine.cpu.cycles;
+  mounted.command('DIR', /A>DIR[\s\S]*HELLO +ASM[\s\S]*A>\s*$/i);
+  console.log(`${kind}: booted in ${bootCycles} cycles and DIR returned to A> at ${mounted.machine.cpu.cycles} cycles`);
   if (minimal) {
-    const output = /A>TYPE HELLO.ASM[\s\S]*Hello, world![\s\S]*A>\s*$/i;
-    controlKim1Machine(machine, 'sendTty', 'TYPE HELLO.ASM\r');
-    run(machine.cpu.cycles + 80_000_000, output);
-    assert.match(machine.ttyOutput, output);
-    console.log(`${kind}: TYPE returned the contents of HELLO.ASM`);
+    mounted.command('TYPE HELLO.ASM', /A>TYPE HELLO[.]ASM[\s\S]*Hello, world![\s\S]*A>\s*$/i);
+    const raw = capture(mounted.machine, kind);
+    assert.equal(raw.length, kind === 'spi' ? 32 * 1024 * 1024 : 512512);
+    mounted.command('REN NOTES.ASM=HELLO.ASM', /A>REN NOTES[.]ASM=HELLO[.]ASM[\s\S]*A>\s*$/i);
+    const saved = capture(mounted.machine, kind);
+    assert.equal(saved.length, raw.length);
+    const bootTrackBytes = kind === 'spi' ? 8192 : 6656;
+    assert.deepEqual(saved.subarray(0, bootTrackBytes), raw.subarray(0, bootTrackBytes));
+    assert.notEqual(createHash('sha256').update(saved).digest('hex'), createHash('sha256').update(raw).digest('hex'));
+    const reopened = boot(drive, saved, program);
+    const listing = reopened.command('DIR', /A>DIR[\s\S]*NOTES +ASM[\s\S]*A>\s*$/i);
+    assert.doesNotMatch(listing, /HELLO +ASM/i);
+    reopened.command('TYPE NOTES.ASM', /A>TYPE NOTES[.]ASM[\s\S]*Hello, world![\s\S]*A>\s*$/i);
+    console.log(`${kind}: reopened the saved raw disk with renamed file and preserved contents`);
   }
 }

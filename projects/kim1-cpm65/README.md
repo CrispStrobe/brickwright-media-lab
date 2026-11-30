@@ -26,8 +26,10 @@ python3 prepare-floppy.py k1013 kim-1-k1013.zip LICENSE k1013-minimal.zip
 ```
 
 Run `BW_BOARD_DIR=/path/to/bw-board node proof.mjs --minimal` to check all
-three package hashes, boot each drive, and run `DIR` and `TYPE HELLO.ASM`
-through the KIM-1 TTY.
+three package hashes and boot each drive through the KIM-1 TTY. The check
+reads the bundled file, renames it, captures the raw image, and boots
+a fresh KIM-1 with that image. It checks the new name and the original
+contents with `DIR` and `TYPE`.
 
 ### Keep a disk across Brickwright sessions
 
