@@ -1,0 +1,19 @@
+{
+  "title": "MINIX 2.0.4 (386 AT)",
+  "machine": "i80386",
+  "machineConfig": "freedos-vga",
+  "bios": {"kind": "bochs-lgpl"},
+  "video": {"kind": "vga", "optionRom": "seavgabios-lgpl"},
+  "slots": {
+    "floppy": {
+      "url": "minix204.img",
+      "sha256": "1fe04d26593954eb7b71b084029b35bd937b57641d63cff419c157f8384e8780",
+      "geometry": {"cylinders": 80, "heads": 2, "sectors": 18, "bytesPerSector": 512}
+    }
+  },
+  "widgets": [
+    {"name": "AT VGA", "type": "simplevga", "source": "video", "config": {"width": 640, "height": 480}}
+  ],
+  "boot": true,
+  "license": "BSD-3-Clause"
+}
