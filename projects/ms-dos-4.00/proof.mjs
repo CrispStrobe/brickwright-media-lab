@@ -13,13 +13,18 @@ const {readFile} = await load('src/dos-fat-inject.js');
 const {buildBios} = await load('scripts/build-bios.mjs');
 
 const manifest = JSON.parse(readFileSync(join(project, 'brickwright-media.json'), 'utf8'));
-const [atImage, preset, ...extra] = process.argv.slice(2);
-assert(!extra.length && (preset === undefined || preset === '--named-at'),
-    'Usage: node proof.mjs [BUILT-1440.IMG [--named-at]]');
-const namedAt = preset === '--named-at';
+const atManifest = JSON.parse(readFileSync(join(project, 'brickwright-at.json'), 'utf8'));
+const {url: atFloppyName, ...atFloppy} = atManifest.slots.floppy;
+assert.deepEqual({file: atFloppyName, ...atFloppy}, manifest.atFloppy, 'AT import matches the build manifest');
+const args = process.argv.slice(2);
+const namedAt = args.at(-1) === '--named-at';
+if (namedAt) args.pop();
+assert(args.length <= 1 && args.every(arg => !arg.startsWith('-')),
+    'Usage: node proof.mjs [BUILT-1440.IMG] [--named-at]');
+const atImage = args[0] || (namedAt ? join(project, atFloppyName) : undefined);
 const original = readFileSync(atImage || join(project, manifest.slots.floppy));
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
-const {geometry, sha256} = atImage ? manifest.atFloppy : manifest.floppy;
+const {geometry, sha256} = atImage ? atFloppy : manifest.floppy;
 assert.equal(original.length, geometry.cylinders * geometry.heads * geometry.sectors * geometry.bytesPerSector);
 assert.equal(digest(original), sha256, 'floppy checksum');
 const [banner, prompt] = manifest.expect;
@@ -56,7 +61,7 @@ async function prepareAt() {
         const {createDebugTarget} = await load('src/debug-target-factory.js');
         const {applyMedia} = await load('src/machine-media.js');
         return async floppy => {
-            const {adapter} = await createDebugTarget('i80386', {profile: 'freedos-vga'});
+            const {adapter} = await createDebugTarget('i80386', {profile: atManifest.machineConfig});
             const {machine} = adapter;
             const applied = applyMedia({kind: 'i80386', adapter, machine}, {bios, floppy, 'vga-rom': vga});
             assert.deepEqual(applied.errors, []);

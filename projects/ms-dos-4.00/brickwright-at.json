@@ -1,0 +1,19 @@
+{
+  "title": "MS-DOS 4.00 (AT)",
+  "machine": "i80386",
+  "machineConfig": "freedos-vga",
+  "bios": {"kind": "bochs-lgpl"},
+  "video": {"kind": "vga", "optionRom": "seavgabios-lgpl"},
+  "slots": {
+    "floppy": {
+      "url": "msdos40-at.img",
+      "sha256": "b4c31f5da532939a7a47d5f1dd4e940af780099ba121b9fe2362b912142bcf68",
+      "geometry": {"cylinders": 80, "heads": 2, "sectors": 18, "bytesPerSector": 512}
+    }
+  },
+  "widgets": [
+    {"name": "AT VGA", "type": "simplevga", "source": "video", "config": {"width": 640, "height": 480}}
+  ],
+  "boot": true,
+  "license": "MIT"
+}
