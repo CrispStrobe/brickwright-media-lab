@@ -16,6 +16,34 @@ before booting, and connects the machine's serial console to a terminal.
 | Runner | bw-board `runRiscvLinuxBundle(manifest, files)` (headless) or `createDebugTarget('riscv32', {linux: {kernel, initrd}})` (an app's debugger); both in `src/riscv32-linux-session.js` |
 | Verified by | bw-board `test/linux-riscv/lesson.mjs` in the "Linux RISC-V boot" workflow: pinned-media check, a tampered initramfs refused by name, boot to the prompt through a debug session, `uname -a` typed over the UART |
 
+## Count words with a file pipeline
+
+Open **Linux on RISC-V** and type the commands below at the `bwb#` prompt.
+`>` sends a command’s output to a file. `|` passes the sorted lines to
+`uniq -c`, which counts consecutive duplicates.
+
+```sh
+work=$(busybox mktemp -d /tmp/bw-pipeline.XXXXXX) && cd "$work"
+printf '%s\n' beta alpha beta gamma alpha > words
+busybox sort words | busybox uniq -c > counts
+busybox cat counts
+busybox wc -l words counts
+```
+
+The `counts` file reports two occurrences each for `alpha` and `beta`,
+and one for `gamma`. The two files have five and three lines, for eight total.
+The commands use a fresh temporary directory in the guest. The
+[lesson fixture](file-pipeline.json) records the exact commands and expected
+output.
+
+From this directory, the headless proof checks both launches through UART.
+
+```sh
+bash fetch.sh --snapshot
+BW_BOARD_DIR=/path/to/bw-board node proof.mjs
+BW_BOARD_DIR=/path/to/bw-board node proof.mjs --snapshot
+```
+
 ## Provenance
 
 Both files are from **rv32emu-prebuilt** release

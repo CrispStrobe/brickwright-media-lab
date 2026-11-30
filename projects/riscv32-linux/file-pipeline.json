@@ -1,0 +1,22 @@
+[
+  {
+    "line": "work=$(busybox mktemp -d /tmp/bw-pipeline.XXXXXX) && cd \"$work\"",
+    "stdout": []
+  },
+  {
+    "line": "printf '%s\\n' beta alpha beta gamma alpha > words",
+    "stdout": []
+  },
+  {
+    "line": "busybox sort words | busybox uniq -c > counts",
+    "stdout": []
+  },
+  {
+    "line": "busybox cat counts",
+    "stdout": ["2 alpha", "2 beta", "1 gamma"]
+  },
+  {
+    "line": "busybox wc -l words counts",
+    "stdout": ["5 words", "3 counts", "8 total"]
+  }
+]

@@ -106,6 +106,15 @@ jobs:
           projects/minix-2.0-native-cc/fetch.sh
           node --test projects/minix-2.0-native-cc/prepare.test.mjs
 
+      - name: Verify the RISC-V file pipeline through the snapshot adapter
+        working-directory: media-lab/projects/riscv32-linux
+        env:
+          BW_BOARD_DIR: ${{ github.workspace }}/bw-board
+        run: |
+          bash fetch.sh --snapshot
+          node --test check-pipeline.test.mjs
+          node proof.mjs --snapshot
+
       # --fetch runs each fetch-only project's fetch.sh (sha-verified) so the
       # prebuilt upstream binaries (f83/small-c/volksforth) are exercised too,
       # without this repo re-hosting them. A download that verifies wrong fails.
