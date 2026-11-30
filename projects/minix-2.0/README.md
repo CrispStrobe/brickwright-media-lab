@@ -79,3 +79,7 @@ floppy, inject `=` at the monitor and `root` at `login:`. Verified machine-side:
 boots to a multiuser shell on free firmware. Media Lab contains an unchanged
 copy for the Machines library. `fetch.sh` checks it against the upstream
 release. The emulator loads the BIOS and VGA option ROM separately.
+
+The [native C qualification](../minix-2.0-native-cc/README.md) uses the publisher's
+hard disk to exercise the guest compiler. The floppy above is the Machines
+entry for the interactive shell.
