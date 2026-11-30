@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {existsSync, readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
-import {drives} from './profiles.mjs';
+import {drives, rawDisk} from './profiles.mjs';
 
 const board = process.env.BW_BOARD_DIR || fileURLToPath(new URL('../../../bw-board/', import.meta.url));
 const engine = resolve(board, 'src/kim1-machine.js');
@@ -48,17 +48,8 @@ function boot({kind, mount}, image, program) {
   }};
 }
 
-function capture(machine, kind) {
-  const images = {
-    spi: machine.sdCard?.image,
-    corsham: machine.corshamDisk?.image,
-    k1013: machine.k1013?.chip?.drives[0]?.image
-  };
-  return Uint8Array.from(images[kind]);
-}
-
 for (const drive of selected) {
-  const {kind, file, tape, disk} = drive;
+  const {kind, file, tape, disk, bootBytes} = drive;
   const bundle = url(kind + '-minimal.zip');
   const unpack = member => execFileSync('unzip', ['-p', fileURLToPath(bundle), member], {maxBuffer: 34 * 1024 * 1024});
   if (minimal) {
@@ -75,13 +66,12 @@ for (const drive of selected) {
   console.log(`${kind}: booted in ${bootCycles} cycles and DIR returned to A> at ${mounted.machine.cpu.cycles} cycles`);
   if (minimal) {
     mounted.command('TYPE HELLO.ASM', /A>TYPE HELLO[.]ASM[\s\S]*Hello, world![\s\S]*A>\s*$/i);
-    const raw = capture(mounted.machine, kind);
+    const raw = Uint8Array.from(rawDisk(mounted.machine, kind));
     assert.equal(raw.length, kind === 'spi' ? 32 * 1024 * 1024 : 512512);
     mounted.command('REN NOTES.ASM=HELLO.ASM', /A>REN NOTES[.]ASM=HELLO[.]ASM[\s\S]*A>\s*$/i);
-    const saved = capture(mounted.machine, kind);
+    const saved = Uint8Array.from(rawDisk(mounted.machine, kind));
     assert.equal(saved.length, raw.length);
-    const bootTrackBytes = kind === 'spi' ? 8192 : 6656;
-    assert.deepEqual(saved.subarray(0, bootTrackBytes), raw.subarray(0, bootTrackBytes));
+    assert.deepEqual(saved.subarray(0, bootBytes), raw.subarray(0, bootBytes));
     assert.notEqual(createHash('sha256').update(saved).digest('hex'), createHash('sha256').update(raw).digest('hex'));
     const reopened = boot(drive, saved, program);
     const listing = reopened.command('DIR', /A>DIR[\s\S]*NOTES +ASM[\s\S]*A>\s*$/i);
