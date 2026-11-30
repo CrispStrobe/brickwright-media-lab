@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: MIT
+# Key 9 moves the marker one cell and starts a short pulse.
+
+: main
+    clear
+    v0 := 8
+    v1 := 12
+    v2 := 9
+    i := marker
+    sprite v0 v1 3
+    loop
+        v3 := delay
+        if v3 == 0 begin
+            if v2 key then advance
+        end
+    again
+
+: advance
+    sprite v0 v1 3
+    v4 := vf
+    v0 += 8
+    if v0 == 56 then v0 := 8
+    sprite v0 v1 3
+    v3 := 6
+    delay := v3
+    buzzer := v3
+    loop
+        while v2 key
+    again
+    return
+
+: marker
+    0x40 0xE0 0xA0

@@ -1,0 +1,13 @@
+{
+  "maxSize": 3584,
+  "fontStyle": "vip",
+  "logicQuirks": true,
+  "clipQuirks": true,
+  "vBlankQuirks": true,
+  "tickrate": 20,
+  "displayScale": 6,
+  "fillColor": "#d7f6e8",
+  "backgroundColor": "#102721",
+  "quietColor": "#0d211c",
+  "buzzColor": "#365d47"
+}
