@@ -6,9 +6,10 @@ import {readFileSync, statSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
-const [archive, sourceFile, ...extra] = process.argv.slice(2);
-if (!archive || extra.length) {
-    console.error('Usage: BW_BOARD_DIR=/path/to/bw-board node run-native-asm.mjs kim-1-sdshield.zip [program.asm]');
+const packageManifest = JSON.parse(readFileSync(new URL('./corsham-development.json', import.meta.url), 'utf8'));
+const [archive = fileURLToPath(new URL(packageManifest.file, import.meta.url)), sourceFile, ...extra] = process.argv.slice(2);
+if (extra.length) {
+    console.error('Usage: BW_BOARD_DIR=/path/to/bw-board node run-native-asm.mjs [corsham ZIP [program.asm]]');
     process.exit(2);
 }
 
@@ -22,10 +23,15 @@ const editorLines = lines.map((line, index) => {
 });
 
 const archivePath = resolve(archive);
-assert.equal(statSync(archivePath).size, 514318, 'Expected the original pinned Corsham CP/M-65 archive');
-assert.equal(createHash('sha256').update(readFileSync(archivePath)).digest('hex'),
-    'cbdba313cc503995d80009b194253cce589cfeed76cc9668a1de2b83a926f0e0',
-    'Original Corsham CP/M-65 archive checksum mismatch');
+const pinnedArchives = [
+    packageManifest,
+    {bytes: 514318, sha256: 'cbdba313cc503995d80009b194253cce589cfeed76cc9668a1de2b83a926f0e0'}
+];
+const size = statSync(archivePath).size;
+assert.ok(pinnedArchives.some(entry => entry.bytes === size), 'Expected a pinned Corsham CP/M-65 archive');
+const sha256 = createHash('sha256').update(readFileSync(archivePath)).digest('hex');
+assert.ok(pinnedArchives.some(entry => entry.bytes === size && entry.sha256 === sha256),
+    'Corsham CP/M-65 archive checksum mismatch');
 const unpack = name => execFileSync('unzip', ['-p', archivePath, name]);
 
 const board = process.env.BW_BOARD_DIR || fileURLToPath(new URL('../../../bw-board/', import.meta.url));

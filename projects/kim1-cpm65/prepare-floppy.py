@@ -7,7 +7,7 @@ from io import BytesIO
 from pathlib import Path
 from zipfile import ZipFile
 
-from minimal_disk import LICENSE_SHA256, minimal_disk, verified_bytes, write_archive
+from minimal_disk import LICENSE_SHA256, SYSTEM_FILES, minimal_disk, verified_bytes, write_archive
 
 
 PROFILES = {
@@ -25,6 +25,8 @@ SECTORS = 26
 SECTOR_SIZE = 256
 TRACK_SIZE = SECTORS * SECTOR_SIZE
 DISK_SIZE = TRACKS * TRACK_SIZE
+LLVM_LICENSE_SHA256 = "39ea21bdf141321ce1cd7dc259236bc3e80ae7448edc3899d1e96094bd262e50"
+DEVELOPMENT_FILES = SYSTEM_FILES | {b"ASM     COM", b"BEDIT   COM"}
 
 
 def decode_imd(original):
@@ -79,7 +81,11 @@ def main():
     parser.add_argument("upstream", type=Path)
     parser.add_argument("license", type=Path, help="LICENSE from the pinned source checkout")
     parser.add_argument("output", type=Path)
+    parser.add_argument("--development", metavar="LLVM_MOS_LICENSE", type=Path,
+                        help="include ASM.COM and BEDIT.COM on the Corsham disk")
     args = parser.parse_args()
+    if args.development and args.profile != "corsham":
+        parser.error("--development requires the Corsham profile")
     sha256, tape_name, disk_name = PROFILES[args.profile]
     upstream = verified_bytes(args.upstream, sha256)
     notice = verified_bytes(args.license, LICENSE_SHA256)
@@ -92,10 +98,14 @@ def main():
         disk = archive.read(disk_name)
     if args.profile == "k1013":
         disk, track_headers = decode_imd(disk)
-    disk = minimal_disk(disk, DISK_SIZE, TRACK_SIZE, 2048, 128, 1)
+    files = DEVELOPMENT_FILES if args.development else SYSTEM_FILES
+    disk = minimal_disk(disk, DISK_SIZE, TRACK_SIZE, 2048, 128, 1, files)
     if args.profile == "k1013":
         disk = encode_imd(disk, track_headers)
-    write_archive(args.output, {tape_name: tape, disk_name: disk, "LICENSE": notice})
+    members = {tape_name: tape, disk_name: disk, "LICENSE": notice}
+    if args.development:
+        members["LLVM-MOS-LICENSE"] = verified_bytes(args.development, LLVM_LICENSE_SHA256)
+    write_archive(args.output, members)
 
 
 if __name__ == "__main__":
