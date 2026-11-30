@@ -14,6 +14,15 @@
       "bytesPerSector": 512
     }
   },
+  "atFloppy": {
+    "sha256": "b4c31f5da532939a7a47d5f1dd4e940af780099ba121b9fe2362b912142bcf68",
+    "geometry": {
+      "cylinders": 80,
+      "heads": 2,
+      "sectors": 18,
+      "bytesPerSector": 512
+    }
+  },
   "boot": true,
   "expect": ["MS-DOS Version 4.00", "A>"],
   "license": "MIT"

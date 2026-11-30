@@ -7,12 +7,13 @@ The repeatable test reached the interactive `C:\]` prompt after about
 screen during that load. The proof reports disk progress every five million
 steps and fails if the prompt is absent after 90 million.
 
-A loaded Apple Silicon Mac took about 833 seconds from CLI launch to the
-prompt with the Media Lab board pin. The complete test took 931 seconds and
-used about 52 seconds of process CPU time. QEMU 11.0.2 with a 486 CPU and
-4 MiB on the same host reached the prompt in 84.9 seconds in a separate run.
-These samples include host contention. The board proof prints elapsed boot
-time on each run. Installed Controller timing remains unmeasured.
+On an Apple Silicon Mac, the board proof reached the prompt in 57.1 seconds
+on a repeat run after host load dropped. The complete check took 64.9
+seconds and used 38.6 seconds of process CPU time. During heavy contention,
+the prompt took about 833 seconds from CLI launch. QEMU 11.0.2 with a 486
+CPU and 4 MiB reached the prompt in 84.9 seconds in a separate run while the
+host was heavily loaded. The board proof prints elapsed boot time on each
+run. Installed Controller timing remains unmeasured.
 
 ## Prepare a local disk
 
