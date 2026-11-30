@@ -29,6 +29,19 @@ Run `BW_BOARD_DIR=/path/to/bw-board node proof.mjs --minimal` to check all
 three package hashes, boot each drive, and run `DIR` and `TYPE HELLO.ASM`
 through the KIM-1 TTY.
 
+### Keep a disk across Brickwright sessions
+
+1. In Controller, wait for the `A>` prompt. Enter `REN NOTES.ASM=HELLO.ASM`
+   and wait for the prompt to return.
+2. Click **Save image**. The exported `.img` is a raw disk copy. The SPI
+   image is 32 MiB. Corsham and K-1013 each use a 512,512-byte raw image.
+3. Open **Machines → KIM-1 → CP/M-65**, select the same drive and open its
+   info button. Choose the file under **Saved CP/M-65 disk (.img)** and
+   click **Run**. Brickwright checks the boot track to distinguish the two
+   same-size disk formats and obtains the loader from the pinned archive.
+   Where downloads are disabled, select the original upstream ZIP too.
+4. Enter `DIR` and `TYPE NOTES.ASM` to check the renamed file and its contents.
+
 ### SPI disk provenance
 
 The [40 KiB SPI archive](spi-minimal.zip) contains the paper-tape loader and a
