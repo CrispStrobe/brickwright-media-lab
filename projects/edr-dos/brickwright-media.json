@@ -5,6 +5,25 @@
   "slots": {
     "releaseZip": "edrdos_20260309_image.zip"
   },
-  "expect": ["Enhanced DR-DOS kernel 20260309", "A:\\>", "EDR-WORKS"],
-  "notes": "Qualification using the publisher's minimal floppy on PC/XT and 386 AT. SvarDOS distribution media are separate."
+  "expect": [
+    "Enhanced DR-DOS kernel 20260309",
+    "A:\\>",
+    "EDR-WORKS"
+  ],
+  "notes": "Qualification using the publisher's minimal floppy on PC/XT and 386 AT. SvarDOS distribution media are separate.",
+  "release": {
+    "url": "https://github.com/SvarDOS/edrdos/releases/download/v20260309/edrdos_20260309_image.zip",
+    "revision": "579ab148df4d6af82752155137e0cad6a31b1a34",
+    "sha256": "9476b59dc44c2418257f085211eb2b714b9dd74dc100dad6473952dd69d338fd"
+  },
+  "floppy": {
+    "file": "edrdos.img",
+    "sha256": "24112f637f9a588795d194e2c3b9aa66116781e6a9601d9ff2c0dc7a715631ce",
+    "geometry": {
+      "cylinders": 80,
+      "heads": 2,
+      "sectors": 18,
+      "bytesPerSector": 512
+    }
+  }
 }
