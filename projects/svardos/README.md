@@ -28,10 +28,33 @@ choose the default English and US keyboard options. After automatic
 partitioning, boot the floppy again and choose drive C:, format it, and
 confirm installation. The installer reports
 `C: - WRITE FAILURE`. The drive contains the formatted FAT12 volume and a
-zero-byte `KERNEL.SYS` at this point. A probe saw the ATA writes issued
-without the controller's error flag. With the same floppy and disk geometry,
-QEMU 11.0.2 with SeaBIOS completed the second-stage package installation
-and displayed `SvarDOS has been installed`. The native failure remains open.
+zero-byte `KERNEL.SYS` at this point.
+
+A copy of the 58,923-byte `KERNEL.SYS` from the floppy reproduces the failure.
+EDR-DOS issues INT 13h AH=03h for 115 sectors. The old board pin returns
+carry set with AX=0C01h after one sector. Bochs checks write readiness
+immediately between sectors, and the old ATA model is still busy then.
+[Bochs 2.7 BIOS source](https://github.com/bochs-emu/Bochs/blob/REL_2_7_FINAL/bochs/bios/rombios.c)
+
+[bw-board #816](https://github.com/CrispStrobe/bw-board/pull/816) makes the
+named profile ready between write sectors and preserves its scheduled read
+timing. With the fix at `42fbd4f2`, the native installer script partitions its
+own blank 10 MiB image, runs both installation stages, and saves it after a
+fresh AT reaches SvarDOS. The local qualification run took about 885
+seconds under host contention, including the final boot to `C:\\>`. The
+installed HDD proof then found `PKG.EXE` and read back a guest-written file
+after another fresh boot.
+
+```sh
+projects/svardos/fetch.sh
+BW_BOARD_DIR=/path/to/bw-board node projects/svardos/install.mjs svardos.img
+BW_BOARD_DIR=/path/to/bw-board node projects/svardos/proof.mjs svardos.img
+```
+
+## Prepare a disk with QEMU
+
+QEMU 11.0.2 with SeaBIOS also completed both installation stages. This
+route is available with older Brickwright builds.
 
 To prepare a local boot disk, start in a new scratch directory with the
 extracted floppy and create a blank 10 MiB HDD:

@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
-import {createHash} from 'node:crypto';
 import {readFileSync, statSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
+import {installerFloppy, manifest, verify} from './media.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const board = resolve(process.env.BW_BOARD_DIR || join(here, '../../../bw-board'));
@@ -13,27 +12,12 @@ const {readFile} = await load('src/dos-fat-inject.js');
 const {ExperimentalI80386ATMachine, PCAT80386_EXPERIMENTAL_4M_HDD_FREEDOS_VGA: atBase} =
     await load('src/experimental/i80386-at-machine.js');
 
-const manifest = JSON.parse(readFileSync(join(here, 'brickwright-media.json'), 'utf8'));
-const {release, slots, floppyGeometry: geometry} = manifest;
+const {floppyGeometry: geometry} = manifest;
 const [welcome, shell, probe] = manifest.expect;
 const [installedImage, ...extra] = process.argv.slice(2);
 assert(!extra.length, 'Usage: node proof.mjs [INSTALLED-10M.IMG]');
 const hddGeometry = {cylinders: 306, heads: 4, sectors: 17};
 const hddBytes = hddGeometry.cylinders * hddGeometry.heads * hddGeometry.sectors * 512;
-
-function verify(bytes, sha256, name) {
-    assert.equal(createHash('sha256').update(bytes).digest('hex'), sha256, name);
-    return bytes;
-}
-
-function installerFloppy() {
-    const zip = join(here, slots.releaseZip);
-    verify(readFileSync(zip), release.sha256, 'publisher archive');
-    const floppy = verify(execFileSync('unzip', ['-p', zip, release.floppy], {maxBuffer: 2 * 1024 * 1024}),
-        release.floppySha256, 'installer floppy');
-    assert.equal(floppy.length, 1474560);
-    return floppy;
-}
 
 function createAt(hdd) {
     const bios = verify(readFileSync(join(board, 'roms/free-at-bios/BIOS-bochs-legacy')),
