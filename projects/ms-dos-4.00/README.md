@@ -10,12 +10,13 @@ The board proof boots the image on the PC/XT with the bw-board BIOS, runs
 `VER` and `DIR`, writes a file, verifies its FAT12 bytes and reads it after
 a fresh boot of the written floppy.
 
-The [1.44 MB boot floppy](msdos40-at.img) uses the same DOS binaries. In
-Brickwright, select it under **Machines → 80386 → FreeDOS VGA (named 386
-profile) → Floppy** and choose **Boot FreeDOS VGA**. The proof exercises the
-app's named board profile with the bundled BIOS pair. It boots to `A>`,
-writes a file, captures the floppy, and reads the file after reopening the
-capture. The installed GUI still needs an end-to-end check.
+The [1.44 MB AT floppy](msdos40-at.img) uses the same DOS binaries.
+Import the raw URL for [the AT machine manifest](brickwright-at.json) in
+Brickwright’s **Machines** dialog, then select **Run**. The manifest declares
+the VGA screen for Controller and verifies the floppy download by SHA-256.
+You can also open the disk under **80386 → FreeDOS VGA (named 386 profile) →
+Floppy**. The command-line proof boots the same board profile, writes a file,
+and reads it after reopening the captured floppy.
 
 ```sh
 BW_BOARD_DIR=/path/to/bw-board node projects/ms-dos-4.00/proof.mjs
@@ -55,12 +56,12 @@ Run the named profile proof with bw-board
 and its dependencies installed.
 
 ```sh
-BW_BOARD_DIR=/path/to/bw-board node projects/ms-dos-4.00/proof.mjs projects/ms-dos-4.00/msdos40-at.img --named-at
+BW_BOARD_DIR=/path/to/bw-board node projects/ms-dos-4.00/proof.mjs --named-at
 ```
 
 The recipe was run with DOSBox-X 2026.10.01 on macOS. It checks the original
 source archive hash and refuses to overwrite an existing image. The floppy
-SHA-256 is in the [manifest](brickwright-media.json). It is a minimal build
+SHA-256 is in the [build manifest](brickwright-media.json). It is a minimal build
 of the released source with a Media Lab startup file. The release and the
 resulting floppy carry the [MIT license](LICENSE).
 [Microsoft release and source](https://github.com/microsoft/MS-DOS/tree/2d04cacc5322951f187bb17e017c12920ac8ebe2/v4.0)
