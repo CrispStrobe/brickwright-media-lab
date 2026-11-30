@@ -20,6 +20,27 @@ opens the DOS prompt directly.
 - [Kernel 2043 package](https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.4/base/kernel.zip)
 - [FreeCOM 0.86 package](https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.4/base/freecom.zip)
 
+## Start a FreeDOS machine
+
+Paste the raw URL of either machine manifest into **Machines → Import**,
+then choose **Run**. Brickwright downloads the matching floppy and checks
+its SHA-256. Select the Controller screen to enter `VER` or `DIR` at the
+`A:\>` prompt.
+
+| Machine | Import manifest | Floppy |
+| --- | --- | --- |
+| 8086 PC/XT with CGA | [PC/XT manifest](brickwright-media.json) | 720 KiB |
+| 386 AT with VGA | [AT manifest](brickwright-at.json) | 1,200 KiB |
+
+To verify the published floppies on a bw-board checkout, run:
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node projects/dos-guest-media/proof.mjs
+```
+
+The check boots both manifests, runs DOS commands, writes a file, and reads
+the file after a fresh boot of the captured floppy.
+
 ## Runtime and application media
 
 | Download | Contents and redistribution |

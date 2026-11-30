@@ -1,0 +1,42 @@
+{
+  "title": "FreeDOS 1.4 (PC/XT)",
+  "machine": "i8086",
+  "machineConfig": "PCXT8086",
+  "slots": {
+    "floppy": {
+      "url": "freedos-720.img",
+      "sha256": "d1b2f735daab1adc838653c3cf4cae442d7be0f86b546da178728f3046f9eb93",
+      "geometry": {
+        "cylinders": 80,
+        "heads": 2,
+        "sectors": 9,
+        "bytesPerSector": 512
+      }
+    }
+  },
+  "widgets": [
+    {
+      "name": "PC CGA",
+      "type": "simplevga",
+      "source": "video",
+      "config": {
+        "width": 720,
+        "height": 400
+      }
+    }
+  ],
+  "boot": true,
+  "license": "FreeDOS Kernel GPL-2.0-or-later; FreeCOM GPL-2.0-or-later",
+  "components": [
+    {
+      "title": "FreeDOS Kernel 2043",
+      "license": "GPL-2.0-or-later",
+      "sourceUrl": "kernel-source.zip"
+    },
+    {
+      "title": "FreeCOM 0.86",
+      "license": "GPL-2.0-or-later",
+      "sourceUrl": "freecom-source.zip"
+    }
+  ]
+}

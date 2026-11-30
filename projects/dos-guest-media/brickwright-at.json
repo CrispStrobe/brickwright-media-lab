@@ -1,0 +1,49 @@
+{
+  "title": "FreeDOS 1.4 (AT)",
+  "machine": "i80386",
+  "machineConfig": "freedos-vga",
+  "bios": {
+    "kind": "bochs-lgpl"
+  },
+  "video": {
+    "kind": "vga",
+    "optionRom": "seavgabios-lgpl"
+  },
+  "slots": {
+    "floppy": {
+      "url": "freedos-1200.img",
+      "sha256": "5feef85e05b161d242f9e816b86d72e16ed24ffe90d5c19cbfc215beb109e7d9",
+      "geometry": {
+        "cylinders": 80,
+        "heads": 2,
+        "sectors": 15,
+        "bytesPerSector": 512
+      }
+    }
+  },
+  "widgets": [
+    {
+      "name": "AT VGA",
+      "type": "simplevga",
+      "source": "video",
+      "config": {
+        "width": 640,
+        "height": 480
+      }
+    }
+  ],
+  "boot": true,
+  "license": "FreeDOS Kernel GPL-2.0-or-later; FreeCOM GPL-2.0-or-later",
+  "components": [
+    {
+      "title": "FreeDOS Kernel 2043",
+      "license": "GPL-2.0-or-later",
+      "sourceUrl": "kernel-source.zip"
+    },
+    {
+      "title": "FreeCOM 0.86",
+      "license": "GPL-2.0-or-later",
+      "sourceUrl": "freecom-source.zip"
+    }
+  ]
+}
