@@ -1,6 +1,35 @@
 # CP/M-65 on KIM-1
 
-## Minimal SPI SD download
+## Minimal downloads
+
+In Brickwright Machines, open KIM-1 → CP/M-65, select the drive and press Run.
+With machine downloads enabled, Brickwright fetches the matching archive:
+
+| Drive | Package | Disk geometry |
+| --- | --- | --- |
+| Direct SPI SD | [SPI archive](spi-minimal.zip) and [manifest](spi-minimal.json) | 32 MiB, 512-byte sectors |
+| Corsham parallel disk | [Corsham archive](corsham-minimal.zip) and [manifest](corsham-minimal.json) | 77 tracks, 26 × 256-byte sectors |
+| K-1013 | [K-1013 archive](k1013-minimal.zip) and [manifest](k1013-minimal.json) | Same geometry in single-sided IMD format |
+
+Each archive uses its own loader and boot track, with CCP.SYS, BDOS.SYS and
+HELLO.ASM. The Corsham and K-1013 archives include the CP/M-65 BSD-2-Clause
+notice and credit Eduardo Casino's KIM-1 port. The K-1013 recipe preserves the
+upstream track order, sector identifiers and interleave. The remaining blocks
+are clear for your files.
+
+To regenerate the Corsham and K-1013 archives, use the pinned original
+ZIPs and the pinned source revision's LICENSE:
+
+```sh
+python3 prepare-floppy.py corsham kim-1-sdshield.zip LICENSE corsham-minimal.zip
+python3 prepare-floppy.py k1013 kim-1-k1013.zip LICENSE k1013-minimal.zip
+```
+
+Run `BW_BOARD_DIR=/path/to/bw-board node proof.mjs --minimal` to check all
+three package hashes, boot each drive, and run `DIR` and `TYPE HELLO.ASM`
+through the KIM-1 TTY.
+
+### SPI disk provenance
 
 The [40 KiB SPI archive](spi-minimal.zip) contains the paper-tape loader and a
 32 MiB SD disk with the CP/M-65 boot track, CCP.SYS, BDOS.SYS and HELLO.ASM.
@@ -29,7 +58,7 @@ upstream so Media Lab does not redistribute that collection. SHA-256 pins guard
 against a moving development release.
 
 In Machines, under KIM-1, choose CP/M-65 and the drive matching the
-original upstream ZIP. Use the local ZIP chooser to boot it with the bundled
+original upstream ZIP. Use the local ZIP chooser to override the minimal download with the original archive. It boots with the bundled
 Brickwright ROM, then use `DIR` in Controller. The ZIP stays in the current
 session.
 

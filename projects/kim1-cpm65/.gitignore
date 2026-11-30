@@ -2,3 +2,4 @@
 *.dsk
 *.pap
 *.imd
+__pycache__/
