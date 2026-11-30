@@ -16,7 +16,8 @@ def verified_bytes(path, expected):
     return data
 
 
-def minimal_disk(upstream, disk_size, boot_size, block_size, directory_entries, allocation_width):
+def minimal_disk(upstream, disk_size, boot_size, block_size, directory_entries,
+                 allocation_width, files=SYSTEM_FILES):
     if len(upstream) != disk_size:
         raise ValueError("Unexpected CP/M disk size")
     directory_size = directory_entries * 32
@@ -27,7 +28,7 @@ def minimal_disk(upstream, disk_size, boot_size, block_size, directory_entries, 
     for offset in range(boot_size, boot_size + directory_size, 32):
         entry = upstream[offset:offset + 32]
         name = bytes(value & 0x7f for value in entry[1:12])
-        if entry[0] != 0 or name not in SYSTEM_FILES:
+        if entry[0] != 0 or name not in files:
             continue
         if name in retained:
             raise ValueError(f"Unexpected additional extent for {name!r}")
@@ -42,8 +43,8 @@ def minimal_disk(upstream, disk_size, boot_size, block_size, directory_entries, 
                 raise ValueError(f"Invalid allocation for {name!r}: block {block}")
             retained_blocks.add(block)
             disk[start:start + block_size] = upstream[start:start + block_size]
-    if retained != SYSTEM_FILES:
-        raise ValueError(f"Missing system files: {SYSTEM_FILES - retained}")
+    if retained != files:
+        raise ValueError(f"Missing CP/M files: {files - retained}")
     return disk
 
 

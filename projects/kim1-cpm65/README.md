@@ -88,19 +88,30 @@ Use a Brickwright ROM with the fixed serial-delay entries at $1ED4 and $1EEB.
 
 ## Assemble and run editable 6502 source
 
-Use the original Corsham archive with Node.js 22, `unzip` and a bw-board checkout.
-The archive supplies BEDIT and the native assembler. The runner verifies the
-archive hash before starting the emulator.
+Use [corsham-development.zip](corsham-development.zip) with Node.js 22,
+`unzip` and a bw-board checkout. Its [manifest](corsham-development.json)
+records the checksum, files and provenance. The archive contains the Corsham
+boot loader, system files, HELLO.ASM, BEDIT.COM and ASM.COM. The ZIP includes
+the CP/M-65 BSD-2-Clause notice and the LLVM-MOS SDK runtime notice.
 
 ```sh
-curl -fL https://github.com/davidgiven/cpm65/releases/download/dev/kim-1-sdshield.zip -o kim-1-sdshield.zip
-BW_BOARD_DIR=/path/to/bw-board node run-native-asm.mjs kim-1-sdshield.zip
+BW_BOARD_DIR=/path/to/bw-board node run-native-asm.mjs
 ```
 
 The example prints `X`. Copy [native-demo.asm](native-demo.asm), change
-`lda #88` to `lda #89`, and pass the new source file as the final argument.
+`lda #88` to `lda #89`, and run `node run-native-asm.mjs corsham-development.zip edited.asm`.
 The result changes to `Y`. BEDIT saves the typed source as `BWDEMO.ASM`,
 `ASM BWDEMO.ASM BWDEMO.COM` builds it inside CP/M-65, and the runner checks
 the directory before executing it. Each run uses a fresh in-memory copy of
 the Corsham disk. Source needs to fit BEDIT’s ASCII line input, and the guest
 program must return to the CP/M prompt without interactive input.
+
+To reproduce the archive, use the SHA-256-pinned original Corsham ZIP, the
+[CP/M-65 notice](https://github.com/davidgiven/cpm65/blob/ff7f5f938607195c562e53f0a4558086aab4663a/LICENSE)
+and the [LLVM-MOS SDK notice](https://github.com/llvm-mos/llvm-mos-sdk/blob/v23.0.0/LICENSE).
+The build preserves the five selected files and their allocated blocks.
+The CLI also accepts the original pinned Corsham ZIP as its first argument.
+
+```sh
+python3 prepare-floppy.py corsham kim-1-sdshield.zip CPM65-LICENSE corsham-development.zip --development LLVM-MOS-LICENSE
+```
