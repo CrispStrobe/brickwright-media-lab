@@ -7,22 +7,25 @@ import {resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
 import {drives, rawDisk} from './profiles.mjs';
+import {stageSourceDisk} from './stage-source.mjs';
 
 const media = name => new URL(name, import.meta.url);
 const {positionals, values} = parseArgs({
     allowPositionals: true,
-    options: {'save-image': {type: 'string'}, 'reopen-image': {type: 'string'}}
+    options: {
+        'save-image': {type: 'string'}, 'reopen-image': {type: 'string'},
+        'stage-source': {type: 'boolean'}
+    }
 });
 const [archive = fileURLToPath(media('corsham-development.zip')), sourceFile, ...extra] = positionals;
-const {'save-image': saveImage, 'reopen-image': reopenImage} = values;
-if (extra.length || saveImage === '' || reopenImage === '' || (reopenImage && (sourceFile || saveImage))) {
-    console.error('Usage: node run-native-asm.mjs [--save-image output.img] [CP/M-65 ZIP [program.asm]]');
+const {'save-image': saveImage, 'reopen-image': reopenImage, 'stage-source': stageSource} = values;
+if (extra.length || saveImage === '' || reopenImage === '' || (reopenImage && (sourceFile || saveImage || stageSource))) {
+    console.error('Usage: node run-native-asm.mjs [--stage-source] [--save-image output.img] [CP/M-65 ZIP [program.asm]]');
     console.error('       node run-native-asm.mjs --reopen-image saved.img [CP/M-65 ZIP]');
     process.exit(2);
 }
 
-function readSource(file) {
-    const source = readFileSync(file, 'utf8');
+function prepareEditorLines(source) {
     const lines = source.split(/\r\n|\n|\r/).filter(line => line.trim());
     assert.ok(lines.length > 0 && lines.length <= 999, 'Provide 1 to 999 nonempty source lines');
     return lines.map((line, index) => {
@@ -45,7 +48,8 @@ function writeNewImage(file, bytes) {
     }
 }
 
-const editorLines = reopenImage ? null : readSource(sourceFile || media('native-demo.asm'));
+const source = reopenImage ? null : readFileSync(sourceFile || media('native-demo.asm'), 'utf8');
+const editorLines = !reopenImage && !stageSource ? prepareEditorLines(source) : null;
 
 const archivePath = resolve(archive);
 const size = statSync(archivePath).size;
@@ -98,6 +102,8 @@ if (reopenImage) {
     assert.ok(saved.subarray(0, drive.bootBytes).equals(Buffer.from(original.subarray(0, drive.bootBytes))),
         'Saved CP/M-65 boot track does not match the drive');
     mount(saved);
+} else if (stageSource) {
+    mount(stageSourceDisk(rawDisk(machine, drive.kind), drive.kind, source));
 }
 control('loadProgram', unpack(drive.tape).toString('utf8'));
 control('setTty', {enabled: true, baud: 300});
@@ -112,7 +118,9 @@ if (editorLines) {
     }
     assert.match(command('SAVE BWDEMO.ASM', editor), /Saving BWDEMO\.ASM[\r\n]+>\s*$/);
     command('QUIT', shell);
+}
 
+if (!reopenImage) {
     const assembly = command('ASM BWDEMO.ASM BWDEMO.COM', shell);
     assert.match(assembly, /Writing binary\.\.\.[\s\S]*Done\./, assembly);
 }

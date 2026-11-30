@@ -110,6 +110,16 @@ the disk. Source needs to fit BEDIT’s ASCII line input, and the guest program
 must return to the CP/M prompt without interactive input. The CLI defaults to
 the Corsham development disk and also accepts all three pinned upstream ZIPs.
 
+Pass `--stage-source` to place the editor text directly on a fresh copy of the
+disk before boot. This supports ASCII source up to one 16 KiB extent and
+keeps long source lines intact. CP/M-65 still assembles and runs the program
+inside the guest. The standard command uses BEDIT so it also exercises the
+original editor and its line input limit.
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node run-native-asm.mjs --stage-source spi-development.zip edited.asm
+```
+
 To keep the compiled program, save the resulting raw disk and reopen it in a
 fresh KIM-1 session with the same drive ZIP.
 
