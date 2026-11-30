@@ -1,9 +1,10 @@
 # Sudoku86 1.0.3
 
 Open **Machines → 80386 → Sudoku86 1.0.3** in Brickwright. Select the
-official FreeDOS 1.4 Floppy Edition ZIP or its `120m/x86BOOT.img`. Also select
-the original Sudoku86 1.0.3 ZIP. Brickwright checks the archives, downloads
-the pinned CuteMouse driver and starts the game in Controller.
+original Sudoku86 1.0.3 ZIP. Brickwright verifies it, downloads the pinned
+FreeDOS floppy and CuteMouse package, and starts the game in Controller.
+You can choose the official FreeDOS 1.4 Floppy Edition ZIP or its
+`120m/x86BOOT.img` as a boot-media override.
 
 Press **1–9** or click the digit selector. Left-click a square to enter the
 digit. Right-click an empty square to toggle a pencil mark, or a filled square
@@ -15,8 +16,9 @@ Turbo C 2.0.1 as the toolchain for the original executable. The game archive
 comes from the user. The session uses the 80386 AT profile for its PS/2 mouse
 and displays the game's native 320×200 VGA output.
 
-The pinned driver from OpenGEM 7 RC3 matches `bin/ctmouse.exe` in the
-CuteMouse 2.1 beta 4 release. Its source is available from the driver project.
+Media Lab supplies the unchanged [CuteMouse 2.1 beta 4 release](../dos-guest-media/cutemouse.zip).
+Its executable matches the one used by the original lesson. The guest
+floppy contains the executable and its COPYING notice.
 
 [Sudoku86 archive](https://sourceforge.net/projects/sudoku86/files/v1.0.3/sudoku86.zip/download) · [FreeDOS 1.4](https://download.freedos.org/1.4/) · [CuteMouse](https://cutemouse.sourceforge.net/)
 

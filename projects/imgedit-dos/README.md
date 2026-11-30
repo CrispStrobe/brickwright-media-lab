@@ -1,6 +1,10 @@
 # Edit a sprite with ImgEdit on DOS
 
-Open **File → Machines → 80386 → ImgEdit (DOS)**. Select the official FreeDOS 1.4 Floppy Edition ZIP (or its 1.2 MB `120m/x86BOOT.img`), the FreeDOS ImgEdit ZIP and the CuteMouse 2.1 beta 4 ZIP. Click **Run**. The 386 opens a 320 × 200 VGA editor with an original 24 × 24 indexed bitmap, `DOT.BMP`.
+Open **File → Machines → 80386 → ImgEdit (DOS)**. Select the original FreeDOS ImgEdit ZIP and click **Run**.
+With machine downloads enabled, Brickwright fetches the pinned FreeDOS 1.4 boot floppy and
+the [CuteMouse driver and source package](../dos-guest-media/README.md).
+The official FreeDOS boot image and CuteMouse ZIP can also be supplied locally.
+In a restricted build, supply all three files. The 386 opens a 320 × 200 VGA editor with an original 24 × 24 indexed bitmap, `DOT.BMP`.
 
 1. Move the Controller mouse into the large grid on the left and click a pixel. The small preview on the right shows the result.
 2. Press **Alt+S**, or choose **File → Save** inside ImgEdit. Wait for the filename to return to its saved state.
@@ -18,7 +22,7 @@ The mouse uses relative motion, as it would on this PC. Follow the DOS arrow ins
 ## Reproduce the Controller check
 
 ```sh
-node scripts/verify-imgedit-machine.mjs http://127.0.0.1:8765/ x86BOOT.img imgedit.zip cutemouse21b4.zip
+node scripts/verify-imgedit-machine.mjs http://127.0.0.1:8765/ --hosted imgedit.zip
 ```
 
 The probe drives the guest mouse and save shortcut, reads the bitmap from the exported FAT floppy, decodes it, and boots the exported image to check the edit in the guest preview. The saved BMP contains exactly one newly painted pixel. The starter uses mid-gray from the guest VGA palette so its existing pixels survive the round trip unchanged.
