@@ -10,7 +10,7 @@ route. [Current machine matrix](MATRIX.md)
 | --- | --- | --- | --- |
 | EDR-DOS and SvarDOS | EDR-DOS cites the 2022 DRDOS, Inc. grant for CP/M derivatives. The minimal image includes FreeDOS SYS under GPL-2.0-or-later. SvarDOS packages have their own terms. | EDR-DOS single-kernel floppy boots on PC/XT and 386 AT and reads a guest-written file after a fresh boot. | Review the selected distribution's packages and notices for Machines. Qualify applications, TSRs, and protected-mode programs individually. |
 | PDOS/86 and PDOS/386 | PDOS/86 source and disk notices use public-domain or CC0 terms. The 32-bit publisher disk keeps its component-specific terms. | PDOS/86 is already in Machines for 8086 and 80386 AT. Both rows boot the 16-bit guest. The [32-bit disk](../projects/pdos386/README.md) reaches PCOMM on both QEMU and bw-board. | Use the prepared local disk in Brickwright. Fresh-boot persistence and a reviewed distributable disk remain open. |
-| Mainstream MS-DOS 4.00 | Microsoft and IBM's `v4.0` repository release is MIT. | The lab's existing Multitasking MS-DOS beta reaches the banner and stops with error 4560. | Build `v4.0/src`, prepare media, reach the shell, and check the version, a native command and file readback. |
+| Mainstream MS-DOS 4.00 | Microsoft and IBM's `v4.0` repository release is MIT. | [Mainstream source build](../projects/ms-dos-4.00/README.md) reaches `A>`, writes a file and reads it after a fresh boot. | Qualify installed-app launch. The separate Multitasking beta still reaches error 4560. |
 | Takeda Toshiya's MS-DOS Player | The selected source README says GNU GPL version 2. It identifies CPU core and other upstream components with their own notices. | Candidate for Windows console tool testing. | Pin the Windows build and test a COM, an MZ with relocations, then one DPMI client on a named CPU build. Verify any native Linux/macOS port and its terms independently. |
 
 ## EDR-DOS and SvarDOS
@@ -46,11 +46,11 @@ and readback. [PDOS/386 preparation and proof](../projects/pdos386/README.md)
 
 ## Microsoft MS-DOS 4.00
 
-Use the mainstream source tree at the pinned Microsoft revision. Keep its
-result distinct from the existing `v4.0-ozzie` beta. Capture the build
-environment and the checksums of the generated boot media before testing DOS
-calls. [MIT grant](https://github.com/microsoft/MS-DOS/blob/2d04cacc5322951f187bb17e017c12920ac8ebe2/v4.0/LICENSE)
-[Mainstream source](https://github.com/microsoft/MS-DOS/tree/2d04cacc5322951f187bb17e017c12920ac8ebe2/v4.0/src)
+Media Lab builds the mainstream source at the pinned Microsoft revision
+and packages a minimal boot floppy. The CLI proof checks the version, shell,
+commands and file persistence. The `v4.0-ozzie` Multitasking beta retains
+its separate boot result. [Mainstream build and proof](../projects/ms-dos-4.00/README.md)
+[MIT grant](https://github.com/microsoft/MS-DOS/blob/2d04cacc5322951f187bb17e017c12920ac8ebe2/v4.0/LICENSE)
 [Existing beta evidence](../projects/ms-dos/README.md)
 
 ## MS-DOS Player

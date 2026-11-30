@@ -53,6 +53,7 @@ const machine = new ExperimentalI80386ATMachine(profile, {ataImage: image, ataGe
 machine.loadRom(bios, 0xf0000);
 machine.loadRom(bios, 0xff0000);
 machine.loadRom(vga, 0xc0000);
+const bootStarted = performance.now();
 machine.reset();
 const terminal = new InteractiveConsole({
     step: () => machine.step(),
@@ -80,7 +81,8 @@ while (bootSteps < manifest.bootStepBudget) {
 assert(rows().includes(prompt),
     `PCOMM did not reach its prompt within ${manifest.bootStepBudget} steps (last ATA LBA ${lastLba})\n${terminal.compact()}`);
 assert(rows().some(row => row.includes(kernel)) && rows().some(row => row.includes(shell)), terminal.compact());
-console.log(`PDOS/386 reached PCOMM after ${bootSteps.toLocaleString('en-US')} steps.`);
+const bootSeconds = (performance.now() - bootStarted) / 1000;
+console.log(`PDOS/386 reached PCOMM after ${bootSteps.toLocaleString('en-US')} steps (${bootSeconds.toFixed(2)} s wall time).`);
 
 function command(text, expected) {
     assert.deepEqual(terminal.type(text + '\n'), [], text);
