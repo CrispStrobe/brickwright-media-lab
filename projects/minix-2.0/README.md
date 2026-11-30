@@ -66,20 +66,25 @@ firmware that boots it is separately licensed and vendored in bw-board, not here
 - machine: `i80386` free-BIOS AT (LGPL Bochs BIOS + LGPL VGABios, **no proprietary ROM**)
 - boot CMOS: floppy drive 0 = 1.44 MB (`0x10=0x40`), boot from floppy (`0x3d=0x01`)
 
-## Run it
+## Import into Brickwright
+
+Paste the raw URL of the [386 AT manifest](brickwright-at.json) into
+**Machines → Import**, then choose **Run**. Brickwright verifies the
+publisher floppy before boot and opens the VGA display in Controller.
+Click the screen, press `=` at the boot monitor, then log in as `root`.
+Try `echo minix-shell-works` at the shell prompt.
+
+The board proof exercises the named profile with the original 1.44 MB
+floppy, the bundled Bochs BIOS and VGABios, and the emulated AT keyboard:
 
 ```sh
-./fetch.sh     # downloads the .gz + BSD-3 LICENSE, decompresses, verifies sha256
+BW_BOARD_DIR=/path/to/bw-board node projects/minix-2.0/verify-named-at.mjs
 ```
 
-Then boot `minix204.img` as the floppy on the **fully-free 386**, e.g. with the
-harness that bw-board `scripts/run-i80386-free-bios-freedos.mjs` uses — insert
-the floppy with geometry 80/2/18, set CMOS floppy type 0 to 1.44 MB, boot from
-floppy, inject `=` at the monitor and `root` at `login:`. Verified machine-side:
-boots to a multiuser shell on free firmware. Media Lab contains an unchanged
-copy for the Machines library. `fetch.sh` checks it against the upstream
-release. The emulator loads the BIOS and VGA option ROM separately.
+The check uses a board revision with 1.44 MB media support in the named AT
+profile. It verifies the manifest against the original media record, then
+checks protected-mode startup, login, shell output and a VGA frame. To
+recheck the floppy against the publisher release, run `fetch.sh`.
 
-The [native C qualification](../minix-2.0-native-cc/README.md) uses the publisher's
-hard disk to exercise the guest compiler. The floppy above is the Machines
-entry for the interactive shell.
+The [native C qualification](../minix-2.0-native-cc/README.md) uses the
+publisher's separate hard disk for the guest compiler.
