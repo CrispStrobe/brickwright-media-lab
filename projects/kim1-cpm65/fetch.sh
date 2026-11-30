@@ -1,8 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
+if [[ $# -gt 1 ]]; then
+  printf 'Usage: %s [archive-directory]\n' "$0" >&2
+  exit 2
+fi
+if [[ $# -eq 1 ]]; then
+  mkdir -p -- "$1"
+  work="$(cd -- "$1" && pwd)"
+else
+  work="$(mktemp -d)"
+  trap 'rm -rf "$work"' EXIT
+fi
 cd "$(dirname "$0")"
-work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
 base=https://github.com/davidgiven/cpm65/releases/download/dev
 for kind in sdcard sdshield k1013; do
   file="kim-1-$kind.zip"

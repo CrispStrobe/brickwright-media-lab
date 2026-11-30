@@ -1,0 +1,16 @@
+{
+  "file": "spi-development.zip",
+  "bytes": 58177,
+  "diskBytes": 33554432,
+  "sha256": "4eeb6b167722b581205d299d138d27e2f360cacaa6cbc28281fc43f62f028777",
+  "license": "BSD-2-Clause AND Apache-2.0 WITH LLVM-exception",
+  "source": "https://github.com/davidgiven/cpm65/tree/ff7f5f938607195c562e53f0a4558086aab4663a",
+  "runtimeNotice": "https://github.com/llvm-mos/llvm-mos-sdk/blob/v23.0.0/LICENSE",
+  "files": [
+    "CCP.SYS",
+    "BDOS.SYS",
+    "HELLO.ASM",
+    "ASM.COM",
+    "BEDIT.COM"
+  ]
+}

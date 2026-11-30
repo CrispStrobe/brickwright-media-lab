@@ -1,0 +1,10 @@
+// SPDX-License-Identifier: MIT
+
+export const drives = [
+    {kind: 'spi', file: 'spi.raw', tape: 'bootsd.pap', disk: 'diskimage.raw', mount: 'mountSD',
+        original: {bytes: 33556529, sha256: '156090198dfda6b4edd82320c80fa05a543f057f0f267c451e85bbcf041fad7d'}},
+    {kind: 'corsham', file: 'corsham.dsk', tape: 'bootsdshield.pap', disk: 'CPM-BOOT.DSK', mount: 'mountCorshamDisk',
+        original: {bytes: 514318, sha256: 'cbdba313cc503995d80009b194253cce589cfeed76cc9668a1de2b83a926f0e0'}},
+    {kind: 'k1013', file: 'k1013.imd', tape: 'boot.pap', disk: 'diskimage.imd', mount: 'mountK1013',
+        original: {bytes: 426488, sha256: '9b3fe45a55136d993f8ec8e8b2e7e235df4b864a27dd549b7702eb6e71083534'}}
+];
