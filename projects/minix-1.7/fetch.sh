@@ -1,22 +1,51 @@
 #!/usr/bin/env bash
-# Fetch David Given's buildable Minix 1.7.5 combo floppy + its BSD-3 license,
-# decompress, and verify the image against its pinned sha256.
-# BSD-3-Clause: run it, and it may be re-hosted — but we fetch from upstream.
+# Verify the publisher archive, the uncompressed floppy and the source notice.
 set -euo pipefail
+cd "$(dirname "$0")"
 
-GZ_URL="https://github.com/davidgiven/minix2/files/917980/minix-1.7-combo-1440kB.img.gz"
-LICENSE_URL="https://raw.githubusercontent.com/davidgiven/minix2/master/LICENSE"
-IMG="minix17.img"
-IMG_SHA256="a582fdffd79045b8ff3d1be2a1b35e5f83fa69a99bac444c919097b6409bf359"
+manifest_field() {
+    node -p "require('./brickwright-media.json').$1"
+}
 
-curl -fL -o minix17.img.gz "$GZ_URL"
-curl -fL -o LICENSE "$LICENSE_URL"
-gunzip -kf minix17.img.gz
-# the archive expands to a name with the size in it; normalize
-[ -f minix-1.7-combo-1440kB.img ] && mv -f minix-1.7-combo-1440kB.img "$IMG"
+check() {
+    if ! printf '%s  %s\n' "$1" "$2" | shasum -a 256 -c --status; then
+        printf 'Checksum mismatch for %s\n' "$2" >&2
+        return 1
+    fi
+}
 
-echo "${IMG_SHA256}  ${IMG}" | sha256sum -c -
+archive=$(manifest_field release.archive)
+archive_sha=$(manifest_field release.sha256)
+image=$(manifest_field slots.floppy)
+image_sha=$(manifest_field floppy.sha256)
+license_sha=$(manifest_field release.licenseSha256)
 
-echo "fetched Minix 1.7.5 ${IMG} (verified). Bundle it as slot 'floppy' on the"
-echo "i8086 / PCXT8086 machine; boots to the Minix boot monitor (press '=' to"
-echo "start the kernel — keyboard inject is a tracked follow-up)."
+scratch=$(mktemp -d .minix-fetch.XXXXXX)
+trap 'rm -rf -- "$scratch"' EXIT
+if [[ -f "$archive" ]]; then
+    check "$archive_sha" "$archive"
+    source_archive="$archive"
+else
+    source_archive="$scratch/$archive"
+    curl -fsSL --retry 2 -o "$source_archive" "$(manifest_field release.url)"
+    check "$archive_sha" "$source_archive"
+fi
+if [[ -f "$image" ]]; then
+    check "$image_sha" "$image"
+else
+    gzip -dc "$source_archive" > "$scratch/$image"
+    check "$image_sha" "$scratch/$image"
+fi
+if [[ -f LICENSE ]]; then
+    check "$license_sha" LICENSE
+else
+    curl -fsSL --retry 2 -o "$scratch/LICENSE" "$(manifest_field release.licenseUrl)"
+    check "$license_sha" "$scratch/LICENSE"
+fi
+for file in "$archive" "$image" LICENSE; do
+    if [[ -f "$scratch/$file" ]]; then mv -n "$scratch/$file" "$file"; fi
+done
+check "$archive_sha" "$archive"
+check "$image_sha" "$image"
+check "$license_sha" LICENSE
+printf 'Verified %s for the MINIX 1.7.5 PC/XT boot.\n' "$image"

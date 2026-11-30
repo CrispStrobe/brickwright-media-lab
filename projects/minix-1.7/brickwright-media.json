@@ -1,5 +1,5 @@
 {
-  "title": "Minix 1.7.5 (classic Tanenbaum Unix)",
+  "title": "MINIX 1.7.5 (8086 PC/XT)",
   "machine": "i8086",
   "machineConfig": "PCXT8086",
   "slots": {
@@ -12,14 +12,17 @@
       "sectors": 18,
       "bytesPerSector": 512
     },
-    "quirks": []
+    "quirks": [],
+    "sha256": "a582fdffd79045b8ff3d1be2a1b35e5f83fa69a99bac444c919097b6409bf359"
   },
   "boot": true,
-  "steps": 8000000,
   "expect": [
-    "Minix boot monitor"
+    "Minix boot monitor",
+    "Executing in real mode",
+    "noname login:",
+    "minix-xt-works"
   ],
-  "notes": "BSD-3 combo floppy, run unmodified. Boots to the Minix boot monitor on PCXT8086 (needs a PC/AT BIOS ROM via romBytes). The monitor then waits for '=' to launch the kernel; driving that keystroke (8255 port 60h scancode + IRQ1) is a tracked follow-up, so this manifest pins the monitor. Use 1.7, not 2.0.4 (2.0.4 wants a 286 — that's the 286 tier).",
+  "notes": "On PCXT8086, press Esc at the monitor, set rootdev=fd0, and type boot. Enter a date at the XT prompt and log in as root. The root filesystem stays on the floppy.",
   "widgets": [
     {
       "name": "screen",
@@ -48,5 +51,12 @@
       },
       "source": "keyIn"
     }
-  ]
+  ],
+  "release": {
+    "url": "https://github.com/davidgiven/minix2/files/917980/minix-1.7-combo-1440kB.img.gz",
+    "archive": "minix17.img.gz",
+    "sha256": "4e66d24db805f073d03cc8e44b1b31f72e38debf41b1ba7c0663ff4d801facb8",
+    "licenseUrl": "https://raw.githubusercontent.com/davidgiven/minix2/53fce25cc39d7692ed47f89a2b3a6c46f10c61a1/LICENSE",
+    "licenseSha256": "299cb0e978e2c31e9d2777395bd08436690c88caedb1c745d650b4a9b62b335b"
+  }
 }
