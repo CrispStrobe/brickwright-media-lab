@@ -151,3 +151,15 @@ jobs:
           node projects/kim1-cpm65/proof.mjs --minimal
           projects/kim1-cpm65/fetch.sh
           node projects/kim1-cpm65/proof.mjs
+
+      - name: Assemble original and edited source in CP/M-65
+        working-directory: media-lab/projects/kim1-cpm65
+        env:
+          BW_BOARD_DIR: ${{ github.workspace }}/bw-board
+        run: |
+          curl -fLsS https://github.com/davidgiven/cpm65/releases/download/dev/kim-1-sdshield.zip -o "$RUNNER_TEMP/kim-1-sdshield.zip"
+          result="$(node run-native-asm.mjs "$RUNNER_TEMP/kim-1-sdshield.zip")"
+          test "$result" = X
+          sed 's/#88/#89/' native-demo.asm > "$RUNNER_TEMP/edited.asm"
+          result="$(node run-native-asm.mjs "$RUNNER_TEMP/kim-1-sdshield.zip" "$RUNNER_TEMP/edited.asm")"
+          test "$result" = Y
