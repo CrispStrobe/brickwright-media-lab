@@ -15,6 +15,7 @@
     }
   },
   "atFloppy": {
+    "file": "msdos40-at.img",
     "sha256": "b4c31f5da532939a7a47d5f1dd4e940af780099ba121b9fe2362b912142bcf68",
     "geometry": {
       "cylinders": 80,

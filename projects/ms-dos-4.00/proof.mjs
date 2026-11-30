@@ -13,8 +13,10 @@ const {readFile} = await load('src/dos-fat-inject.js');
 const {buildBios} = await load('scripts/build-bios.mjs');
 
 const manifest = JSON.parse(readFileSync(join(project, 'brickwright-media.json'), 'utf8'));
-const [atImage, ...extra] = process.argv.slice(2);
-assert(!extra.length, 'Usage: node proof.mjs [BUILT-1440.IMG]');
+const [atImage, preset, ...extra] = process.argv.slice(2);
+assert(!extra.length && (preset === undefined || preset === '--named-at'),
+    'Usage: node proof.mjs [BUILT-1440.IMG [--named-at]]');
+const namedAt = preset === '--named-at';
 const original = readFileSync(atImage || join(project, manifest.slots.floppy));
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const {geometry, sha256} = atImage ? manifest.atFloppy : manifest.floppy;
@@ -22,13 +24,47 @@ assert.equal(original.length, geometry.cylinders * geometry.heads * geometry.sec
 assert.equal(digest(original), sha256, 'floppy checksum');
 const [banner, prompt] = manifest.expect;
 
-function createXt() {
+function mountDirect(machine, disk) {
+    machine.chips.fdc1.insert(0, disk, geometry);
+    return () => disk.slice();
+}
+
+function createXt(disk) {
     const machine = new I8086Machine(PCXT8086);
     machine.loadRom(buildBios().bytes);
-    return {machine, consoleTarget: machine};
+    return {machine, consoleTarget: machine, capture: mountDirect(machine, disk)};
+}
+
+function atConsole(machine) {
+    return {
+        step: () => machine.step(),
+        keyIn: scancode => machine.keyIn(scancode),
+        mem: {subarray: (start, end) => Uint8Array.from({length: end - start},
+            (_, offset) => machine._read386(start + offset))}
+    };
 }
 
 async function prepareAt() {
+    function firmware(file, sha256) {
+        const bytes = readFileSync(join(board, 'roms/free-at-bios', file));
+        assert.equal(digest(bytes), sha256, file);
+        return bytes;
+    }
+    const bios = firmware('BIOS-bochs-legacy', '6481181809b58a9f805346a7ecf9bebdaf5b322c32825fb49ee89da51552c4ac');
+    const vga = firmware('vgabios-lgpl.bin', '76af53f14955df3edd6365daa64393e91fafe55241c2c00384ff05b740431da1');
+    if (namedAt) {
+        const {createDebugTarget} = await load('src/debug-target-factory.js');
+        const {applyMedia} = await load('src/machine-media.js');
+        return async floppy => {
+            const {adapter} = await createDebugTarget('i80386', {profile: 'freedos-vga'});
+            const {machine} = adapter;
+            const applied = applyMedia({kind: 'i80386', adapter, machine}, {bios, floppy, 'vga-rom': vga});
+            assert.deepEqual(applied.errors, []);
+            assert.deepEqual(applied.applied.sort(), ['bios', 'floppy', 'vga-rom']);
+            return {machine, consoleTarget: atConsole(machine), capture: () => adapter.captureFloppy()};
+        };
+    }
+
     const {ExperimentalI80386ATMachine, PCAT80386_EXPERIMENTAL_4M_HDD_FREEDOS_VGA: base} =
         await load('src/experimental/i80386-at-machine.js');
     const chips = base.chips.map(chip => {
@@ -42,31 +78,18 @@ async function prepareAt() {
         cmos.set(0x2f, sum & 0xff);
         return {...chip, initialCmos: [...cmos]};
     });
-    function firmware(file, sha256) {
-        const bytes = readFileSync(join(board, 'roms/free-at-bios', file));
-        assert.equal(digest(bytes), sha256, file);
-        return bytes;
-    }
-    const bios = firmware('BIOS-bochs-legacy', '6481181809b58a9f805346a7ecf9bebdaf5b322c32825fb49ee89da51552c4ac');
-    const vga = firmware('vgabios-lgpl.bin', '76af53f14955df3edd6365daa64393e91fafe55241c2c00384ff05b740431da1');
-    return () => {
+    return disk => {
         const machine = new ExperimentalI80386ATMachine({...base, chips});
         machine.loadRom(bios, 0xf0000);
         machine.loadRom(bios, 0xff0000);
         machine.loadRom(vga, 0xc0000);
-        return {machine, consoleTarget: {
-            step: () => machine.step(),
-            keyIn: scancode => machine.keyIn(scancode),
-            mem: {subarray: (start, end) => Uint8Array.from({length: end - start},
-                (_, offset) => machine._read386(start + offset))}
-        }};
+        return {machine, consoleTarget: atConsole(machine), capture: mountDirect(machine, disk)};
     };
 }
 
 const createMachine = atImage ? await prepareAt() : createXt;
-function boot(disk) {
-    const {machine, consoleTarget} = createMachine();
-    machine.chips.fdc1.insert(0, disk, geometry);
+async function boot(disk) {
+    const {machine, consoleTarget, capture} = await createMachine(disk);
     machine.reset();
     const consoleIo = new InteractiveConsole(consoleTarget, {perKeySteps: 15000});
     const rows = () => consoleIo.screen().match(/.{80}/g).map(row => row.trim()).filter(Boolean);
@@ -79,23 +102,26 @@ function boot(disk) {
         assert.fail(`Missing ${label}\n${rows().join('\n')}`);
     }
     waitFor(lines => lines.includes(banner) && lines.at(-1) === prompt, 'MS-DOS 4.00 and A> prompt');
-    return (command, expected = () => true) => {
+    function command(command, expected = () => true) {
         assert.deepEqual(consoleIo.type(command + '\n'), [], command);
         waitFor(lines => {
             const reply = lines.lastIndexOf(prompt + command);
             return reply >= 0 && lines.slice(reply + 1).some(expected) && lines.at(-1) === prompt;
         }, command);
-    };
+    }
+    return {command, capture};
 }
 
 const disk = Uint8Array.from(original);
 assert.equal(readFile(disk, 'TEST.TXT'), null, 'pristine floppy');
-const command = boot(disk);
+const {command, capture} = await boot(disk);
 command('ver', row => row === banner);
 command('dir', row => /^COMMAND\s+COM\s+/.test(row));
 command('echo MSDOS40-WORKS>TEST.TXT');
 command('type TEST.TXT', row => row === 'MSDOS40-WORKS');
-assert.equal(Buffer.from(readFile(disk, 'TEST.TXT')).toString('ascii'), 'MSDOS40-WORKS\r\n');
-const reopened = boot(disk.slice());
-reopened('type TEST.TXT', row => row === 'MSDOS40-WORKS');
-console.log(`${atImage ? '386 AT' : 'PC/XT'}: MS-DOS 4.00 reached A>, executed commands and reopened a guest-written file.`);
+const saved = capture();
+assert.equal(Buffer.from(readFile(saved, 'TEST.TXT')).toString('ascii'), 'MSDOS40-WORKS\r\n');
+const reopened = await boot(saved);
+reopened.command('type TEST.TXT', row => row === 'MSDOS40-WORKS');
+const route = namedAt ? '386 AT named profile' : atImage ? '386 AT' : 'PC/XT';
+console.log(`${route}: MS-DOS 4.00 reached A>, executed commands and reopened a guest-written file.`);
