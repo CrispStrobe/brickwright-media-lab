@@ -1,0 +1,16 @@
+{
+  "title": "SvarDOS stable 20250427 installer and recovery shell",
+  "machine": "i80386",
+  "machineConfig": "freedos-vga",
+  "slots": {
+    "releaseZip": "svardos-20250427-floppy-1.44M.zip"
+  },
+  "release": {
+    "url": "http://svardos.org/download/20250427/svardos-20250427-floppy-1.44M.zip",
+    "sha256": "3a648ab160167d0e5cc96db35d3bef487c5995a9da93f1262be02ec5c1aca6dd",
+    "floppy": "svdos-1.44M-disk-1.img",
+    "floppySha256": "4db7fcab7388909d8e1d1cd4433f30d96cf3740ae363c889243e9f39bcdccda5"
+  },
+  "floppyGeometry": {"cylinders": 80, "heads": 2, "sectors": 18, "bytesPerSector": 512},
+  "expect": ["Welcome to SvarDOS", "SvarCOM shell ver 2025.1", "SVAR-WORKS"]
+}
