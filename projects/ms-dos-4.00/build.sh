@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ $# != 2 ]]; then
-    echo "Usage: DOSBOX_X=/path/to/dosbox-x BW_BOARD_DIR=/path/to/bw-board $0 /path/to/microsoft.tar.gz output.img" >&2
+if [[ $# -lt 2 || $# -gt 3 || ( ${3:-360} != 360 && ${3:-360} != 1440 ) ]]; then
+    echo "Usage: DOSBOX_X=/path/to/dosbox-x BW_BOARD_DIR=/path/to/bw-board $0 /path/to/microsoft.tar.gz output.img [360|1440]" >&2
     exit 2
 fi
 project="$(cd "$(dirname "$0")" && pwd)"
@@ -35,4 +35,4 @@ if ! [[ -f "$work/dos/STATUS.TXT" ]] || ! grep -q '^complete' "$work/dos/STATUS.
     tail -60 "$work/dos/BUILD.LOG" >&2
     exit 1
 fi
-node "$project/make-image.mjs" "$work/dos/SRC" "$2"
+node "$project/make-image.mjs" "$work/dos/SRC" "$2" "${3:-360}"

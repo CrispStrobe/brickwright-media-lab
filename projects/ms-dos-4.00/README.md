@@ -10,8 +10,11 @@ The board proof boots the image on the PC/XT with the bw-board BIOS, runs
 `VER` and `DIR`, writes a file, verifies its FAT12 bytes and reads it after
 a fresh boot of the written floppy.
 
-The 80386 AT trial with the Bochs BIOS stayed at `Booting from Floppy...`
-within a 20-million-step budget. The verified launch profile is PC/XT.
+On the 80386 AT, the same DOS binaries pass the command and persistence
+checks on a 1.44 MB floppy with the Bochs BIOS and a matching drive type.
+The 360 KiB and 1.2 MB AT trials stayed at `Booting from Floppy...` within
+their test budgets. The installed Controller route still needs a matching
+1.44 MB profile and an end-to-end check.
 
 ```sh
 BW_BOARD_DIR=/path/to/bw-board node projects/ms-dos-4.00/proof.mjs
@@ -32,6 +35,17 @@ curl -fL https://codeload.github.com/microsoft/MS-DOS/tar.gz/2d04cacc5322951f187
 DOSBOX_X=/path/to/dosbox-x BW_BOARD_DIR=/path/to/bw-board \
   projects/ms-dos-4.00/build.sh microsoft.tar.gz rebuilt.img
 cmp projects/ms-dos-4.00/msdos40.img rebuilt.img
+```
+
+To reproduce and test the locally built AT floppy, use the ROM files
+`BIOS-bochs-legacy` and `vgabios-lgpl.bin` in bw-board's `roms/free-at-bios`
+directory. The proof checks both firmware hashes and the generated floppy
+hash.
+
+```sh
+DOSBOX_X=/path/to/dosbox-x BW_BOARD_DIR=/path/to/bw-board \
+  projects/ms-dos-4.00/build.sh microsoft.tar.gz at.img 1440
+BW_BOARD_DIR=/path/to/bw-board node projects/ms-dos-4.00/proof.mjs at.img
 ```
 
 The recipe was run with DOSBox-X 2026.10.01 on macOS. It checks the original
