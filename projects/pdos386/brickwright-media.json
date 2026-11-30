@@ -1,0 +1,16 @@
+{
+  "title": "PDOS/386 hard-disk qualification",
+  "machine": "i80386",
+  "machineConfig": "PCAT80386_EXPERIMENTAL_4M_HDD_FREEDOS_VGA",
+  "executionMode": "functional",
+  "slots": {
+    "publisherVhd": "pdos.vhd"
+  },
+  "geometry": {
+    "cylinders": 947,
+    "heads": 16,
+    "sectors": 63
+  },
+  "bootStepBudget": 90000000,
+  "expect": ["Welcome to PDOS/386", "Welcome to PCOMM", "C:\\]"]
+}

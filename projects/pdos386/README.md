@@ -1,0 +1,50 @@
+# PDOS/386 on the functional 386 AT
+
+The 32-bit guest reaches PCOMM on the 4 MiB AT with LGPL Bochs BIOS and
+VGABios. At 15 million steps the guest was still reading the kernel.
+The repeatable test reached the interactive `C:\]` prompt after about
+58 million steps. The BIOS message `Booting from Hard Disk...` stays on the
+screen during that load. The proof reports disk progress every five million
+steps and fails if the prompt is absent after 90 million.
+
+## Prepare a local disk
+
+Start with the reviewed [publisher ZIP](https://www.pdos.org/pdos.zip), SHA-256
+`46da1f8083d9dc1951011832a3fa471c675dba0b93c853707a8fdcd2c0e2f7db`.
+The publisher updates this URL in place. Extract its `pdos.vhd` locally.
+The recipe accepts the exact fixed VHD with SHA-256
+`9ec1ded92f2ca19148c79314879d1223a9ba038b91e9bf51baab3acf6be09af7`.
+
+```sh
+node projects/pdos386/prepare.mjs /path/to/pdos.vhd /path/to/pdos386.img
+```
+
+The conversion verifies the VHD data, CHS geometry and partition end. It
+removes the VHD footer and one zero-filled sector after the active partition.
+The raw result is 488,742,912 bytes with geometry 947 × 16 × 63 and SHA-256
+`8284695f2ca35979402900bb722b97e9268d6a5f27d4a1ba46dbb0d21903ce6c`.
+Existing output files are preserved.
+
+In Brickwright, open **Machines → 80386 → Boot a local DOSBox HDD** and
+select `pdos386.img` and [pdos386.conf](pdos386.conf). The configuration gives
+the loader the CHS geometry and selects the hard disk as the boot device.
+Select **Boot disk**. The disk/config pair passed Brickwright's local HDD
+configuration parser. The execution proof below runs the board directly.
+
+## Verify the guest
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node projects/pdos386/proof.mjs /path/to/pdos.vhd
+```
+
+The test boots with the ordinary JS machine, types an `ECHO` command, reads
+the publisher's README, and copies it to a new guest file and reads that file
+back. Writes stay in the emulator's disk copy. The test accepts the original
+disk as a local input. If it is placed at `projects/pdos386/pdos.vhd`, the
+Media Lab verifier discovers it and runs the same proof. Without the local
+disk, the verifier records a skip.
+
+The publisher identifies the kernel as public domain and says the full disk
+contains separately copyrighted tools. The full image is supplied locally and
+keeps the publisher's notices. PDOS/86 remains the separate 16-bit Machines
+entry. [PDOS upstream](https://www.pdos.org/)
