@@ -1,0 +1,9 @@
+{
+  "title": "Native C on Minix 2.0.4 (qualification)",
+  "machine": "i80386",
+  "machineConfig": "PCAT80386_EXPERIMENTAL_4M_HDD_FREEDOS_VGA",
+  "slots": {
+    "upstreamDisk": "hd-64MB.img.gz"
+  },
+  "expect": ["result-42", "result-48"]
+}
