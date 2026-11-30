@@ -94,6 +94,12 @@ jobs:
         run: sh projects/x86-benchmarks/review.sh
         working-directory: media-lab
 
+      - name: Verify EDR-DOS floppy preparation and rejection
+        working-directory: media-lab
+        run: |
+          projects/edr-dos/fetch.sh
+          node --test projects/edr-dos/prepare.test.mjs
+
       # --fetch runs each fetch-only project's fetch.sh (sha-verified) so the
       # prebuilt upstream binaries (f83/small-c/volksforth) are exercised too,
       # without this repo re-hosting them. A download that verifies wrong fails.
