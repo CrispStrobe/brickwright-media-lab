@@ -85,3 +85,22 @@ expanded-RAM option. Mount `spi.raw` with SD (SPI), or `corsham.dsk` with Corsha
 `BW_BOARD_DIR=/path/to/bw-board node proof.mjs` boots all three discs and verifies the
 CP/M banner, the guest directory listing from `DIR`, and return to the prompt.
 Use a Brickwright ROM with the fixed serial-delay entries at $1ED4 and $1EEB.
+
+## Assemble and run editable 6502 source
+
+Use the original Corsham archive with Node.js 22, `unzip` and a bw-board checkout.
+The archive supplies BEDIT and the native assembler. The runner verifies the
+archive hash before starting the emulator.
+
+```sh
+curl -fL https://github.com/davidgiven/cpm65/releases/download/dev/kim-1-sdshield.zip -o kim-1-sdshield.zip
+BW_BOARD_DIR=/path/to/bw-board node run-native-asm.mjs kim-1-sdshield.zip
+```
+
+The example prints `X`. Copy [native-demo.asm](native-demo.asm), change
+`lda #88` to `lda #89`, and pass the new source file as the final argument.
+The result changes to `Y`. BEDIT saves the typed source as `BWDEMO.ASM`,
+`ASM BWDEMO.ASM BWDEMO.COM` builds it inside CP/M-65, and the runner checks
+the directory before executing it. Each run uses a fresh in-memory copy of
+the Corsham disk. Source needs to fit BEDIT’s ASCII line input, and the guest
+program must return to the CP/M prompt without interactive input.
