@@ -1,38 +1,21 @@
 import assert from 'node:assert/strict';
-import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
-import {gunzipSync} from 'node:zlib';
+import {geometry, manifest, readPublisherDisk, verify} from './media.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const manifest = JSON.parse(readFileSync(join(here, 'brickwright-media.json'), 'utf8'));
 const board = resolve(process.env.BW_BOARD_DIR || join(here, '../../../bw-board'));
 const {ExperimentalI80386ATMachine, [manifest.machineConfig]: base} =
     await import(pathToFileURL(join(board, 'src/experimental/i80386-at-machine.js')));
 const {InteractiveConsole} = await import(pathToFileURL(join(board, 'src/interactive-console.js')));
 
-function verify(bytes, sha256, name) {
-    assert.equal(createHash('sha256').update(bytes).digest('hex'), sha256, name);
-    return bytes;
-}
-const archive = verify(readFileSync(join(here, manifest.slots.upstreamDisk)),
-    'aa88c11e433016b41e9fe1cd98ce852addc7163fae63e916b1bff37b9edf1358', 'upstream gzip');
-const disk = verify(gunzipSync(archive, {maxOutputLength: 64 * 1024 * 1024}),
-    '0ae62dfeb9608b76643cdcfb7189161981569240ad91246df0ac4c3c743769d8', 'upstream image');
 const bios = verify(readFileSync(join(board, 'roms/free-at-bios/BIOS-bochs-legacy')),
     '6481181809b58a9f805346a7ecf9bebdaf5b322c32825fb49ee89da51552c4ac', 'Bochs BIOS');
 const vga = verify(readFileSync(join(board, 'roms/free-at-bios/vgabios-lgpl.bin')),
     '76af53f14955df3edd6365daa64393e91fafe55241c2c00384ff05b740431da1', 'VGABios');
 
-// The active partition is laid out with 16 heads and 63 sectors per track.
-// The release pads the drive to 64 MiB, which includes 32 extra zero sectors.
-const geometry = {cylinders: 130, heads: 16, sectors: 63};
-const ataBytes = geometry.cylinders * geometry.heads * geometry.sectors * 512;
-assert.equal((disk.readUInt32LE(454) + disk.readUInt32LE(458)) * 512, ataBytes,
-    'the ATA size must cover the whole partition');
-assert(disk.subarray(ataBytes).every(byte => byte === 0), 'the disk tail must be empty');
-const writableDisk = Uint8Array.from(disk.subarray(0, ataBytes));
+const writableDisk = readPublisherDisk();
 
 // Type 47 CMOS geometry for the primary disk. Boot from hard disk only.
 const cmos = [
