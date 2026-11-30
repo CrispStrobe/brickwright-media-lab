@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""Build the minimal Corsham or K-1013 archive from a pinned CP/M-65 release."""
+
+import argparse
+from io import BytesIO
+from pathlib import Path
+from zipfile import ZipFile
+
+from minimal_disk import LICENSE_SHA256, minimal_disk, verified_bytes, write_archive
+
+
+PROFILES = {
+    "corsham": (
+        "cbdba313cc503995d80009b194253cce589cfeed76cc9668a1de2b83a926f0e0",
+        "bootsdshield.pap", "CPM-BOOT.DSK",
+    ),
+    "k1013": (
+        "9b3fe45a55136d993f8ec8e8b2e7e235df4b864a27dd549b7702eb6e71083534",
+        "boot.pap", "diskimage.imd",
+    ),
+}
+TRACKS = 77
+SECTORS = 26
+SECTOR_SIZE = 256
+TRACK_SIZE = SECTORS * SECTOR_SIZE
+DISK_SIZE = TRACKS * TRACK_SIZE
+
+
+def decode_imd(original):
+    """Read the pinned single-sided mkimd layout in logical sector order."""
+    disk = bytearray(DISK_SIZE)
+    track_headers = []
+    stream = BytesIO(original)
+    stream.seek(original.index(b"\x1a") + 1)
+    for cylinder in range(TRACKS):
+        if stream.read(5) != bytes((3, cylinder, 0, SECTORS, 1)):
+            raise ValueError(f"Unexpected IMD track header at cylinder {cylinder}")
+        order = stream.read(SECTORS)
+        if set(order) != set(range(SECTORS)):
+            raise ValueError(f"Invalid IMD sector map at cylinder {cylinder}")
+        track_headers.append(order)
+        for sector in order:
+            kind = stream.read(1)
+            if kind == b"\x01":
+                data = stream.read(SECTOR_SIZE)
+            elif kind == b"\x02":
+                data = stream.read(1) * SECTOR_SIZE
+            else:
+                raise ValueError(f"Unsupported IMD sector type: {kind!r}")
+            if len(data) != SECTOR_SIZE:
+                raise ValueError("Truncated IMD sector")
+            offset = cylinder * TRACK_SIZE + sector * SECTOR_SIZE
+            disk[offset:offset + SECTOR_SIZE] = data
+    if stream.read(1):
+        raise ValueError("Unexpected data after the last IMD track")
+    return disk, track_headers
+
+
+def encode_imd(disk, track_headers):
+    image = bytearray(b"IMD 1.18: Minimal CP/M-65 for KIM-1\r\n\x1a")
+    for cylinder, order in enumerate(track_headers):
+        image.extend(bytes((3, cylinder, 0, SECTORS, 1)))
+        image.extend(order)
+        for sector in order:
+            offset = cylinder * TRACK_SIZE + sector * SECTOR_SIZE
+            data = disk[offset:offset + SECTOR_SIZE]
+            if data.count(data[0]) == SECTOR_SIZE:
+                image.extend((2, data[0]))
+            else:
+                image.append(1)
+                image.extend(data)
+    return image
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("profile", choices=PROFILES)
+    parser.add_argument("upstream", type=Path)
+    parser.add_argument("license", type=Path, help="LICENSE from the pinned source checkout")
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    sha256, tape_name, disk_name = PROFILES[args.profile]
+    upstream = verified_bytes(args.upstream, sha256)
+    notice = verified_bytes(args.license, LICENSE_SHA256)
+    notice = notice.replace(
+        b"Copyright (c) 2022, David Given\n",
+        b"Copyright (c) 2022, David Given\nCopyright (c) 2024, Eduardo Casino (KIM-1 port)\n",
+    )
+    with ZipFile(BytesIO(upstream)) as archive:
+        tape = archive.read(tape_name)
+        disk = archive.read(disk_name)
+    if args.profile == "k1013":
+        disk, track_headers = decode_imd(disk)
+    disk = minimal_disk(disk, DISK_SIZE, TRACK_SIZE, 2048, 128, 1)
+    if args.profile == "k1013":
+        disk = encode_imd(disk, track_headers)
+    write_archive(args.output, {tape_name: tape, disk_name: disk, "LICENSE": notice})
+
+
+if __name__ == "__main__":
+    main()
