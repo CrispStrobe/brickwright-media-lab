@@ -9,7 +9,7 @@ route. [Current machine matrix](MATRIX.md)
 | Candidate | License evidence | Current result | Next qualification |
 | --- | --- | --- | --- |
 | EDR-DOS and SvarDOS | EDR-DOS cites the 2022 DRDOS, Inc. grant for CP/M derivatives. The minimal image includes FreeDOS SYS under GPL-2.0-or-later. SvarDOS packages have their own terms. | EDR-DOS single-kernel floppy boots on PC/XT and 386 AT and reads a guest-written file after a fresh boot. | Review the selected distribution's packages and notices for Machines. Qualify applications, TSRs, and protected-mode programs individually. |
-| PDOS/86 and PDOS/386 | PDOS/86 source and disk notices use public-domain or CC0 terms. Review the separate 386 disk's contents before adopting it. | PDOS/86 is already in Machines for 8086 and 80386 AT. Both rows boot the 16-bit guest. The 32-bit VHD reaches PCOMM in QEMU. | Diagnose the 32-bit disk handoff on the bw-board AT and qualify a native workload and persistence. |
+| PDOS/86 and PDOS/386 | PDOS/86 source and disk notices use public-domain or CC0 terms. The 32-bit publisher disk keeps its component-specific terms. | PDOS/86 is already in Machines for 8086 and 80386 AT. Both rows boot the 16-bit guest. The [32-bit disk](../projects/pdos386/README.md) reaches PCOMM on both QEMU and bw-board. | Use the prepared local disk in Brickwright. Fresh-boot persistence and a reviewed distributable disk remain open. |
 | Mainstream MS-DOS 4.00 | Microsoft and IBM's `v4.0` repository release is MIT. | The lab's existing Multitasking MS-DOS beta reaches the banner and stops with error 4560. | Build `v4.0/src`, prepare media, reach the shell, and check the version, a native command and file readback. |
 | Takeda Toshiya's MS-DOS Player | The selected source README says GNU GPL version 2. It identifies CPU core and other upstream components with their own notices. | Candidate for Windows console tool testing. | Pin the Windows build and test a COM, an MZ with relocations, then one DPMI client on a named CPU build. Verify any native Linux/macOS port and its terms independently. |
 
@@ -37,11 +37,12 @@ ZIP URL. The reviewed download had SHA-256
 [PDOS/386 archive](https://www.pdos.org/pdos.zip)
 
 QEMU 11.0.2 with a 486 CPU, 16 MiB RAM and the fixed VHD on IDE reached
-the PDOS/386 banner and PCOMM. `echo pdos386` printed `pdos386` and returned
-to `C:\]`. On the bw-board functional 386 AT with 4 MiB, Bochs firmware
-detected the same disk as 466 MiB. The run reached `Booting from Hard Disk...`
-and exhausted a 15-million-step budget before a PDOS banner. That comparison
-leaves firmware, memory and ATA behavior to isolate.
+PCOMM and executed `echo pdos386`. The bw-board 4 MiB functional AT also
+boots the disk and executes PCOMM commands. The previous 15-million-step
+run stopped while the loader was still reading kernel sectors. The repeatable
+proof budgets 90 million steps and reports ATA progress. It reached the
+interactive prompt after about 58 million steps and verified guest copy
+and readback. [PDOS/386 preparation and proof](../projects/pdos386/README.md)
 
 ## Microsoft MS-DOS 4.00
 
