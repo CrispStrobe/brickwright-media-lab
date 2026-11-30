@@ -100,6 +100,12 @@ jobs:
           projects/edr-dos/fetch.sh
           node --test projects/edr-dos/prepare.test.mjs
 
+      - name: Verify the MINIX compiler disk and local AT geometry
+        working-directory: media-lab
+        run: |
+          projects/minix-2.0-native-cc/fetch.sh
+          node --test projects/minix-2.0-native-cc/prepare.test.mjs
+
       # --fetch runs each fetch-only project's fetch.sh (sha-verified) so the
       # prebuilt upstream binaries (f83/small-c/volksforth) are exercised too,
       # without this repo re-hosting them. A download that verifies wrong fails.
