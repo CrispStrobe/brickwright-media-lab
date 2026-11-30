@@ -29,9 +29,9 @@ partitioning, boot the floppy again and choose drive C:, format it, and
 confirm installation. The installer reports
 `C: - WRITE FAILURE`. The drive contains the formatted FAT12 volume and a
 zero-byte `KERNEL.SYS` at this point. A probe saw the ATA writes issued
-without the controller's error flag. The same floppy and disk geometry
-complete the first installer stage in QEMU 11.0.2 with SeaBIOS and advance
-to package extraction on the HDD. The native failure remains open.
+without the controller's error flag. With the same floppy and disk geometry,
+QEMU 11.0.2 with SeaBIOS completed the second-stage package installation
+and displayed `SvarDOS has been installed`. The native failure remains open.
 
 ## Media and licensing
 
