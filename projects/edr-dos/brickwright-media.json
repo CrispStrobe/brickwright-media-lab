@@ -1,0 +1,10 @@
+{
+  "title": "EDR-DOS kernel and command interpreter 20260309",
+  "machine": "i8086",
+  "machineConfig": "PCXT8086",
+  "slots": {
+    "releaseZip": "edrdos_20260309_image.zip"
+  },
+  "expect": ["Enhanced DR-DOS kernel 20260309", "A:\\>", "EDR-WORKS"],
+  "notes": "Qualification using the publisher's minimal floppy on PC/XT and 386 AT. SvarDOS distribution media are separate."
+}

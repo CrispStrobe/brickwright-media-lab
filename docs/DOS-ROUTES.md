@@ -1,0 +1,58 @@
+# DOS candidates and execution paths
+
+Media Lab already has a real FreeDOS boot path and Brickwright already has a
+DOS service runner for selected COM and MZ programs. A booted DOS tests the
+guest kernel, BIOS, and disk. A host runner tests the DOS calls it implements.
+Use the same small programs for comparison and report the behavior on each
+route. [Current machine matrix](MATRIX.md)
+
+| Candidate | License evidence | Current result | Next qualification |
+| --- | --- | --- | --- |
+| EDR-DOS and SvarDOS | EDR-DOS cites the 2022 DRDOS, Inc. grant for CP/M derivatives. The minimal image includes FreeDOS SYS under GPL-2.0-or-later. SvarDOS packages have their own terms. | EDR-DOS single-kernel floppy boots on PC/XT and 386 AT and reads a guest-written file after a fresh boot. | Review the selected distribution's packages and notices for Machines. Qualify applications, TSRs, and protected-mode programs individually. |
+| PDOS/86 and PDOS/386 | PDOS/86 source and disk notices use public-domain or CC0 terms. Review the separate 386 disk's contents before adopting it. | PDOS/86 is already in Machines for 8086 and 80386 AT. Both rows boot the 16-bit guest. | Qualify the selected 32-bit VHD on the AT and test a native tool and read/write persistence. |
+| Mainstream MS-DOS 4.00 | Microsoft and IBM's `v4.0` repository release is MIT. | The lab's existing Multitasking MS-DOS beta reaches the banner and stops with error 4560. | Build `v4.0/src`, prepare media, reach the shell, and check the version, a native command and file readback. |
+| Takeda Toshiya's MS-DOS Player | The selected source README says GNU GPL version 2. It identifies CPU core and other upstream components with their own notices. | Candidate for Windows console tool testing. | Pin the Windows build and test a COM, an MZ with relocations, then one DPMI client on a named CPU build. Verify any native Linux/macOS port and its terms independently. |
+
+## EDR-DOS and SvarDOS
+
+The publisher's minimal EDR-DOS floppy is the first boot candidate. Its kernel
+banner cites the 2022 grant and source revision. Original Caldera notices
+remain in source files. Use the publisher's exact image for qualification.
+Record package-level terms before offering a full SvarDOS distribution.
+[EDR-DOS release](https://github.com/SvarDOS/edrdos/releases/tag/v20260309)
+[2022 grant](https://github.com/SvarDOS/edrdos/blob/579ab148df4d6af82752155137e0cad6a31b1a34/license.htm)
+[FreeDOS SYS source notice](https://github.com/FDOS/kernel/blob/c0127001908405d30d90f1755ad10c1b59ea8c90/sys/sys.c#L14)
+[Boot and persistence proof](../projects/edr-dos/README.md)
+
+## PDOS
+
+PDOS/86 is the existing educational and compatibility baseline. Its publisher's
+360 KiB floppy has a README that calls it PDOS/386, so use the actual
+kernel banner and source record to identify it. The upstream 32-bit download
+contains a 488,743,936-byte `pdos.vhd`. The publisher updates its unversioned
+ZIP URL. The reviewed download had SHA-256
+`46da1f8083d9dc1951011832a3fa471c675dba0b93c853707a8fdcd2c0e2f7db`.
+[PDOS/86 launch and verification](../projects/pdos86/README.md)
+[PDOS upstream downloads](https://www.pdos.org/)
+[PDOS/386 archive](https://www.pdos.org/pdos.zip)
+
+## Microsoft MS-DOS 4.00
+
+Use the mainstream source tree at the pinned Microsoft revision. Keep its
+result distinct from the existing `v4.0-ozzie` beta. Capture the build
+environment and the checksums of the generated boot media before testing DOS
+calls. [MIT grant](https://github.com/microsoft/MS-DOS/blob/2d04cacc5322951f187bb17e017c12920ac8ebe2/v4.0/LICENSE)
+[Mainstream source](https://github.com/microsoft/MS-DOS/tree/2d04cacc5322951f187bb17e017c12920ac8ebe2/v4.0/src)
+[Existing beta evidence](../projects/ms-dos/README.md)
+
+## MS-DOS Player
+
+Use it first as a Windows CLI comparison runner for compiler and assembler
+fixtures. Its upstream README describes direct access to Windows files and
+environment variables and the ability to run Win32 or Win64 child processes.
+A comparison run should use a disposable directory and a known environment.
+The project targets character-mode tools. DPMI coverage needs execution of
+the selected protected-mode workload with a verified exit and output.
+[Author's project](https://takeda-toshiya.my.coocan.jp/msdos/)
+[Pinned source README](https://github.com/roytam1/msdos-player/blob/154a7fc181c23f89c99d61e0fcb2d95ed4157ad6/readme.txt)
+[Pinned Windows build recipe](https://github.com/roytam1/msdos-player/blob/154a7fc181c23f89c99d61e0fcb2d95ed4157ad6/Makefile)
