@@ -110,6 +110,19 @@ the disk. Source needs to fit BEDIT’s ASCII line input, and the guest program
 must return to the CP/M prompt without interactive input. The CLI defaults to
 the Corsham development disk and also accepts all three pinned upstream ZIPs.
 
+To keep the compiled program, save the resulting raw disk and reopen it in a
+fresh KIM-1 session with the same drive ZIP.
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node run-native-asm.mjs --save-image my-program.img k1013-development.zip edited.asm
+BW_BOARD_DIR=/path/to/bw-board node run-native-asm.mjs --reopen-image my-program.img k1013-development.zip
+```
+
+The save includes `BWDEMO.ASM`, `BWDEMO.COM` and the assembler's symbol file.
+The reopen command boots from the saved disk and runs the existing
+`BWDEMO.COM`. To load the same disk in Brickwright, select its drive and
+choose the file under **Saved CP/M-65 disk (.img)** in Machines.
+
 To reproduce the archives, use `./fetch.sh /path/to/archives` to retain the
 verified upstream ZIPs. The builds preserve the boot track and the five selected
 files and include the [CP/M-65 notice](https://github.com/davidgiven/cpm65/blob/ff7f5f938607195c562e53f0a4558086aab4663a/LICENSE)

@@ -152,7 +152,7 @@ jobs:
           projects/kim1-cpm65/fetch.sh "$RUNNER_TEMP/kim1-upstream"
           node projects/kim1-cpm65/proof.mjs
 
-      - name: Reproduce development archives and assemble on all KIM-1 drives
+      - name: Reproduce development archives and reopen built executables on all KIM-1 drives
         working-directory: media-lab/projects/kim1-cpm65
         env:
           BW_BOARD_DIR: ${{ github.workspace }}/bw-board
@@ -170,8 +170,15 @@ jobs:
           for drive in spi corsham k1013; do
             cmp "$drive-minimal.zip" "$upstream/$drive-minimal.zip"
             cmp "$drive-development.zip" "$upstream/$drive-development.zip"
-            result="$(node run-native-asm.mjs "$drive-development.zip" "$RUNNER_TEMP/edited.asm")"
+            image="$RUNNER_TEMP/$drive.img"
+            result="$(node run-native-asm.mjs --save-image "$image" "$drive-development.zip" "$RUNNER_TEMP/edited.asm")"
+            test "$result" = Y
+            result="$(node run-native-asm.mjs --reopen-image "$image" "$drive-development.zip")"
             test "$result" = Y
           done
+          if node run-native-asm.mjs --reopen-image "$RUNNER_TEMP/corsham.img" k1013-development.zip > "$RUNNER_TEMP/wrong-drive.log" 2>&1; then
+            exit 1
+          fi
+          grep -q 'boot track does not match the drive' "$RUNNER_TEMP/wrong-drive.log"
           result="$(node run-native-asm.mjs "$upstream/kim-1-sdshield.zip")"
           test "$result" = X
