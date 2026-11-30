@@ -38,6 +38,9 @@ select `pdos386.img` and [pdos386.conf](pdos386.conf). The configuration gives
 the loader the CHS geometry and selects the hard disk as the boot device.
 Select **Boot disk**. The disk/config pair passed Brickwright's local HDD
 configuration parser. The execution proof below runs the board directly.
+The installed app's **Download HDD image + JSON** action currently caps
+exports at 64 MiB. This 466 MiB disk exceeds that limit. The CLI test
+exercises the board's ATA export directly.
 
 ## Verify the guest
 
@@ -45,12 +48,15 @@ configuration parser. The execution proof below runs the board directly.
 BW_BOARD_DIR=/path/to/bw-board node projects/pdos386/proof.mjs /path/to/pdos.vhd
 ```
 
-The test boots with the ordinary JS machine, types an `ECHO` command, reads
-the publisher's README, and copies it to a new guest file and reads that file
-back. Writes stay in the emulator's disk copy. The test accepts the original
-disk as a local input. If it is placed at `projects/pdos386/pdos.vhd`, the
-Media Lab verifier discovers it and runs the same proof. Without the local
-disk, the verifier records a skip.
+The test boots the ordinary JS machine, reads the publisher's README and
+copies it to `BWPROBE.TXT`. It exports the emulator's ATA image to a temporary
+raw HDD file, boots a fresh AT from that file and checks that PCOMM can still
+read `BWPROBE.TXT`. Both boots took 57.7 million steps in the qualification
+run, with prompts after 40.0 and 50.9 seconds. The proof removes its temporary
+disk and preserves the publisher VHD.
+
+Place the publisher disk at `projects/pdos386/pdos.vhd` to run this proof
+from the Media Lab verifier. Without it, the verifier records a skip.
 
 The publisher identifies the kernel as public domain and says the full disk
 contains separately copyrighted tools. The full image is supplied locally and
