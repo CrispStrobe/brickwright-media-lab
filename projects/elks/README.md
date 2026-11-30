@@ -2,20 +2,10 @@
 
 Upstream: <https://github.com/ghaerr/elks> (GPL-2.0) — the Embeddable
 Linux Kernel Subset, a genuine 16-bit Unix-like OS for the 8086/8088.
-This is the first project here that is a whole OPERATING SYSTEM: not a
-program we assembled and not a service answered one call at a time, but
-a kernel that boots itself, probes the hardware, mounts a root
-filesystem and takes over the machine.
-
-## What runs
-
-The **official v0.9.2 release floppy** `fd1440-fat.img`, unmodified,
-booted on BrickWright's `i8086` PC-XT machine (`PCXT8086`): our BIOS
-ROM, the µPD765 floppy controller, the 8237 DMA controller and the 8259
-interrupt controller, all driving a real GPL kernel. It boots to
-**"Mounted root device"** and panics only because the 1.44 MB floppy
-carries no interactive userland to hand off to — the boot itself is the
-acceptance signal.
+The official **v0.9.2** release floppy `fd1440-fat.img` boots on
+Brickwright's `PCXT8086` profile. It mounts the FAT12 root filesystem
+and reaches an interactive login. In **Machines → 8086 → ELKS on 8086**,
+run the lesson, focus the Controller screen and log in as `root`.
 
 Provenance (encoded in the manifest, pinned in `fetch.sh`):
 
@@ -62,20 +52,27 @@ keyboard** (`machine.keyIn` → 8255 port A + IRQ1, wrapped by
 `src/interactive-console.js`) and runs commands — the headless form of
 what the app's keyboard widget does live.
 
-Proven: authoring and running a program *inside* ELKS in its bundled
-**ELKS BASIC** (MIT — a distinct component from the GPL-2 kernel):
+ELKS includes **ELKS BASIC** under the MIT license. From the guest shell,
+start it with `basic`. The original disk can save and reload a program:
+
+```basic
+10 PRINT 6*7
+SAVE "/bwtest.bas"
+NEW
+LOAD "/bwtest.bas"
+RUN
+```
+
+This prints `42`. The machine proof reads `BWTEST.BAS` back from FAT12,
+boots a fresh machine from the edited image, then loads and runs the
+same listing again. Run it with the fetched, verified image:
 
 ```sh
-echo -e 'basic\n10 PRINT "HELLO FROM ELKS"\n20 PRINT 6*7\nRUN' \
-  | node scripts/elks-shell.mjs --stdin
-# … login: root
-# # basic
-# ELKS BASIC   10240 bytes free
-# RUN
-# HELLO FROM ELKS
-# 42
-# Ok
+BW_BOARD_DIR=/path/to/bw-board node proof.mjs --save-reopen
 ```
+
+Use `ELKS_IMAGE` to point the proof at a copy stored elsewhere. It
+uses an in-memory working copy of the floppy.
 
 `/bin` is rich: a Nano-X windowing system (`nxterm`, `nxtetris`,
 `paint`, `nxcalc`), games, audio (`play`), `vi`/`sed`/`tar`, and
@@ -85,13 +82,14 @@ binds. (Component licences vary — the kernel is GPL-2, ELKS BASIC is MIT;
 some optional tools carry their own terms and must be checked before use,
 e.g. a bundled C compiler is not assumed free.)
 
-## The image is fetched, never re-hosted
+## Image and corresponding source
 
-ELKS is GPL-2; we run it as a black-box workload, which the licence
-regime permits. This project ships only the manifest, the provenance and
-a `fetch.sh` that pulls the artifact from the upstream release — the
-user's fetch is the distribution event, and what is distributed is
-ghaerr's honestly-licensed release, not a copy of ours.
+The app downloads the checksum-pinned image from the
+[Media Lab ELKS media branch](https://github.com/CrispStrobe/brickwright-media-lab/tree/1ebf1392e2c31f58c90d0c849c20c57e16c02614/projects/elks).
+This mirror supports cross-origin downloads and has the same SHA-256 as
+the official release asset. The corresponding
+[ELKS v0.9.2 source](https://github.com/ghaerr/elks/tree/e7a56a4334e0ef9a2261d1c2de54db31ba40fdf0)
+identifies the kernel and userland licenses.
 
 A symboled local build (kernel a.out + `system.map`) is kept separately
 for gdb / cpu-differential tracing; it is a DIFFERENT binary from the

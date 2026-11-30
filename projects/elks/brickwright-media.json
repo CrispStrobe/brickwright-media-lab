@@ -6,6 +6,7 @@
     "floppy": "fd1440-fat.img"
   },
   "floppy": {
+    "sha256": "637a1d07ac1b18c7e8fafbf64911ceaa5864a37c60e23878d498534ccaae366b",
     "geometry": {
       "cylinders": 80,
       "heads": 2,
@@ -75,5 +76,5 @@
       }
     }
   },
-  "notes": "Official v0.9.2 release floppy, run unmodified. Needs a PC/AT BIOS ROM (pass romBytes) plus the at-floppy-drive-type quirk: ELKS reads the floppy drive type from INT 13h AH=08h BL, which a bare XT BIOS never sets. Run via bw-board runI8086FloppyBundle; verified by scripts/elks-media-proof.mjs. GPL-2 kernel; fetched, never re-hosted."
+  "notes": "Official v0.9.2 release floppy, run unmodified. Uses the free PC/XT BIOS with the at-floppy-drive-type quirk. ELKS expects INT 13h AH=08h to return the floppy drive type in BL. The boot proof checks the root mount, and the optional save proof checks interactive BASIC and FAT12 persistence. The Media Lab mirror matches the official release bytes."
 }
