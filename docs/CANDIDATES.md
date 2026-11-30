@@ -66,7 +66,7 @@ and [xv6 profile notes](https://github.com/CrispStrobe/bw-board/blob/master/docs
 | **CP/M-86** | Historical DR grant; exact terms not established here | 8086 | **Deferred:** no CP/M-86 BDOS services | Resolve artifact license and choose booted OS or `INT E0h` service integration |
 | **COHERENT 3.2** | Historical free-distribution grant; exact terms not established here | 286-class AT | **Deferred:** no qualified image/profile | Review exact grant and board/devices; CPU tier alone does not establish bootability |
 | **os8088** | MIT project; bundled MS Word material needs separate review | 8086, graphics | **Deferred:** display and distribution-content gates | Select a clean artifact and prove rendered output |
-| **SvarDOS / EDR-DOS** | Mixed MIT, EDR-specific and package terms | 8086/AT, image-dependent | **Deferred:** distribution review required | Review exact components; FreeDOS already provides the current DOS host |
+| **[EDR-DOS / SvarDOS](../projects/edr-dos/README.md)** | DRDOS, Inc. grant for CP/M derivatives, GPL-2.0-or-later FreeDOS SYS and package-specific terms | PC/XT and free-firmware 386 AT | **Proven:** publisher EDR-DOS 20260309 floppy boots, runs commands and preserves a guest file across fresh boot | Review full SvarDOS packages and qualify application and DPMI compatibility. See [DOS routes](DOS-ROUTES.md). |
 | **Minix 3 / KolibriOS / MenuetOS** | Project/variant-specific BSD/GPL or other terms | Later x86, release-dependent | **Deferred:** outside qualified combinations | Evaluate exact ISA, board, memory and license independently; do not infer support from another extended x86 result |
 | **[FUZIX, 8086 target](https://github.com/EtchedPixels/FUZIX/blob/master/STATUS.md)** | GPL-2.0 main tree, LGPL libraries, application-specific terms | 8086 | **Blocked:** upstream IBMPC port remains early sketches | Keep separate from functioning ports on other architectures |
 | **[FUZIX, Z80 / other 8-bit targets](https://github.com/EtchedPixels/FUZIX)** | [Mixed free components](https://github.com/EtchedPixels/FUZIX/blob/master/LICENCE) | Specific banked-memory boards | **Deferred candidate:** upstream working targets, but Z80 compiler transition warning; CP/M22 target experimental | Pin target/toolchain and implement its memory/devices; not a drop-in CP/M-shim program |
@@ -76,6 +76,9 @@ The [RISC-V OS matrix](RISCV-OS-MATRIX.md) separates the implemented emulator
 from the upstream-port and FPGA research. The
 [packaged Linux proof](../projects/riscv32-linux/README.md) is the current
 emulated-machine baseline; Tang Nano FPGA acceptance remains separate.
+
+[DOS routes](DOS-ROUTES.md) records the distinction between the bootable DOS
+candidates and MS-DOS Player, a GPLv2 Windows host runner candidate.
 
 ## Languages: what runs in the guest today
 
