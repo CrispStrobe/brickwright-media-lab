@@ -79,6 +79,7 @@ For the next learner-facing activities and their priorities, start with
 | [Programmable memory card](projects/kim1-memory-card) | Physical KIM-1 Pico card | Pinned firmware and memcfg source |
 | [Corsham xKIM](projects/kim1-xkim) | KIM-1 expansion ROM | Pinned GPLv3 source |
 | elks | i8086 / PCXT8086 (BIOS + µPD765 + 8237 + 8259) | **Interactive Unix** — boots to a shell; steered by keyboard (`scripts/elks-shell.mjs`), programmed in-OS via bundled ELKS BASIC (MIT). Boot verified by `scripts/elks-media-proof.mjs` |
+| [elks-desmet-c](projects/elks-desmet-c/README.md) | i8086 / PCXT8086, ELKS 0.9.2 | Native C qualification with compile, link, keyboard edit, rebuild and compiler error checks |
 | minix-1.7 | i8086 / PCXT8086 | **Boots** — BSD-3 combo floppy reaches the Minix boot monitor; ships ACK (native C/Pascal/Modula-2) once the kernel starts |
 | minix-2.0 | i80386 free-BIOS (LGPL Bochs BIOS, no proprietary ROM) | **Interactive Unix** — BSD-3 Minix 2.0.4 boots in 16-bit protected mode to a multiuser `login:`, logs in `root`, runs shell commands (the 386 tier the 8086 could not reach) |
 | ms-dos | i80386 free-BIOS | **Boots to banner** — genuinely-MIT Microsoft Multitasking MS-DOS; prints the real "MS-DOS version 4.00 … Microsoft Corp." banner, then the beta core halts at Internal Error 4560 before a prompt (full prompt = build v4.0 from source) |
