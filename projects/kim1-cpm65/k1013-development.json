@@ -1,0 +1,16 @@
+{
+  "file": "k1013-development.zip",
+  "bytes": 25557,
+  "diskBytes": 34479,
+  "sha256": "dba63f432782941f57d5300d7343be393759df2a607e6ae7ae4df990b699eb36",
+  "license": "BSD-2-Clause AND Apache-2.0 WITH LLVM-exception",
+  "source": "https://github.com/davidgiven/cpm65/tree/ff7f5f938607195c562e53f0a4558086aab4663a",
+  "runtimeNotice": "https://github.com/llvm-mos/llvm-mos-sdk/blob/v23.0.0/LICENSE",
+  "files": [
+    "CCP.SYS",
+    "BDOS.SYS",
+    "HELLO.ASM",
+    "ASM.COM",
+    "BEDIT.COM"
+  ]
+}

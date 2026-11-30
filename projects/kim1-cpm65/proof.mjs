@@ -5,15 +5,11 @@ import {createHash} from 'node:crypto';
 import {existsSync, readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
+import {drives} from './profiles.mjs';
 
 const board = process.env.BW_BOARD_DIR || fileURLToPath(new URL('../../../bw-board/', import.meta.url));
 const engine = resolve(board, 'src/kim1-machine.js');
 const url = file => new URL(file, import.meta.url);
-const drives = [
-  {kind: 'spi', file: 'spi.raw', mount: 'mountSD', tape: 'bootsd.pap', disk: 'diskimage.raw'},
-  {kind: 'corsham', file: 'corsham.dsk', mount: 'mountCorshamDisk', tape: 'bootsdshield.pap', disk: 'CPM-BOOT.DSK'},
-  {kind: 'k1013', file: 'k1013.imd', mount: 'mountK1013', tape: 'boot.pap', disk: 'diskimage.imd'}
-];
 const spiOnly = process.argv.includes('--spi-minimal');
 const minimal = spiOnly || process.argv.includes('--minimal');
 const selected = spiOnly ? drives.slice(0, 1) : drives;

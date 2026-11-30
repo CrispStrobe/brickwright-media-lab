@@ -7,6 +7,8 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 LICENSE_SHA256 = "350999c0c37fe0ba35954cbd832282afc7c59e0f1396c37a58a5933056e5376f"
 SYSTEM_FILES = {b"CCP     SYS", b"BDOS    SYS", b"HELLO   ASM"}
+DEVELOPMENT_FILES = SYSTEM_FILES | {b"ASM     COM", b"BEDIT   COM"}
+LLVM_LICENSE_SHA256 = "39ea21bdf141321ce1cd7dc259236bc3e80ae7448edc3899d1e96094bd262e50"
 
 
 def verified_bytes(path, expected):
