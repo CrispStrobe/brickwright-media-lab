@@ -38,9 +38,12 @@ immediately between sectors, and the old ATA model is still busy then.
 
 [bw-board #816](https://github.com/CrispStrobe/bw-board/pull/816) makes the
 named profile ready between write sectors and preserves its scheduled read
-timing. On that board revision, the native installer script partitions its
+timing. With the fix at `42fbd4f2`, the native installer script partitions its
 own blank 10 MiB image, runs both installation stages, and saves it after a
-fresh AT reaches SvarDOS.
+fresh AT reaches SvarDOS. The local qualification run took about 885
+seconds under host contention, including the final boot to `C:\\>`. The
+installed HDD proof then found `PKG.EXE` and read back a guest-written file
+after another fresh boot.
 
 ```sh
 projects/svardos/fetch.sh
