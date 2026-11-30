@@ -82,6 +82,14 @@ binds. (Component licences vary — the kernel is GPL-2, ELKS BASIC is MIT;
 some optional tools carry their own terms and must be checked before use,
 e.g. a bundled C compiler is not assumed free.)
 
+## Edit and run in Brickwright
+
+1. In **Machines → 8086**, run **ELKS BASIC**. The numbered sample opens in BAS and the PC/XT console opens in Controller.
+2. Focus the Controller screen and enter `6` at the prompt. The sample prints `42`. Change `A*7` to `A*8` in BAS, run again, and enter `6` to get `48`.
+3. Use **Save image** in Controller. To continue later, select **Open saved floppy…** in the ELKS BASIC row. This opens the disk's listing in BAS and boots that disk again. Changes made in the guest can be saved to **`/lesson.bas`** before exporting.
+
+The lesson downloads and verifies the same pinned release floppy as **ELKS on 8086**. It builds a working copy with a startup script and a listing. Ordinary ELKS still boots to its login.
+
 ## Image and corresponding source
 
 The app downloads the checksum-pinned image from the
