@@ -16,8 +16,8 @@ is tagged at
 [`579ab14`](https://github.com/SvarDOS/edrdos/tree/579ab148df4d6af82752155137e0cad6a31b1a34).
 ## Prepare and boot in Brickwright
 
-The [Machines catalog candidate](https://github.com/CrispStrobe/brickwright/pull/1999)
-adds **EDR-DOS 20260309 (XT)** and **EDR-DOS 20260309 (AT)**. It uses the
+[Brickwright's Machines catalog](https://github.com/CrispStrobe/brickwright/commit/c69380236e8bd389438b6d99ce34e31fc91c5f2c)
+includes **EDR-DOS 20260309 (XT)** and **EDR-DOS 20260309 (AT)**. It uses the
 original publisher ZIP and checks both the archive and extracted floppy.
 In desktop builds with remote media enabled, **Run** requests the ZIP from
 the publisher. The browser and local-only builds accept the original ZIP
@@ -25,11 +25,12 @@ or the extracted `edrdos.img`.
 
 The rendered catalog was tested on both machine profiles with the publisher
 bytes. DOS reached its prompt, accepted commands and read a file from a
-saved floppy after a fresh boot. The desktop IPC was simulated in that
-test, so the installed desktop route still needs qualification.
+saved floppy after a fresh boot. A separate native Rust probe exercised
+the production HTTP request, the permitted release redirect and the
+archive hash. The dispatched desktop IPC and installed WebView still
+need a release smoke test.
 
-The generic local-machine path below works independently of the catalog
-candidate.
+Use the generic local-machine path below to reopen a modified floppy.
 
 
 ```sh
