@@ -49,6 +49,20 @@ jobs:
           projects/chip8-octo/fetch.sh
           node projects/chip8-octo/proof.mjs --check-player
 
+  zmachine-story:
+    if: ${{ github.event.action != 'labeled' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - name: Reproduce Relay Room and restore both puzzle states
+        run: |
+          projects/punyinform-zmachine/fetch.sh
+          node projects/punyinform-zmachine/proof.mjs
+
   verify:
     if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:media')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:media')) }}
     runs-on: ubuntu-latest

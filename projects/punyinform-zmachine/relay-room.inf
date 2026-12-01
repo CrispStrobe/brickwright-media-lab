@@ -1,0 +1,49 @@
+!% $OMIT_UNUSED_ROUTINES=1
+!% $ZCODE_LESS_DICT_DATA=1
+!% $ZCODE_COMPACT_GLOBALS=1
+! SPDX-License-Identifier: MIT
+
+Constant Story "Relay Room";
+Constant Headline "^An original Brickwright exercise.^";
+Serial "261201";
+Release 1;
+
+Constant STATUSLINE_SCORE;
+Constant NO_SCORE = 0;
+Constant OPTIONAL_NO_DARKNESS;
+Constant INITIAL_LOCATION_VALUE = Workshop;
+
+Include "globals.h";
+Include "puny.h";
+
+Object Workshop "Workshop"
+    with description "A spare jumper lies on the bench. The relay room is north.",
+    n_to RelayRoom;
+
+Object -> Jumper "jumper"
+    with name 'jumper' 'wire' 'link',
+    description "A short wire that bridges the pair of relay test posts.";
+
+Object RelayRoom "Relay Room"
+    with description "Two test posts sit below an indicator lamp. The workshop is south.",
+    s_to Workshop;
+
+Object -> Relay "relay"
+    with name 'relay' 'posts' 'contact' 'lamp',
+    description [;
+        if (self has general) "The relay is closed. The lamp glows green.";
+        "The relay is open. The lamp is dark.";
+    ],
+    before [;
+        Receive:
+            if (noun ~= Jumper) "Only the jumper fits the test posts.";
+            if (self has general) "The contact already has a jumper.";
+            move Jumper to self;
+            give self general;
+            "The relay clicks. The lamp glows green.";
+    ],
+    has scenery container open;
+
+[Initialise;
+    print "^Read the lamp, then bridge the relay contact.^";
+];
