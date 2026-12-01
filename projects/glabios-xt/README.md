@@ -5,8 +5,11 @@ This probe uses the published XT 5160 8088 ROM from
 The manifest pins the exact 8 KiB release artifact and its
 [corresponding source](https://github.com/640-KB/GLaBIOS/tree/b98b0fe396466fa41466a9521f40987c989ae077).
 The [assembly source header](https://github.com/640-KB/GLaBIOS/blob/b98b0fe396466fa41466a9521f40987c989ae077/src/GLABIOS.ASM)
-grants GPLv3 or later. The probe fetches the ROM from the publisher and
-checks its SHA-256. The original boot fixture is MIT.
+grants GPLv3 or later. Media Lab publishes the unmodified
+[8 KiB ROM](glabios-xt.rom) next to the
+[corresponding source and GPL notice](glabios-xt-source.zip). The original
+boot fixture is MIT. The manifest pins both downloads and the proof
+checks the ROM's SHA-256.
 
 ```sh
 projects/glabios-xt/fetch.sh
@@ -48,8 +51,26 @@ the guest, checks its FAT12 bytes and reopens it after a fresh GLaBIOS boot.
 BW_BOARD_DIR=/path/to/bw-board node projects/ms-dos-4.00/proof.mjs --glabios
 ```
 
-The board change is under hosted qualification. Brickwright Machines does
-not expose this BIOS profile yet.
+The XT firmware profile landed in
+[bw-board](https://github.com/CrispStrobe/bw-board/commit/17e4db8b3bfe3171a1571e184f84c8033642ce71).
+The Brickwright Machines entry remains pending.
+
+## Rebuild the publisher ROM
+
+Build [JWasm 2.20](https://github.com/Baron-von-Riedesel/JWasm/tree/ac54827ff40b77ecd6e77ed0866a43fc60cd5fe1),
+then assemble the source archive with the release's date, version and XT
+build options.
+
+```sh
+python3 projects/glabios-xt/build-rom.py /path/to/jwasm /tmp/glabios-rebuilt.rom
+cmp projects/glabios-xt/glabios-xt.rom /tmp/glabios-rebuilt.rom
+```
+
+The upstream tag defaults to the previous version and a 2025 copyright
+banner. The recipe aligns those fields with the publisher's 8X listing.
+JWasm selects an equivalent encoding for eight register comparisons.
+The recipe switches those encodings to match the listing and recalculates
+the ROM checksum. The final SHA-256 must match the published binary.
 
 Rebuild the two-sector fixture with NASM.
 
