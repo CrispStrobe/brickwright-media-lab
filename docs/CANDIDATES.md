@@ -203,7 +203,7 @@ readback in a fresh machine where persistence is part of the activity.
 | **Bochs VGABios** | LGPL-2.1 | VGA firmware used with free AT profile | Graphics/input acceptance remains application-specific |
 | **SeaBIOS** | LGPL-2.1/3, selected component-dependent | Separate candidate; earlier bring-up hit CPU coverage, ROM-window and platform-service gaps | Reassess current board/exact image; no accepted SeaBIOS boot recorded here. Free AT operation no longer depends on it |
 | **SeaVGABIOS** | LGPL-3 | Alternative free VGA firmware | Name/prove exact firmware/profile; not interchangeable evidence for Bochs image |
-| **GLaBIOS** | [GPL-3.0-or-later](https://github.com/640-KB/GLaBIOS/blob/main/src/GLABIOS.ASM) | Upstream free 8088/XT BIOS, alternative to `buildBios` | Pin/configure XT image and prove intended behavior |
+| **[GLaBIOS 0.4.2](../projects/glabios-xt/README.md)** | GPL-3.0-or-later for the publisher XT ROM | **Proven with explicit 5160 switch inputs:** boot a 360 KiB floppy, read a second sector and echo keyboard input on CGA | Wire the XT status inputs and address the keyboard reset and DMA refresh POST warnings before adding a Machines profile. |
 | **coreboot / libreboot** | GPL-2 / GPL-2+/3, components vary | Physical-platform firmware research | Select matching platform/payload; not an automatic emulator BIOS replacement |
 
 ## Deferred ideas with distinct hardware work
