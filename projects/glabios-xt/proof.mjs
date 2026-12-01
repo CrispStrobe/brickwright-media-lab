@@ -25,14 +25,35 @@ const {InteractiveConsole} = await load('src/interactive-console.js');
 const config = firmwareProfile ? PCXT8086_FIRMWARE : PCXT8086;
 assert.ok(config, 'The selected bw-board checkout does not export PCXT8086_FIRMWARE');
 
-function bootMachine(hooks = {}) {
-    const machine = new I8086Machine(config, hooks);
+function mount(machine) {
     const floppy = new Uint8Array(360 * 1024);
     floppy.set(sectors);
     machine.chips.fdc1.insert(0, floppy, {cylinders: 40, heads: 2, sectors: 9, bytesPerSector: 512});
-    machine.loadRom(rom, 0x100000 - rom.length);
     machine.reset();
+}
+
+function bootMachine(hooks = {}) {
+    const machine = new I8086Machine(config, hooks);
+    machine.loadRom(rom, 0x100000 - rom.length);
+    mount(machine);
     return machine;
+}
+
+async function bootFirmwareTarget() {
+    const {createDebugTarget} = await load('src/debug-target-factory.js');
+    const {adapter, target} = await createDebugTarget('i8086', {
+        config, rom, romAt: 0x100000 - rom.length
+    });
+    assert.ok(target, 'Missing the functional 8086 debug target');
+    mount(adapter.machine);
+    return {
+        consoleTarget: {
+            step: () => adapter.machine.step(),
+            keyIn: code => target.keyIn(code),
+            mem: adapter.machine.mem
+        },
+        video: () => target.video()
+    };
 }
 
 function bootLegacy() {
@@ -58,8 +79,8 @@ function bootLegacy() {
     return machine;
 }
 
-const machine = firmwareProfile ? bootMachine() : bootLegacy();
-const io = new InteractiveConsole(machine, {perKeySteps: 15_000});
+const boot = firmwareProfile ? await bootFirmwareTarget() : {consoleTarget: bootLegacy()};
+const io = new InteractiveConsole(boot.consoleTarget, {perKeySteps: 15_000});
 function expectText(needle, steps) {
     assert.ok(io.waitFor(needle, steps), `Missing ${needle}\n${io.compact()}`);
 }
@@ -75,12 +96,21 @@ if (!firmwareProfile) {
 expectText(marker, 5_000_000);
 const post = io.compact();
 const expectedPost = [brand, 'RAM [ 640 KB OK ]', 'Video [ CGA ]', 'FDD [ 1 ]'];
+const frame = boot.video?.();
 if (firmwareProfile) {
     assert.doesNotMatch(post, /POST Error|Press the Any Key/i);
+    assert.equal(frame.mode, 3);
+    assert.ok(frame.width > 0 && frame.height > 0);
 }
 for (const needle of expectedPost) assert.ok(post.includes(needle), post);
 assert.deepEqual(io.type(typed), []);
 expectText(typed, 500_000);
+if (frame) {
+    const after = boot.video();
+    assert.ok(after.frame > frame.frame, 'keyboard echo did not invalidate the video frame');
+    assert.ok(after.rgba.some((byte, index) => byte !== frame.rgba[index]),
+        'the host debug target did not render the echoed keys');
+}
 console.log(firmwareProfile ?
     'GLaBIOS XT passed clean POST and booted the floppy without host input.' :
     'GLaBIOS XT booted the floppy after the POST warnings.');

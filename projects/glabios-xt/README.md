@@ -32,6 +32,8 @@ The opt-in `PCXT8086_FIRMWARE` profile in
 [bw-board #826](https://github.com/CrispStrobe/bw-board/pull/826) reached the
 same floppy test with no POST warning and no host input. It supplies the
 5160 switch inputs, keyboard reset response and PIT-driven DMA refresh.
+The proof creates the production 8086 debug target, sends keys through
+its input API and checks that the echo changes its rendered frame.
 Check it with a checkout containing that change.
 
 ```sh
