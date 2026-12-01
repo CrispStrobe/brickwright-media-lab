@@ -37,9 +37,10 @@ node proof.mjs media --pipe 42
 
 The packaged bytes were built with `./build.sh --program pipe.c` from the exact
 xv6 source linked above, using Homebrew Clang 23.1.6 and LLD 20.1.8 on arm64
-macOS. The recipe and `pipe.c` are the source for this package. The app can
-eventually fetch just the two raw images. Machines and Controller support
-for their paired ATA attachment is still open.
+macOS. The recipe and `pipe.c` are the source for this package. The
+[machine manifest](brickwright-media.json) lists the two raw images, their
+checksums and the Board profile that mounts them. Machines and Controller
+integration is being qualified in [Brickwright PR #1989](https://github.com/CrispStrobe/brickwright/pull/1989).
 
 ## Build from source
 

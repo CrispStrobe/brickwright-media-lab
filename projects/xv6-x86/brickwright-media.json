@@ -1,0 +1,21 @@
+{
+  "title": "xv6 (extended 386 AT)",
+  "machine": "i80386",
+  "machineConfig": "xv6-4m",
+  "boot": true,
+  "bios": {"kind": "bochs-lgpl"},
+  "license": "MIT",
+  "licenseFile": "media/LICENSE",
+  "slots": {
+    "hdd": {
+      "url": "media/xv6.img",
+      "sha256": "c96f862ba7566137db1a73a311d07593a03ca9cbe1d42d68beedb92f682c067d",
+      "bytes": 5120000
+    },
+    "filesystem": {
+      "url": "media/fs.img",
+      "sha256": "d661684804b357c89104440604168329813b99520ab2a77494d4aa9a5ca7f239",
+      "bytes": 512000
+    }
+  }
+}

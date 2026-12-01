@@ -145,6 +145,7 @@ jobs:
           BW_BOARD_DIR: ${{ github.workspace }}/bw-board
         run: |
           (cd media && shasum -a 256 --check SHA256SUMS)
+          node --test package.test.mjs
           node proof.mjs media --pipe 42 > "$RUNNER_TEMP/xv6-packaged-pipe.json"
 
       - name: Checkout the qualified xv6 filesystem export
