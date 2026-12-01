@@ -3,7 +3,9 @@
 The original [Inform source](relay-room.inf) describes two rooms, a jumper
 and a relay. Download the [Z-machine v5 story](relay-room.z5) with GitHub’s
 **Download raw file** button and open it in a Z-machine interpreter.
-The [manifest](brickwright-media.json) records the exact size and SHA-256.
+The [lesson ZIP](relay-room.zip) contains the story, editable source, and
+both MIT notices. The [manifest](brickwright-media.json) records their sizes
+and SHA-256 checksums.
 
 Play with `take jumper`, `north`, and `examine relay`. At the relay, use
 `save` and name the file `open.qzl`. Type `put jumper in relay`,
@@ -18,6 +20,7 @@ Make, and tar. The archives are checked before the compilers are built.
 ```sh
 projects/punyinform-zmachine/fetch.sh
 node projects/punyinform-zmachine/proof.mjs
+python3 projects/punyinform-zmachine/package.py --check
 ```
 
 The test builds Inform 6 and terminal Frotz from source. It reproduces
