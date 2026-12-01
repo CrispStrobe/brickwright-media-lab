@@ -1,77 +1,79 @@
 #!/usr/bin/env node
-/**
- * Proof: a libre CP/M 2.2 .COM (sieve.com — SDCC-compiled C) boots on the
- * bw-board Z80 machine and runs to completion over the CP/M BDOS console.
- *
- * Drives bw-board's canonical runMediaBundle(manifest, files) path: realizes
- * the `z80` machine, loads the `com` slot at 0x0100 and sets entry PC to 0x0100.
- * A CP/M .COM does all console I/O through BDOS (CALL 5), so this installs the
- * minimal BDOS console shim on the machine's pcTraps — the same mechanism the
- * z80-machine names as the first tenant of pcTraps (surface src/bbc-z80-
- * runner.js). Page zero gets the standard CP/M vectors (JP 0005 -> BDOS,
- * warm-boot HALT at 0x0000). sieve.com is non-interactive: it prints via BDOS
- * function 2 and returns to the warm-boot vector, so this runs to that exit and
- * checks the manifest's expect[] against the real console transcript.
- *
- * Requires a bw-board checkout. Point BW_BOARD_DIR at it (defaults to a sibling
- * ../bw-board).  Usage:  BW_BOARD_DIR=/path/to/bw-board node proof.mjs
- */
-import { readFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+// SPDX-License-Identifier: BSD-2-Clause
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {dirname, join} from 'node:path';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const bwBoard = process.env.BW_BOARD_DIR || join(here, '..', '..', '..', 'bw-board');
-const manifest = JSON.parse(readFileSync(join(here, 'brickwright-media.json'), 'utf8'));
-const com = new Uint8Array(readFileSync(join(here, manifest.slots.com)));
-const { runMediaBundle } = await import(join(bwBoard, 'src', 'machine-media.js'));
+const board = process.env.BW_BOARD_DIR || join(here, '..', '..', '..', 'bw-board');
+const {createCpmSystem} = await import(pathToFileURL(join(board, 'src/cpm-system.js')));
+const {Z80Machine, CPM64K} = await import(pathToFileURL(join(board, 'src/z80-machine.js')));
+const readManifest = name => JSON.parse(readFileSync(join(here, name), 'utf8'));
+const workbench = readManifest('workbench.brickwright-media.json');
+const demo = readManifest('brickwright-media.json');
 
-// Realize the machine and load the .COM via the canonical media path.
-const { machine, applied, errors } = await runMediaBundle(manifest, { [manifest.slots.com]: com }, {});
-if (errors.length) { console.error('media errors:', errors); process.exit(2); }
-console.log('applied slots:', applied, '| entry PC:', '0x' + machine.cpu.pc.toString(16));
+const files = Object.fromEntries(Object.entries({
+    [workbench.program.name]: workbench.slots.cpmsys,
+    ...workbench.mount
+}).map(([name, {url, sha256}]) => {
+    const bytes = readFileSync(join(here, url));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), sha256, name);
+    return [name, bytes];
+}));
+assert.equal(workbench.mount['SIEVE.COM'].url, demo.slots.com);
 
-// --- CP/M page zero + BDOS console shim (surface identical to bbc-z80-runner.js) ---
-const BDOS = 0xfe00;
-const mem = machine.mem, cpu = machine.cpu;
-mem[0x0000] = 0x76;                                   // warm boot: HALT (checked by PC)
-mem[0x0005] = 0xc3; mem[0x0006] = BDOS & 0xff; mem[0x0007] = BDOS >> 8; // JP BDOS
-mem[BDOS] = 0xc9;                                     // RET (only if the trap misses)
-cpu.sp = 0xfdff;
+const bootOptions = {
+    Z80Machine, CPM64K, files,
+    ccpBdos: readFileSync(join(board, 'roms/cpm/cpm22-64k.bin')),
+    bios: readFileSync(join(board, 'roms/cpm/bios.bin'))
+};
 
-let out = '', exited = false;
-const emit = (ch) => { out += String.fromCharCode(ch); };
-const setA = (v) => { cpu.a = v & 0xff; cpu.l = v & 0xff; }; // returns land in A and L
+function bootWorkbench() {
+    let transcript = '';
+    const system = createCpmSystem({
+        ...bootOptions,
+        onSerial: byte => { transcript += String.fromCharCode(byte); }
+    });
 
-machine.pcTraps.set(BDOS, () => {
-    const ret = () => { cpu.pc = cpu._pop16(); };
-    switch (cpu.c) {
-        case 0: exited = true; return 4;                                   // exit
-        case 2: emit(cpu.e); break;                                        // conout
-        case 6: if (cpu.e !== 0xff && cpu.e !== 0xfe && cpu.e !== 0xfd) emit(cpu.e); else setA(0); break; // direct I/O (no input)
-        case 9: { let a = cpu.de; for (let i = 0; i < 4096; i++) { const ch = mem[a]; if (ch === 0x24) break; emit(ch); a = (a + 1) & 0xffff; } break; } // $-string
-        case 11: setA(0); break;                                           // console status: no input pending
-        case 12: cpu.hl = 0x0022; setA(0x22); break;                       // version
-        default: setA(0); break;                                           // disk/misc stubs
-    }
-    ret();
-    return 4;
-});
-
-// Run to the warm-boot vector (program exit).
-let n = 0; const budget = 120_000_000;
-while (n < budget && !exited && cpu.pc !== 0x0000) { machine.step(); n++; }
-
-let bad = 0;
-for (const w of manifest.expect) {
-    const ok = out.includes(w);
-    if (!ok) bad++;
-    console.log(`${ok ? 'ok  ' : 'FAIL'} ${JSON.stringify(w)}`);
+    return {
+        command(line) {
+            const start = transcript.length;
+            if (line) system.sendText(line + '\r');
+            for (let step = 0; step < 5_000_000; step++) {
+                system.step();
+                if (transcript.length > start && transcript.endsWith('A>')) return transcript.slice(start);
+            }
+            assert.fail(`No A> prompt after ${line || 'cold boot'}: ${JSON.stringify(transcript.slice(start))}`);
+        },
+        transcript: () => transcript
+    };
 }
 
-console.log('\n=== TRANSCRIPT ===');
-console.log(JSON.stringify(out));
-console.log(bad
-    ? `\n${bad} expectation(s) MISSING`
-    : `\nPASS — CP/M .COM (${manifest.slots.com}) ran on the bw-board z80 machine (${(cpu.cycles / 1e6).toFixed(1)}M Z80 cycles).`);
-process.exit(bad ? 1 : 0);
+const {command, transcript} = bootWorkbench();
+command();
+const directory = command('DIR');
+assert.match(directory, /HELLO\s+COM/i);
+assert.match(directory, /SIEVE\s+COM/i);
+assert.match(directory, /GUIDE\s+TXT/i);
+const guide = command('TYPE GUIDE.TXT');
+assert.match(guide, /CP\/M WORKBENCH/);
+assert.doesNotMatch(guide, /[\x00\x1a]/);
+assert.match(command('HELLO'), /Hello from CP\/M 2\.2 on BrickWright!/);
+const sieve = command('SIEVE');
+for (const expected of demo.expect) assert.ok(sieve.includes(expected), JSON.stringify(sieve));
+
+command('REN COPY.TXT=GUIDE.TXT');
+assert.match(command('TYPE COPY.TXT'), /CP\/M WORKBENCH/);
+assert.match(command('TYPE GUIDE.TXT'), /GUIDE\.TXT\?/);
+command('ERA COPY.TXT');
+const finalDirectory = command('DIR');
+assert.doesNotMatch(finalDirectory, /GUIDE\s+TXT|COPY\s+TXT/i);
+assert.match(finalDirectory, /HELLO\s+COM/i);
+assert.match(finalDirectory, /SIEVE\s+COM/i);
+const fresh = bootWorkbench().command;
+fresh();
+assert.match(fresh('DIR'), /GUIDE\s+TXT/i);
+console.log(transcript());
+console.log('Real CP/M 2.2 workbench passed: two programs, TYPE, REN and ERA on one disk, and fresh boot restores the guide.');

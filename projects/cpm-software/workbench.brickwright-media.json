@@ -1,0 +1,27 @@
+{
+  "title": "CP/M 2.2 Workbench (Z80)",
+  "machine": "z80",
+  "boot": true,
+  "program": {
+    "kind": "cpm",
+    "name": "HELLO.COM"
+  },
+  "slots": {
+    "cpmsys": {
+      "url": "hello.com",
+      "sha256": "18ef66fc24ef335ee1b6f8cf78b69996aad73993c484b36b67d128d8b2494fdf"
+    }
+  },
+  "mount": {
+    "SIEVE.COM": {
+      "url": "sieve.com",
+      "sha256": "8caf606b539ca950bd25f185ce977c69ef57c09278a10b8a2f1b2c791d73d8f9"
+    },
+    "GUIDE.TXT": {
+      "url": "guide.txt",
+      "sha256": "460c85c594b6a3f8fe9546e2085d5840851ff40549d545287c303c4ec5085987"
+    }
+  },
+  "license": "BSD-2-Clause",
+  "notes": "Boots to A>. Try DIR, TYPE GUIDE.TXT, HELLO and SIEVE. The programs and guide are original BSD-2-Clause material. Brickwright supplies CP/M 2.2 and its disk BIOS."
+}

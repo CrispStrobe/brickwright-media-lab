@@ -1,10 +1,8 @@
 # CP/M-80 software (Z80)
 
-Libre programs for BrickWright's **Z80 CP/M** machine. A CP/M `.COM` loads at
-`0x0100` and runs interactively on the machine's CP/M layer — the BDOS answers
-behind `CALL 5`, exactly the way lite boots R.T. Russell's BBC BASIC (Z80) as
-its built-in default. Everything in this directory is our own work under
-**BSD-2-Clause**, with sources and a reproducible build.
+Original BSD-2-Clause programs for the Brickwright Z80. The workbench boots
+CP/M 2.2 with both programs and a short guide on drive A. Each program is also
+available as a standalone `.COM` with its source and a reproducible build.
 
 ## What's here
 
@@ -23,16 +21,33 @@ hello.com → Hello from CP/M 2.2 on BrickWright!
 
 ## Run it
 
-**In the browser (brickwright-lite):** load `sieve.com` (or `hello.com`) into the
-Z80 machine's **`com`** media slot. It boots over the CP/M shim and prints to the
-console — the same interactive path as the built-in BBC BASIC. Swap the program
-by putting a different `.COM` in the `com` slot.
+In Brickwright, open **Machines**, paste the raw URL of the
+[workbench manifest](workbench.brickwright-media.json) into **Import**, then
+run the imported **CP/M 2.2 Workbench (Z80)**. At the `A>` prompt, try:
 
-**On the command line (bw-board):** these are ordinary CP/M 2.2 programs, so they
-also run on the **real** CP/M 2.2 boot — DRI's genuine CCP+BDOS on our MIT BIOS
-with a RAM-disk (`scripts/cpm-smoke.mjs`, see that repo's `roms/cpm/PROVENANCE`
-for the Bryan Sparks / DRDOS Inc. 2022 license grant that makes CP/M 2.2
-redistributable).
+```text
+DIR
+TYPE GUIDE.TXT
+HELLO
+SIEVE
+REN COPY.TXT=GUIDE.TXT
+TYPE COPY.TXT
+ERA COPY.TXT
+DIR
+```
+
+All commands share the same drive A. Each fresh launch restores the original
+RAM disk. For a single-program run, the default [media manifest](brickwright-media.json)
+still launches Sieve in the `com` slot.
+
+The repeatable proof uses the same workbench manifest, DRI's CCP and BDOS, and
+Brickwright's disk BIOS. It checks all three file hashes, the file listing,
+both programs, and the rename and erase effects. The CP/M redistribution grant
+is recorded in [bw-board](https://github.com/CrispStrobe/bw-board/blob/master/roms/cpm/PROVENANCE).
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node proof.mjs
+```
 
 ## Rebuild from source
 
@@ -55,13 +70,8 @@ SHA-256 of the reproducible output:
 This project is the guaranteed-libre baseline. The larger CP/M world is reachable
 in stages, and it's worth being straight about which stage each thing is at:
 
-- **Real CP/M 2.2 boot, in the GUI.** The real CCP+BDOS boot (the `A>` prompt,
-  `DIR`, running several programs off a disk) exists **today on the command line**
-  (`cpm-smoke.mjs`) but is **not yet wired into the browser**, which currently
-  runs one `.COM` at a time over the BDOS shim. Wiring the real boot into lite's
-  debug-runner is the single highest-value next step — it turns this from a
-  program launcher into a CP/M *computer*, and is the foundation for everything
-  below.
+- Add the workbench to the built-in Machines list and qualify its rendered
+  Controller session.
 - **CP/Mish** (David Given, permissive). Its releases are **bootable disk images
   per machine** (Kaypro II, Nabu, …), not loose `.COM`s, so its programs arrive
   through the real-boot path above (or by extracting them with `cpmtools`).

@@ -8,7 +8,7 @@
   },
   "program": {
     "kind": "cpm",
-    "tool": "debug-runner CP/M shim / cpm-smoke.mjs"
+    "tool": "Brickwright CP/M transient program launcher"
   },
   "slots": {
     "com": "sieve.com"
@@ -30,5 +30,5 @@
       "source": "src/hello.asm (pasmo)"
     }
   ],
-  "notes": "Libre CP/M 2.2 programs written for BrickWright. A .COM loads at 0x0100 on the Z80 machine's CP/M layer and runs interactively (BDOS behind CALL 5) — the same path lite boots BBC BASIC on. `sieve.com` is the flagship: a real SDCC-compiled C program that prints the primes below 50 via BDOS function 2. `hello.com` is a minimal pasmo-assembled greeting via BDOS function 9. To run a different program, put its .COM in the `com` slot. Rebuild both from source with build.sh (pasmo + sdcc). These are CP/M 2.2 programs: they also run on the real CCP+BDOS boot (bw-board scripts/cpm-smoke.mjs, DRI's redistributable CP/M 2.2). `proof.mjs` boots sieve.com on the bw-board z80 machine via runMediaBundle with a minimal BDOS console shim and an all-RAM CP/M TPA (`machineConfig.regions: []` — the Searle SBC's ROM at 0x0000-0x1fff is an SBC detail; a .COM writes its data section low) entering at 0x0100; CI runs it and checks expect[]."
+  "notes": "Original CP/M 2.2 sample programs. The COM slot runs the SDCC-compiled Sieve on the single-program bench. Import workbench.brickwright-media.json to boot real CP/M 2.2 and run both SIEVE and HELLO from drive A. Rebuild both programs with build.sh (pasmo and SDCC)."
 }
