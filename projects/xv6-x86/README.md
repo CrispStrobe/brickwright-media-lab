@@ -21,6 +21,28 @@ node proof.mjs "$disks"
 node --test proof.test.mjs
 ```
 
+## Use the published disks
+
+The reviewed package includes [the boot disk](media/xv6.img),
+[the filesystem disk](media/fs.img), [kernel symbols](media/kernel),
+[checksums](media/SHA256SUMS) and [the upstream MIT license](media/LICENSE).
+Use the disks as a pair on the 4 MiB extended x86 profile. COM1 carries the
+interactive shell. The kernel ELF provides symbols for the CLI proof.
+
+```sh
+(cd media && shasum -a 256 --check SHA256SUMS)
+node proof.mjs media
+node proof.mjs media --pipe 42
+```
+
+The packaged bytes were built with `./build.sh --program pipe.c` from the exact
+xv6 source linked above, using Homebrew Clang 23.1.6 and LLD 20.1.8 on arm64
+macOS. The recipe and `pipe.c` are the source for this package. The app can
+eventually fetch just the two raw images. Machines and Controller support
+for their paired ATA attachment is still open.
+
+## Build from source
+
 The build prints the path to its fresh temporary directory. Set `XV6_SRC` to
 reuse a checkout at the pinned revision. The lesson changes the disk in
 emulator memory. Re-run the proof to start with the original disk files.
