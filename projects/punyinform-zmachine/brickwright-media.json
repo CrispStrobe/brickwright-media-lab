@@ -1,0 +1,20 @@
+{
+  "title": "Relay Room (Z-machine v5)",
+  "machine": "zmachine",
+  "license": "MIT",
+  "licenseFile": "LICENSE",
+  "slots": {
+    "source": "relay-room.inf",
+    "story": {
+      "url": "relay-room.z5",
+      "sha256": "95c48b72500a38abf44e6b2e2a0981f6d56ee0783271a8345cb7c9ba6133a4e6",
+      "size": 37376
+    },
+    "package": {
+      "url": "relay-room.zip",
+      "sha256": "5309d3fc0bb9abaa01ce3a03d0f41125e5d6746f97a46332ec33ee4f9f27e926",
+      "size": 41393
+    }
+  },
+  "notes": "Original story, compiled with Inform 6.44 and PunyInform 6.8. The proof uses the native terminal Frotz interpreter."
+}
