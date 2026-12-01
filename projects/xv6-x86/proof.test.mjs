@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
 import {test} from 'node:test';
+import {fileURLToPath} from 'node:url';
 import {lessonCommand, verifyLesson} from './proof.mjs';
 
 const receipt = () => ({
@@ -27,4 +29,13 @@ test('rejects a transcript without delivered input, observed user mode, or IDE I
     assert.throws(() => verifyLesson({...result, inputSent: []}));
     assert.throws(() => verifyLesson({...result, userModeEntries: [{cs: 8}]}), /user mode/);
     assert.throws(() => verifyLesson({...result, postBootInterrupts: [{irq: 4}]}), /IDE interrupt/);
+});
+
+test('the media verifier receives an explicit skip if xv6 disks have not been built', () => {
+    const env = {...process.env};
+    delete env.XV6_DISKS;
+    const result = spawnSync(process.execPath, [fileURLToPath(new URL('./proof.mjs', import.meta.url))],
+        {env, encoding: 'utf8'});
+    assert.equal(result.status, 2, result.stderr);
+    assert.match(result.stdout, /^SKIP: xv6 disks are not built/);
 });

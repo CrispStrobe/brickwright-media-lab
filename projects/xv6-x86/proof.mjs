@@ -22,8 +22,14 @@ export function verifyLesson(receipt) {
 }
 
 function main() {
-    const [imageDir, ...extra] = process.argv.slice(2);
-    assert.ok(process.env.BW_BOARD_DIR && imageDir && extra.length === 0,
+    const args = process.argv.slice(2);
+    const imageDir = args[0] ?? process.env.XV6_DISKS;
+    if (!args.length && !imageDir) {
+        console.log('SKIP: xv6 disks are not built; run build.sh and pass its output directory');
+        process.exitCode = 2;
+        return;
+    }
+    assert.ok(process.env.BW_BOARD_DIR && imageDir && args.length <= 1,
         'Usage: BW_BOARD_DIR=/path/to/bw-board node proof.mjs /path/to/disks');
     const cwd = resolve(process.env.BW_BOARD_DIR);
     const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('XV6_')));
