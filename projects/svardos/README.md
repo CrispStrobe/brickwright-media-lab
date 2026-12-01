@@ -17,7 +17,14 @@ boots the saved copy.
 In Brickwright, extract the publisher ZIP and select
 `svdos-1.44M-disk-1.img` under **Machines → 80386 → FreeDOS VGA (named 386
 profile) → Floppy**. Choose **Boot FreeDOS VGA**. Press Escape at the language
-menu for the recovery shell. This route was checked at the board level.
+menu for the recovery shell.
+
+[Brickwright #2015](https://github.com/CrispStrobe/brickwright/pull/2015)
+adds a dedicated SvarDOS item under 80386. Its picker accepts the original
+ZIP or raw floppy and verifies the hashes before boot. A rendered dialog
+check used the original ZIP and the pinned board runtime to run recovery
+commands and read back a guest file after saving and reopening the floppy.
+The catalog change is pending Brickwright qualification.
 
 ## Hard disk installation
 
@@ -38,12 +45,16 @@ immediately between sectors, and the old ATA model is still busy then.
 
 [bw-board #816](https://github.com/CrispStrobe/bw-board/pull/816) makes the
 named profile ready between write sectors and preserves its scheduled read
-timing. With the fix at `42fbd4f2`, the native installer script partitions its
+timing. The Brickwright board pin
+[`7ae919f`](https://github.com/CrispStrobe/bw-board/tree/7ae919fdd9c88901617d0379bb537152154868de)
+includes the fix. With the fix, the native installer script partitions its
 own blank 10 MiB image, runs both installation stages, and saves it after a
 fresh AT reaches SvarDOS. The local qualification run took about 885
 seconds under host contention, including the final boot to `C:\\>`. The
 installed HDD proof then found `PKG.EXE` and read back a guest-written file
-after another fresh boot.
+after another fresh boot. The current Brickwright named 386 AT also booted
+the resulting local HDD to the C: prompt and found the installed
+`C:\SVARDOS\PKG.EXE`.
 
 ```sh
 projects/svardos/fetch.sh
