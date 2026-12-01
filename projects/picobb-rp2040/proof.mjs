@@ -25,10 +25,13 @@
  *   BW_INTEGRATED_ROOT=/path/to/lite/packages/scratch-gui \
  *     node projects/picobb-rp2040/proof.mjs
  */
+import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
+import { traceFlashCuts } from '../../scripts/lib/rp2040-flash-cuts.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const manifest = JSON.parse(readFileSync(join(here, 'brickwright-media.json'), 'utf8'));
@@ -149,4 +152,73 @@ console.log(bad
   ? `\n${bad} expectation(s) MISSING`
   : `\nPASS — PicoBB saves and reloads on a fresh RP2040 retaining only flash; clean-image control passes ` +
     `(${r.machineMs}/${fresh.machineMs}/${clean.machineMs} machine-ms).`);
-process.exit(bad ? 1 : 0);
+if (bad) process.exit(1);
+
+function consoleCommand(adapter) {
+  let output = '';
+  let answered = 0;
+  adapter.onSerial(byte => { output += String.fromCharCode(byte); });
+  const uart = adapter.rp2040.uart[0];
+  const feed = input => { for (const char of input) uart.feedByte(char.charCodeAt(0)); };
+  function advance() {
+    adapter.advanceNs(1_000_000);
+    const queries = (output.match(/\x1b\[6n/g) || []).length;
+    while (answered < queries) {
+      feed('\x1b[24;80R');
+      answered++;
+    }
+  }
+  return line => {
+    output = '';
+    answered = 0;
+    for (const char of line + '\r') {
+      feed(char);
+      advance();
+    }
+    for (let ms = 0; ms < 200; ms++) {
+      const shown = visibleOutput(output);
+      if (shown.endsWith('\r\n>')) {
+        const input = line + '\r\n';
+        assert.ok(shown.startsWith(input), JSON.stringify(shown));
+        return shown.slice(input.length, -1);
+      }
+      advance();
+    }
+    assert.fail(`PicoBB command timed out: ${JSON.stringify(output)}`);
+  };
+}
+
+const save = consoleCommand(r.adapter);
+const anchor = '10 PRINT "ANCHOR"';
+const replacement = Array.from({length: 32}, (_, i) =>
+  `${10 * (i + 1)} PRINT "PICO-NEW ${i}"`);
+for (const input of ['NEW', anchor, 'SAVE "ANCHOR"', 'NEW', ...replacement]) assert.equal(save(input), '');
+const trace = traceFlashCuts(r.adapter.rp2040, {offset: 0x50000, length: 0x20000}, () => {
+  assert.equal(save('SAVE "FLASH"'), '');
+});
+
+const oldProgram = ['10 PRINT "PICO-DISK-ROUNDTRIP"'];
+const bootOnly = {...manifest, programs: []};
+function readListing(command, name) {
+  assert.equal(command(`LOAD "${name}"`), '', `loading ${name}`);
+  const listing = command('LIST');
+  return listing.trimEnd().split('\r\n').map(line => line.trimStart());
+}
+
+let previous = 0;
+let updated = 0;
+for (const {cut, flash} of trace.samples()) {
+  const snapshot = flashSnapshotUf2(files[fwName], flash);
+  const resumed = runRp2040Bundle(bootOnly, {[fwName]: snapshot});
+  assert.ok(resumed.ok && filesystemMounted(resumed.output), `mount at byte ${cut}: ${JSON.stringify(resumed.output)}`);
+  const command = consoleCommand(resumed.adapter);
+  const recovered = readListing(command, 'FLASH');
+  const isPrevious = isDeepStrictEqual(recovered, oldProgram);
+  assert.ok(isPrevious || isDeepStrictEqual(recovered, replacement), `incorrect listing at byte ${cut}`);
+  if (cut === 0) assert.deepEqual(recovered, oldProgram);
+  if (cut === trace.totalWrites) assert.deepEqual(recovered, replacement);
+  if (isPrevious) previous++;
+  else updated++;
+  assert.deepEqual(readListing(command, 'ANCHOR'), [anchor], `unrelated listing at byte ${cut}`);
+}
+console.log(`PicoBB recovered both listings at ${previous + updated} cut points across ${trace.operations} flash operations (${previous} previous and ${updated} replacement).`);
