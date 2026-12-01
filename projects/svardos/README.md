@@ -14,17 +14,17 @@ with Escape, runs `VER` and `DIR INSTALL.COM`, then writes a file to a copy of
 the floppy. It checks the file's FAT12 bytes and reads it after a fresh AT
 boots the saved copy.
 
-In Brickwright, extract the publisher ZIP and select
-`svdos-1.44M-disk-1.img` under **Machines → 80386 → FreeDOS VGA (named 386
-profile) → Floppy**. Choose **Boot FreeDOS VGA**. Press Escape at the language
-menu for the recovery shell.
+In Brickwright, open **Machines → 80386 → SvarDOS 20250427 installer (AT)**.
+Choose the original publisher ZIP or its extracted floppy and select **Run**.
+Brickwright checks the SHA-256 before boot. Click the Controller screen for
+keyboard input. Press Escape at the language menu to enter the recovery shell
+and try `VER` or `DIR INSTALL.COM`.
 
-[Brickwright #2015](https://github.com/CrispStrobe/brickwright/pull/2015)
-adds a dedicated SvarDOS item under 80386. Its picker accepts the original
-ZIP or raw floppy and verifies the hashes before boot. A rendered dialog
-check used the original ZIP and the pinned board runtime to run recovery
-commands and read back a guest file after saving and reopening the floppy.
-The catalog change is pending Brickwright qualification.
+The rendered dialog booted the original ZIP and read back a guest file after
+saving and reopening the floppy. To reopen a changed floppy, choose it under
+**Machines → 80386 → FreeDOS VGA (named 386 profile)**. The dedicated installer
+entry checks for the original publisher bytes.
+[Brickwright integration](https://github.com/CrispStrobe/brickwright/pull/2015)
 
 ## Hard disk installation
 
