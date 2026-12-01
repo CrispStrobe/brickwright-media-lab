@@ -106,6 +106,16 @@ jobs:
           projects/minix-2.0-native-cc/fetch.sh
           node --test projects/minix-2.0-native-cc/prepare.test.mjs
 
+      - name: Prepare the xv6 disks for the media verifier
+        working-directory: media-lab/projects/xv6-x86
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-multilib
+          export BW_BOARD_DIR="$GITHUB_WORKSPACE/bw-board"
+          disks="$(./build.sh)"
+          printf 'XV6_DISKS=%s\n' "$disks" >> "$GITHUB_ENV"
+          node --test proof.test.mjs
+
       - name: Verify RISC-V file and process exercises through the snapshot adapter
         working-directory: media-lab/projects/riscv32-linux
         env:

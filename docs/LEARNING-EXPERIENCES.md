@@ -416,8 +416,9 @@ record the current x86 route and its acceptance. This is an extended x86
 configuration with facilities such as PSE/APIC; do not describe that result as
 original-80386 compatibility or assume it transfers to an arbitrary 386 media
 manifest. The lab's RV32 machine also does not establish compatibility with the
-current upstream RV64 xv6 target. Start with the proven engine route and package
-its exact requirements.
+current upstream RV64 xv6 target. The [4 MiB CLI lesson](../projects/xv6-x86/README.md)
+builds both disks, boots with the free Bochs firmware, and asks learners to
+predict what happens when one name of a hard-linked file is removed.
 
 **Make and observe.** Add a small user program, then a narrowly scoped system
 call or process-observation feature. Trace the intended transition from user
