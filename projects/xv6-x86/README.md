@@ -82,7 +82,7 @@ the generated executable using its own system calls.
 
 ## Save a guest-written file and reopen it
 
-Use [bw-board at 1228d463](https://github.com/CrispStrobe/bw-board/tree/1228d463be8b3ad2223a1040669f1ee292ec8a5d)
+Use [bw-board at 2d6da1e6](https://github.com/CrispStrobe/bw-board/tree/2d6da1e674013dbe639f4030932ac14897bf01c9)
 for this activity. The probe writes the updated **filesystem disk** (ATA
 slave) and keeps the original filesystem and boot disk intact. Choose a new
 output file.
