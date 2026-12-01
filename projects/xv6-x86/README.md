@@ -39,8 +39,7 @@ then compare `ln.c` and `rm.c` with `sys_link` and `sys_unlink` in
 
 The CLI checks the command bytes delivered to the guest, the exact file data
 followed by a fresh prompt, a kernel `exec` milestone, user-mode entry and
-IDE IRQ 14. The installed Machines/Controller route and disk export/reopen
-remain separate milestones.
+IDE IRQ 14. The installed Machines and Controller route remains a separate milestone.
 
 ## Send a byte from a child process
 
@@ -58,3 +57,20 @@ Copy `pipe.c`, change `sent` from 42 to 84 and build the copy. Run the new
 disk with `--pipe 84`. The proof requires the received byte, the child-reaped
 message and a returned shell prompt. The source stays on the host. xv6 runs
 the generated executable using its own system calls.
+
+## Save a guest-written file and reopen it
+
+Use [bw-board at 1228d463](https://github.com/CrispStrobe/bw-board/tree/1228d463be8b3ad2223a1040669f1ee292ec8a5d)
+for this activity. The probe writes the updated **filesystem disk** (ATA
+slave) and keeps the original filesystem and boot disk intact. Choose a new
+output file.
+
+```sh
+disks="$(./build.sh)"
+node proof.mjs "$disks" --save-reopen ./saved-fs.img
+```
+
+The first boot observes that `bwstate` is absent, creates it and reads
+`xv6-saved`. The proof exports the raw filesystem, verifies its size and
+SHA-256, then starts another machine with that file as its slave disk. The
+second boot only runs `cat bwstate`. Existing output paths are refused.
