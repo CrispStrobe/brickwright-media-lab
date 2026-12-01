@@ -19,22 +19,22 @@ only the run backend is machine-specific.
 BW_BOARD_DIR=/path/to/bw-board node proof.mjs
 ```
 
-```
-zForth on CP/M (Z80)
-49
-10
-20
-30
-40
-total=40
-```
+The proof first boots the real CP/M 2.2 CCP and BDOS with Brickwright's Z80
+disk BIOS. It uses `DIR` to check the contents of drive A:, then enters
+`FORTH` and waits for the warm-start prompt. With `PROG.FTH` removed, the guest
+must report a missing file and still return to the shell.
 
-`proof.mjs` realizes the bw-board `z80` machine through `runMediaBundle`, loads
-`FORTH.COM` at `0x0100`, installs a minimal BDOS shim that serves the console
-**and** the mounted `PROG.FTH` (fn 15 open, 26 set DMA, 20 read sequential, 16
-close), and runs to the warm-boot vector. In brickwright-lite the full lite BDOS
-layer (`cpm-z80.js`) serves the same reads, so `runCpmProgram` runs arbitrary
-generated Forth on the Z80/CP-M bench.
+### Run the same worksheet on Z80 and DOS
+
+Open [portable.fth](samples/portable.fth). It defines a word that adds seven
+four times and prints the total. Change `4 remaining !` to `6 remaining !` and
+run it again. The proof mounts the same source bytes on the real CP/M guest
+and on the 80186 DOS service bench. Both print `total=28` for the starter and
+`total=42` after the edit. The CP/M build prints `division=3` and the DOS build
+prints `division=3.5`.
+
+The application Machines entry boots the CP/M lesson. The proof mounts the
+edited source as `PROG.FTH` directly for repeatable CLI testing.
 
 ## How it differs from the DOS build
 
