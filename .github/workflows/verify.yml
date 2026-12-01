@@ -100,6 +100,10 @@ jobs:
           projects/edr-dos/fetch.sh
           node --test projects/edr-dos/prepare.test.mjs
 
+      - name: Compare the MINIX XT floppy with the publisher archive
+        working-directory: media-lab
+        run: projects/minix-1.7/fetch.sh
+
       - name: Verify the MINIX compiler disk and local AT geometry
         working-directory: media-lab
         run: |

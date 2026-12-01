@@ -6,8 +6,11 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const asset = path => readFileSync(new URL(path, import.meta.url));
 const manifest = JSON.parse(asset('brickwright-media.json'));
-const floppy = asset(manifest.slots.floppy);
-const {geometry, sha256} = manifest.floppy;
+const {url, sha256} = manifest.slots.floppy;
+const floppy = asset(url);
+const {geometry} = manifest.floppy;
+assert.equal(manifest.license, 'BSD-3-Clause');
+assert.equal(createHash('sha256').update(asset(manifest.licenseFile)).digest('hex'), manifest.release.licenseSha256);
 assert.equal(floppy.length, geometry.cylinders * geometry.heads * geometry.sectors * geometry.bytesPerSector);
 assert.equal(createHash('sha256').update(floppy).digest('hex'), sha256);
 const board = resolve(process.env.BW_BOARD_DIR || fileURLToPath(new URL('../../../bw-board', import.meta.url)));

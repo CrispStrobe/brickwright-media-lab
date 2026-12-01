@@ -16,8 +16,8 @@ check() {
 
 archive=$(manifest_field release.archive)
 archive_sha=$(manifest_field release.sha256)
-image=$(manifest_field slots.floppy)
-image_sha=$(manifest_field floppy.sha256)
+image=$(manifest_field slots.floppy.url)
+image_sha=$(manifest_field slots.floppy.sha256)
 license_sha=$(manifest_field release.licenseSha256)
 
 scratch=$(mktemp -d .minix-fetch.XXXXXX)
@@ -32,6 +32,7 @@ else
 fi
 if [[ -f "$image" ]]; then
     check "$image_sha" "$image"
+    gzip -dc "$source_archive" | cmp - "$image"
 else
     gzip -dc "$source_archive" > "$scratch/$image"
     check "$image_sha" "$scratch/$image"
