@@ -6,7 +6,7 @@
  * Drives bw-board's `runRiscvLinuxBundle` with the exact manifest this project
  * ships (kernel + initrd slots, their pinned sha256s verified by the runner) and
  * checks the kernel banner and the userspace-up marker in the real UART output.
- * It then runs the file pipeline exercise through the real UART shell and
+ * It then runs the file and process exercises through the real UART shell and
  * checks the exact program output between command echoes and prompts.
  *
  * The kernel/initrd are GPL-2/LGPL and are NEVER vendored here — run `fetch.sh`
@@ -46,7 +46,8 @@ const files = {
     [initrd]: readFileSync(join(here, initrd)),
 };
 
-const steps = JSON.parse(readFileSync(join(here, 'file-pipeline.json'), 'utf8'));
+const steps = ['file-pipeline.json', 'process-wait.json']
+    .flatMap(file => JSON.parse(readFileSync(join(here, file), 'utf8')));
 const commands = steps.map(({line}) => line);
 const start = performance.now();
 
@@ -71,10 +72,10 @@ if (process.argv.includes('--snapshot')) {
         assert.ok(output.slice(before).endsWith(prompt), `Snapshot shell did not answer: ${line}`);
     }
     checkPipeline(output, steps);
-    console.log(`PASS: file pipeline through the snapshot adapter in ${((performance.now() - start) / 1000).toFixed(1)}s.`);
+    console.log(`PASS: file and process exercises through the snapshot adapter in ${((performance.now() - start) / 1000).toFixed(1)}s.`);
 } else {
     const result = await runRiscvLinuxBundle(manifest, files, {commands});
     assert.ok(result.ok, `${result.reason}\n${result.output.slice(-1000)}`);
     checkPipeline(result.output, steps);
-    console.log(`PASS: cold Linux boot and file pipeline in ${((performance.now() - start) / 1000).toFixed(1)}s.`);
+    console.log(`PASS: cold Linux boot and file and process exercises in ${((performance.now() - start) / 1000).toFixed(1)}s.`);
 }
