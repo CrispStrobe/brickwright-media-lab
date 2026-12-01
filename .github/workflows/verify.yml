@@ -111,8 +111,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y gcc-multilib
-          export BW_BOARD_DIR="$GITHUB_WORKSPACE/bw-board"
-          disks="$(./build.sh)"
+          disks="$(./build.sh --program pipe.c)"
           printf 'XV6_DISKS=%s\n' "$disks" >> "$GITHUB_ENV"
           node --test proof.test.mjs
 
@@ -133,6 +132,12 @@ jobs:
         working-directory: media-lab
         env:
           BW_BOARD_DIR: ${{ github.workspace }}/bw-board
+
+      - name: Verify the native xv6 pipe program
+        working-directory: media-lab/projects/xv6-x86
+        env:
+          BW_BOARD_DIR: ${{ github.workspace }}/bw-board
+        run: node proof.mjs --pipe 42 > "$RUNNER_TEMP/xv6-pipe.json"
 
       - name: Save and reopen an ELKS BASIC listing
         run: node projects/elks/proof.mjs --save-reopen

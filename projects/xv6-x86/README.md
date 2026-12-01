@@ -7,7 +7,7 @@ two ATA disks. The master has the boot sector and kernel. The slave contains
 the shell, programs and writable xv6 filesystem. The guest uses COM1.
 
 Use Node 22 and [bw-board at 4869e777](https://github.com/CrispStrobe/bw-board/tree/4869e77752e110910ac56520bc1f47a9cded97f4).
-For Linux x86-64, use GCC with multilib, GNU binutils, Perl and Make. For
+For Linux x86-64, use GCC with multilib, GNU binutils, Python 3, Perl and Make. For
 macOS, use Homebrew LLVM and LLD plus Python 3, Perl and Make. The macOS
 recipe uses Clang, reduces the boot sector with `-Oz` and wraps the two
 embedded binary objects with LLVM objcopy before linking. Both build from
@@ -41,3 +41,20 @@ The CLI checks the command bytes delivered to the guest, the exact file data
 followed by a fresh prompt, a kernel `exec` milestone, user-mode entry and
 IDE IRQ 14. The installed Machines/Controller route and disk export/reopen
 remain separate milestones.
+
+## Send a byte from a child process
+
+[pipe.c](pipe.c) is an editable xv6 user program. It creates a pipe, forks,
+closes the unused ends, sends one byte from the child, then reads the byte and
+reaps that specific child in the parent. The build gives the program the guest
+name `bwlesson` and places it on the xv6 filesystem disk.
+
+```sh
+disks="$(./build.sh --program pipe.c)"
+node proof.mjs "$disks" --pipe 42
+```
+
+Copy `pipe.c`, change `sent` from 42 to 84 and build the copy. Run the new
+disk with `--pipe 84`. The proof requires the received byte, the child-reaped
+message and a returned shell prompt. The source stays on the host. xv6 runs
+the generated executable using its own system calls.

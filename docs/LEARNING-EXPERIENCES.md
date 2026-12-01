@@ -418,7 +418,9 @@ original-80386 compatibility or assume it transfers to an arbitrary 386 media
 manifest. The lab's RV32 machine also does not establish compatibility with the
 current upstream RV64 xv6 target. The [4 MiB CLI lesson](../projects/xv6-x86/README.md)
 builds both disks, boots with the free Bochs firmware, and asks learners to
-predict what happens when one name of a hard-linked file is removed.
+predict what happens when one name of a hard-linked file is removed. It also
+lets learners rebuild an xv6 C program and verify the byte transferred by a
+child over a pipe.
 
 **Make and observe.** Add a small user program, then a narrowly scoped system
 call or process-observation feature. Trace the intended transition from user

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {test} from 'node:test';
 import {fileURLToPath} from 'node:url';
-import {lessonCommand, verifyLesson} from './proof.mjs';
+import {lessonCommand, pipeExercise, verifyLesson} from './proof.mjs';
 
 const receipt = () => ({
     firmware: 'bochs', profile: '4m', steps: 10,
@@ -20,7 +20,7 @@ test('rejects a boot or command echo without file data and a returned prompt', (
     const result = receipt();
     for (const ending of ['', 'xv6-data\n', 'ln: link failed\nxv6-data\n$ ']) {
         assert.throws(() => verifyLesson({...result, serial: `init: starting sh\n$ ${lessonCommand}\n${ending}`}),
-            /hard link readback or prompt missing/);
+            /lesson output or prompt missing/);
     }
 });
 
@@ -38,4 +38,16 @@ test('the media verifier receives an explicit skip if xv6 disks have not been bu
         {env, encoding: 'utf8'});
     assert.equal(result.status, 2, result.stderr);
     assert.match(result.stdout, /^SKIP: xv6 disks are not built/);
+});
+
+test('requires the edited byte, child reap and fresh prompt from the pipe program', () => {
+    const exercise = pipeExercise('84');
+    const result = {...receipt(),
+        serial: 'xv6...\ninit: starting sh\n$ bwlesson\nreceived 84\nchild reaped\n$ ',
+        inputSent: Array.from('bwlesson\r', ch => ({byte: ch.charCodeAt(0)}))};
+    verifyLesson(result, exercise);
+    assert.throws(() => verifyLesson(result, pipeExercise('42')), /lesson output/);
+    assert.throws(() => verifyLesson({...result, serial: result.serial.replace('child reaped\n', '')},
+        exercise), /lesson output/);
+    for (const invalid of ['-1', '00', '256', 'x']) assert.throws(() => pipeExercise(invalid), /decimal byte/);
 });
