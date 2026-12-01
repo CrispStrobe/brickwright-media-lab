@@ -3,7 +3,7 @@
   "machine": "i8086",
   "machineConfig": "PCXT8086",
   "slots": {
-    "bios": "GLABIOS_0.4.2_8X.ROM",
+    "bios": "glabios-xt.rom",
     "bootFixture": "boot.bin"
   },
   "release": {
@@ -12,6 +12,16 @@
     "license": "GPL-3.0-or-later",
     "sha256": "c2bc9ec1893c0ea4098433c862b97e546c4877c6a21c5bc23792ea2b6639c7d4"
   },
-  "expect": ["GLaBIOS", "Ver: 0.4.2-8X", "BW XT SECTOR TWO", "abc"],
-  "notes": "Board proof with explicit 5160 switch and status inputs. Stock POST reports keyboard reset and DMA refresh warnings before the floppy test."
+  "expect": [
+    "GLaBIOS",
+    "Ver: 0.4.2-8X",
+    "BW XT SECTOR TWO",
+    "abc"
+  ],
+  "notes": "Board proof with explicit 5160 switch and status inputs. Stock POST reports keyboard reset and DMA refresh warnings before the floppy test.",
+  "sourceArchive": {
+    "file": "glabios-xt-source.zip",
+    "sha256": "1e7dc0ce1ec9854d430ab09b5388edb9e2645d2111cc67a9631ddd1556a97362",
+    "assemblerRevision": "ac54827ff40b77ecd6e77ed0866a43fc60cd5fe1"
+  }
 }
