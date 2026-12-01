@@ -17,9 +17,11 @@ archive from the repository root.
 projects/minix-1.7/fetch.sh
 ```
 
-Open **Machines → 8086 → Boot a local 8086 floppy**, choose
-`projects/minix-1.7/minix17.img` and select **Boot disk**. Click the
-Controller screen for keyboard input.
+Open **Machines → 8086 → MINIX 1.7.5** and choose **Run** to download the
+verified floppy. If remote machine images are disabled, choose the original
+`minix17.img` in the same item. **Boot a local 8086 floppy** also accepts the
+image. Click the Controller screen for keyboard input.
+[Brickwright integration](https://github.com/CrispStrobe/brickwright/commit/9d75e0d843abfd5a25d44226ceb9169f972315cc)
 
 1. Press **Esc** at the MINIX boot monitor.
 2. Enter `rootdev=fd0`, then enter `boot`.

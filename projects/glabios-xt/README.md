@@ -40,6 +40,14 @@ Check it with a checkout containing that change.
 BW_BOARD_DIR=/path/to/bw-board node projects/glabios-xt/proof.mjs --firmware-profile
 ```
 
+The same profile boots the reviewed [MS-DOS 4.00 floppy](../ms-dos-4.00/README.md)
+to its A> prompt. The DOS proof runs VER and DIR, writes a file through
+the guest, checks its FAT12 bytes and reopens it after a fresh GLaBIOS boot.
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node projects/ms-dos-4.00/proof.mjs --glabios
+```
+
 The board change is under hosted qualification. Brickwright Machines does
 not expose this BIOS profile yet.
 

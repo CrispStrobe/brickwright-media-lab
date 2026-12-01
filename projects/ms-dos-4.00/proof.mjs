@@ -18,9 +18,10 @@ const {url: atFloppyName, ...atFloppy} = atManifest.slots.floppy;
 assert.deepEqual({file: atFloppyName, ...atFloppy}, manifest.atFloppy, 'AT import matches the build manifest');
 const args = process.argv.slice(2);
 const namedAt = args.at(-1) === '--named-at';
-if (namedAt) args.pop();
-assert(args.length <= 1 && args.every(arg => !arg.startsWith('-')),
-    'Usage: node proof.mjs [BUILT-1440.IMG] [--named-at]');
+const glabios = args.at(-1) === '--glabios';
+if (namedAt || glabios) args.pop();
+assert(args.length <= 1 && args.every(arg => !arg.startsWith('-')) && (!glabios || !args.length),
+    'Usage: node proof.mjs [BUILT-1440.IMG] [--named-at] | --glabios');
 const atImage = args[0] || (namedAt ? join(project, atFloppyName) : undefined);
 const original = readFileSync(atImage || join(project, manifest.slots.floppy));
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -38,6 +39,28 @@ function createXt(disk) {
     const machine = new I8086Machine(PCXT8086);
     machine.loadRom(buildBios().bytes);
     return {machine, consoleTarget: machine, capture: mountDirect(machine, disk)};
+}
+
+async function prepareGlabios() {
+    const glabiosProject = join(project, '../glabios-xt');
+    const {slots, release} = JSON.parse(readFileSync(join(glabiosProject, 'brickwright-media.json'), 'utf8'));
+    const rom = readFileSync(join(glabiosProject, slots.bios));
+    assert.equal(digest(rom), release.sha256, 'GLaBIOS ROM checksum');
+    const {PCXT8086_FIRMWARE} = await load('src/i8086-machine.js');
+    assert.ok(PCXT8086_FIRMWARE, 'This bw-board checkout does not export PCXT8086_FIRMWARE');
+    const {createDebugTarget} = await load('src/debug-target-factory.js');
+    return async disk => {
+        const {adapter, target} = await createDebugTarget('i8086', {
+            config: PCXT8086_FIRMWARE, rom, romAt: 0x100000 - rom.length
+        });
+        assert.ok(target, 'Missing the functional 8086 debug target');
+        const {machine} = adapter;
+        return {machine, consoleTarget: {
+            step: () => machine.step(),
+            keyIn: code => target.keyIn(code),
+            mem: machine.mem
+        }, capture: mountDirect(machine, disk)};
+    };
 }
 
 function atConsole(machine) {
@@ -92,7 +115,7 @@ async function prepareAt() {
     };
 }
 
-const createMachine = atImage ? await prepareAt() : createXt;
+const createMachine = glabios ? await prepareGlabios() : atImage ? await prepareAt() : createXt;
 async function boot(disk) {
     const {machine, consoleTarget, capture} = await createMachine(disk);
     machine.reset();
@@ -107,6 +130,7 @@ async function boot(disk) {
         assert.fail(`Missing ${label}\n${rows().join('\n')}`);
     }
     waitFor(lines => lines.includes(banner) && lines.at(-1) === prompt, 'MS-DOS 4.00 and A> prompt');
+    if (glabios) assert.doesNotMatch(consoleIo.compact(), /POST Error|Press the Any Key/i);
     function command(command, expected = () => true) {
         assert.deepEqual(consoleIo.type(command + '\n'), [], command);
         waitFor(lines => {
@@ -128,5 +152,5 @@ const saved = capture();
 assert.equal(Buffer.from(readFile(saved, 'TEST.TXT')).toString('ascii'), 'MSDOS40-WORKS\r\n');
 const reopened = await boot(saved);
 reopened.command('type TEST.TXT', row => row === 'MSDOS40-WORKS');
-const route = namedAt ? '386 AT named profile' : atImage ? '386 AT' : 'PC/XT';
+const route = glabios ? 'PC/XT with GLaBIOS' : namedAt ? '386 AT named profile' : atImage ? '386 AT' : 'PC/XT';
 console.log(`${route}: MS-DOS 4.00 reached A>, executed commands and reopened a guest-written file.`);
