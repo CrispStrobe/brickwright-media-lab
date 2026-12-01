@@ -435,8 +435,8 @@ acceptance instead of transferring every engine claim to the installed app.
 
 **Reset:** restore the original kernel and disk. **Challenge:** add a new query
 that reports useful process information, then explain the user/kernel boundary.
-File writes and process observations belong in the activity check; fresh-session
-disk readback is still a separate persistence milestone.
+The CLI persistence check saves the filesystem and reads the guest-created
+file after a fresh boot. The installed Machines and Controller path is open.
 
 ## 13. The KIM-1 expansion ladder
 
