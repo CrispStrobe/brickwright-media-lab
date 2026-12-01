@@ -32,9 +32,26 @@ the MIT PunyInform library, whose [original notice](LICENSE.punyinform)
 ships alongside it. The exact build inputs are PunyInform 6.8 and Inform
 6.44, using Inform’s Artistic-2.0 option. The terminal proof uses Frotz
 2.55 under GPL-2.0-or-later. The compiler and interpreter are built locally
-from the pinned upstream archives. Brickwright Machines and DOS guest
-interpreter qualification remain open.
+from the pinned upstream archives. A built-in Brickwright Machines entry
+and redistribution review of the DOS executable remain open.
 
 - [PunyInform 6.8 source](https://github.com/johanberntsson/PunyInform/tree/936bd12b3583ddd6e80fb45100d1d00a60cf211d)
 - [Inform 6.44 licence choices](https://github.com/DavidKinder/Inform6/blob/973a81bebcbd613578b1cc6a1b23a009fe06abd8/licence.txt)
 - [Frotz 2.55 release](https://gitlab.com/DavidGriffith/frotz/-/tags/2.55)
+
+
+## FreeDOS PC/XT qualification
+
+A headless Brickwright session used the [original Frotz 2.55 DOS ZIP][dos]
+with SHA-256 `08f4102752f3e0db26d0b61fc8ff62e18a00f6d37eba46f5bd02bf676165f153`
+and a copy of the [Media Lab FreeDOS XT floppy](../dos-guest-media/README.md).
+The session copied `FROTZ.EXE`, its `COPYING.TXT`, and the verified story
+as `RELAY.Z5` onto the floppy, then started `FROTZ RELAY.Z5` with CGA text.
+It ran on bw-board `17e4db8b3bfe3171a1571e184f84c8033642ce71`.
+
+The XT keyboard solved the puzzle and wrote `RELAY.QZL`. The app exported
+the floppy after Frotz exited. The proof checked the save file’s Quetzal
+header, booted a fresh XT from the exported floppy, and used `restore`,
+`examine relay`, and `inventory` to confirm the lamp and jumper state.
+
+[dos]: https://www.ifarchive.org/if-archive/infocom/interpreters/frotz/frotz255.zip
