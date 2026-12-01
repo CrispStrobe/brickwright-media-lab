@@ -13,7 +13,8 @@ seconds and used 38.6 seconds of process CPU time. During heavy contention,
 the prompt took about 833 seconds from CLI launch. QEMU 11.0.2 with a 486
 CPU and 4 MiB reached the prompt in 84.9 seconds in a separate run while the
 host was heavily loaded. The board proof prints elapsed boot time on each
-run. Installed Controller timing remains unmeasured.
+run. The headless app run below advanced the emulator directly. Installed
+desktop Controller timing remains unmeasured.
 
 ## Prepare a local disk
 
@@ -36,8 +37,13 @@ Existing output files are preserved.
 In Brickwright, open **Machines → 80386 → Boot a local DOSBox HDD** and
 select `pdos386.img` and [pdos386.conf](pdos386.conf). The configuration gives
 the loader the CHS geometry and selects the hard disk as the boot device.
-Select **Boot disk**. The disk/config pair passed Brickwright's local HDD
-configuration parser. The execution proof below runs the board directly.
+Select **Boot disk**. A headless Node/JSDOM check drove both file inputs and
+the real Boot disk button, then advanced the production Controller video
+target on Brickwright's pinned Board `7ae919fdd9c88901617d0379bb537152154868de`.
+The original publisher disk reached `C:\]` in 20.9 seconds from Boot disk.
+Keyboard commands read the README, copied it to `BWPROBE.TXT`, and read the
+copy back in the same session. The files stayed local. That time measures
+headless execution, with GUI rendering and display cadence excluded.
 The installed app's **Download HDD image + JSON** action currently caps
 exports at 64 MiB. This 466 MiB disk exceeds that limit. The CLI test
 exercises the board's ATA export directly.
