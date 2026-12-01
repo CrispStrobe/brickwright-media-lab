@@ -52,6 +52,21 @@ The session copied `FROTZ.EXE`, its `COPYING.TXT`, and the verified story
 as `RELAY.Z5` onto the floppy, then started `FROTZ RELAY.Z5` with CGA text.
 It ran on bw-board `17e4db8b3bfe3171a1571e184f84c8033642ce71`.
 
+The CLI proof exercises the same puzzle in a fresh PC/XT without loading
+Brickwright's UI. Set `BW_BOARD_DIR` to an installed bw-board checkout.
+The proof was run on `7ae919fdd9c88901617d0379bb537152154868de`. Pass
+the original Frotz ZIP from the link above and optionally give a new
+output path to keep the prepared boot floppy.
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node projects/punyinform-zmachine/proof-dos.mjs \
+  /path/to/frotz255.zip --image /tmp/relay-room.img
+```
+
+The optional file contains the starting game. Open it with **Machines →
+8086 → Boot a local 8086 floppy** and type `PLAY`. The output is separate
+from the save produced and restored during verification.
+
 The XT keyboard solved the puzzle and wrote `RELAY.QZL`. The app exported
 the floppy after Frotz exited. The proof checked the save file’s Quetzal
 header, booted a fresh XT from the exported floppy, and used `restore`,
