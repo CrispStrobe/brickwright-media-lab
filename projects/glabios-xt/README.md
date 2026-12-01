@@ -26,9 +26,20 @@ Its program calls INT 13h to read sector 2, shows the result through
 INT 10h and echoes three characters read through INT 16h.
 
 The proof passed on the Media Lab CI board pin `4869e777` and the
-Brickwright board pin `7ae919fd`. The XT keyboard reset response and DMA
-refresh POST checks remain open. Brickwright Machines does not expose
-this BIOS profile yet.
+Brickwright board pin `7ae919fd`.
+
+The opt-in `PCXT8086_FIRMWARE` profile in
+[bw-board #826](https://github.com/CrispStrobe/bw-board/pull/826) reached the
+same floppy test with no POST warning and no host input. It supplies the
+5160 switch inputs, keyboard reset response and PIT-driven DMA refresh.
+Check it with a checkout containing that change.
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node projects/glabios-xt/proof.mjs --firmware-profile
+```
+
+The board change is under hosted qualification. Brickwright Machines does
+not expose this BIOS profile yet.
 
 Rebuild the two-sector fixture with NASM.
 
