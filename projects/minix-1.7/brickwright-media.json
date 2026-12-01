@@ -2,8 +2,13 @@
   "title": "MINIX 1.7.5 (8086 PC/XT)",
   "machine": "i8086",
   "machineConfig": "PCXT8086",
+  "license": "BSD-3-Clause",
+  "licenseFile": "LICENSE",
   "slots": {
-    "floppy": "minix17.img"
+    "floppy": {
+      "url": "minix17.img",
+      "sha256": "a582fdffd79045b8ff3d1be2a1b35e5f83fa69a99bac444c919097b6409bf359"
+    }
   },
   "floppy": {
     "geometry": {
@@ -12,8 +17,7 @@
       "sectors": 18,
       "bytesPerSector": 512
     },
-    "quirks": [],
-    "sha256": "a582fdffd79045b8ff3d1be2a1b35e5f83fa69a99bac444c919097b6409bf359"
+    "quirks": []
   },
   "boot": true,
   "expect": [

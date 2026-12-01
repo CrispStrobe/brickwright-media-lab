@@ -8,7 +8,10 @@ low-memory boot path. [MINIX usage manual](https://minix1.woodhull.com/manpages/
 
 ## Boot in Brickwright
 
-Fetch and verify the publisher floppy from the repository root.
+The [published floppy](minix17.img) contains the original uncompressed
+publisher bytes. The [machine manifest](brickwright-media.json) and
+[license](LICENSE) accompany the image. Verify it against the publisher
+archive from the repository root.
 
 ```sh
 projects/minix-1.7/fetch.sh
