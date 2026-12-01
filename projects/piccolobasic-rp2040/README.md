@@ -38,6 +38,16 @@ It checks UART boot, program output, error recovery, interruption, named-file
 replacement, failed-load recovery, cold boot, and preservation of a nonblank
 unmountable partition.
 
+The proof also interrupts a replacement of `proof.bas` at the beginning,
+midpoint, and end of each observed flash erase or program call. The replacement
+listing is long enough to make LittleFS allocate and erase a data block. At
+each cut, a new emulator boots with only the retained flash. The test compares
+the complete listing with the old and new versions and checks a second saved
+file byte for byte. It also checks that replaying all recorded writes matches
+the completed flash image. Brickwright's RP2040 ROM models erases and programs
+as ordered byte stores. The proof covers those sampled prefixes and leaves
+electrical power loss and NOR flash behavior for hardware testing.
+
 The interpreter and monitor are BSD-3-Clause. See [the upstream notice](LICENSE)
 and the [Pico SDK](LICENSE.pico-sdk) and [LittleFS](LICENSE.littlefs) notices. The linked libgcc and newlib runtime
 terms are provided with the [Arm toolchain and corresponding source](https://developer.arm.com/downloads/-/arm-gnu-toolchain-downloads).
