@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {traceFlashCuts} from '../../scripts/lib/rp2040-flash-cuts.mjs';
 
 const manifest = JSON.parse(readFileSync(new URL('./brickwright-media.json', import.meta.url), 'utf8'));
 const flash = manifest.slots.flash;
@@ -71,7 +72,6 @@ assert.match(broken.command('FILES'), /LittleFS could not mount/);
 assert.deepEqual(broken.adapter.rp2040.flash.subarray(offset, offset + length), corrupted.subarray(offset));
 console.log('PiccoloBASIC passed UART execution, errors, interruption, named-file overwrite, failed-load recovery, cold boot and corrupt-flash preservation.');
 
-const xip = 0x10000000;
 const originalLine = 'print "PICCOLO-STORED"';
 const anchorLine = 'print "ANCHOR"';
 // Exceed the inline file size so this transaction also allocates and erases a data block.
@@ -81,42 +81,9 @@ for (const line of ['NEW', anchorLine]) saving.command(line);
 assert.match(saving.command('SAVE "anchor.bas"'), /\r\nSaved anchor.bas\r\n>$/);
 for (const line of ['NEW', ...replacementLines]) saving.command(line);
 
-const device = saving.adapter.rp2040;
-const original = device.flash.slice(0, offset + length);
-const writeUint8 = device.writeUint8;
-const writes = [];
-const operations = [];
-device.writeUint8 = function (address, value) {
-    if (address >= xip + offset && address < xip + offset + length) {
-        const registers = this.core.registers;
-        // The RP2040 ROM puts the byte count in r1 for erase and r2 for program.
-        // During program, r1 instead points to the SRAM source buffer.
-        const erase = registers[1] >= 1 && registers[1] <= length;
-        const remaining = erase ? registers[1] : registers[2];
-        let op = operations.at(-1);
-        if (!op || writes.length === op.start + op.size) {
-            assert.ok(remaining > 0 && remaining <= length, 'flash operation has a valid byte count');
-            op = {start: writes.length, address, size: remaining, erase};
-            operations.push(op);
-        }
-        const index = writes.length - op.start;
-        assert.equal(erase, op.erase, 'operation kind is stable');
-        assert.equal(address, op.address + index, 'consecutive flash byte stores');
-        assert.equal(remaining, op.size - index, 'flash byte count decrements');
-        if (erase) assert.equal(value, 0xff);
-        writes.push({offset: address - xip, value});
-    }
-    return writeUint8.call(this, address, value);
-};
-try {
+const trace = traceFlashCuts(saving.adapter.rp2040, {offset, length}, () => {
     assert.match(saving.command('SAVE "proof.bas"'), /\r\nSaved proof.bas\r\n>$/);
-} finally {
-    device.writeUint8 = writeUint8;
-}
-assert.ok(operations.some(op => op.erase), 'the replacement must erase flash');
-assert.ok(operations.some(op => !op.erase), 'the replacement must program flash');
-const last = operations.at(-1);
-assert.equal(writes.length, last.start + last.size, 'the last flash operation completed');
+});
 
 function readListing (machine, name) {
     const loaded = machine.command(`LOAD "${name}"`);
@@ -128,22 +95,16 @@ function readListing (machine, name) {
 
 const previous = `${originalLine}\r\n`;
 const replacement = `${replacementLines.join('\r\n')}\r\n`;
-const cuts = [...new Set(operations.flatMap(({start, size}) => [start, start + Math.floor(size / 2), start + size]))];
-// In the emulator these ROM operations take effect as ordered byte stores.
-const retained = original.slice();
-let applied = 0;
 let old = 0;
 let updated = 0;
-for (const cut of cuts) {
-    for (; applied < cut; applied++) retained[writes[applied].offset] = writes[applied].value;
+for (const {cut, flash: retained} of trace.samples()) {
     const fresh = boot(retained);
     const listing = readListing(fresh, 'proof.bas');
     assert.ok(listing === previous || listing === replacement, `invalid listing after flash write ${cut}`);
     if (cut === 0) assert.equal(listing, previous);
-    if (cut === writes.length) assert.equal(listing, replacement);
+    if (cut === trace.totalWrites) assert.equal(listing, replacement);
     if (listing === previous) old++;
     else updated++;
     assert.equal(readListing(fresh, 'anchor.bas'), `${anchorLine}\r\n`, `unrelated file after flash write ${cut}`);
 }
-assert.deepEqual(retained, device.flash.subarray(0, retained.length), 'write trace reconstructs the saved flash exactly');
-console.log(`PiccoloBASIC recovered both listings at ${cuts.length} cut points across ${operations.length} flash operations (${old} previous and ${updated} replacement).`);
+console.log(`PiccoloBASIC recovered both listings at ${old + updated} cut points across ${trace.operations} flash operations (${old} previous and ${updated} replacement).`);

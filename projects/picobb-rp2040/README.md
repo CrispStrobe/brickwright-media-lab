@@ -108,10 +108,14 @@ independent calls to the canonical runner:
    and never print the marker. This control confirms that the saved flash,
    rather than input echo or a retained BASIC program in RAM, supplies the result.
 
-This proves readback after a completed save in a fresh emulated machine. It
-does not inject interrupted writes or establish crash durability, browser
-storage/export persistence, or physical flash behavior. The temporary snapshot
-exists only in the proof process; the committed images remain unchanged.
+The interrupted-save proof records the flash writes during a replacement of
+`FLASH` with a longer program. It boots a fresh Pico from the flash bytes at
+the beginning, midpoint, and end of each write or erase call. Each fresh boot
+must load either the complete previous listing or the complete replacement,
+and load an unrelated saved listing unchanged. The emulated ROM applies
+ordered byte writes. Durability under electrical power loss and browser
+storage remain separate from this check. The committed flash images are
+kept intact.
 
 To run it:
 
