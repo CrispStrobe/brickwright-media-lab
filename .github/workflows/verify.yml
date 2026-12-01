@@ -106,6 +106,17 @@ jobs:
           projects/minix-2.0-native-cc/fetch.sh
           node --test projects/minix-2.0-native-cc/prepare.test.mjs
 
+      - name: Build and verify the xv6 hard-link lesson
+        working-directory: media-lab/projects/xv6-x86
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-multilib
+          export BW_BOARD_DIR="$GITHUB_WORKSPACE/bw-board"
+          disks="$(./build.sh)"
+          node --test proof.test.mjs
+          node proof.mjs "$disks" > "$RUNNER_TEMP/xv6-hard-links.json"
+          jq '{profile, firmware, steps, serial}' "$RUNNER_TEMP/xv6-hard-links.json"
+
       - name: Verify RISC-V file and process exercises through the snapshot adapter
         working-directory: media-lab/projects/riscv32-linux
         env:
