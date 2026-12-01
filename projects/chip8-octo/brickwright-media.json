@@ -5,7 +5,8 @@
     "source": "pulse-panel.8o",
     "rom": "pulse-panel.ch8",
     "octo": "octo-source.tar.gz",
-    "cOcto": "c-octo-source.tar.gz"
+    "cOcto": "c-octo-source.tar.gz",
+    "player": "pulse-panel.html"
   },
   "license": "MIT",
   "profile": {
@@ -15,5 +16,6 @@
     "timersHz": 60,
     "key": 9
   },
-  "notes": "Host qualification with Octo and C-Octo. The original ROM uses a base CHIP-8 opcode subset."
+  "notes": "Host qualification with Octo and C-Octo. The original ROM uses a base CHIP-8 opcode subset.",
+  "playerSha256": "0ec5e2b132a1f8e4e5c4a4d5f8c9a1abc918a5f5dc9e45ec802f809cd5afc960"
 }

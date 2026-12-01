@@ -9,9 +9,11 @@ import {fileURLToPath} from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const manifest = JSON.parse(readFileSync(join(here, 'brickwright-media.json'), 'utf8'));
 const args = process.argv.slice(2);
-assert(args.length === 0 || (args.length === 2 && args[0] === '--html'),
-    'Usage: node proof.mjs [--html output.html]');
-const destination = args.length ? resolve(args[1]) : null;
+const checkPlayer = args.length === 1 && args[0] === '--check-player';
+const exportPlayer = args.length === 2 && args[0] === '--html';
+assert(args.length === 0 || checkPlayer || exportPlayer,
+    'Usage: node proof.mjs [--check-player | --html output.html]');
+const destination = exportPlayer ? resolve(args[1]) : null;
 const work = mkdtempSync(join(tmpdir(), 'media-lab-octo-'));
 const run = (file, argv) => execFileSync(file, argv, {encoding: 'utf8', timeout: 60_000});
 
@@ -67,16 +69,23 @@ try {
     }
     console.log('Both compilers rejected invalid source without producing a ROM.');
 
-    if (destination) {
+    if (destination || checkPlayer) {
         const html = join(work, 'pulse-panel.html');
         run(process.execPath, [join(web, 'octo'), '--options', join(here, 'player-options.json'), source, html]);
         const upstreamLicense = readFileSync(join(web, 'LICENSE.txt'), 'utf8');
         const sampleLicense = readFileSync(join(here, 'LICENSE'), 'utf8');
         const page = readFileSync(html, 'utf8');
         const heading = '<p style="color:#d7f6e8;font:1rem system-ui">Press D or Right Arrow to move the marker.</p>';
-        writeFileSync(destination, `<!doctype html>\n<meta charset="utf-8">\n<title>Pulse Panel</title>\n<!--\n${upstreamLicense}\n${sampleLicense}\n-->\n` +
-            page.replace('<body>', `<body>${heading}`), {flag: 'wx'});
-        console.log(`Offline player written to ${destination}`);
+        const player = `<!doctype html>\n<meta charset="utf-8">\n<title>Pulse Panel</title>\n<!--\n${upstreamLicense}\n${sampleLicense}\n-->\n` +
+            page.replace('<body>', `<body>${heading}`).replace(/^[\t ]+$/gm, '');
+        if (checkPlayer) {
+            assert.equal(createHash('sha256').update(player).digest('hex'), manifest.playerSha256, 'player checksum');
+            assert.deepEqual(Buffer.from(player), readFileSync(join(here, manifest.slots.player)), 'published player');
+            console.log('The published offline player matches the pinned build.');
+        } else {
+            writeFileSync(destination, player, {flag: 'wx'});
+            console.log(`Offline player written to ${destination}`);
+        }
     }
 } finally {
     rmSync(work, {recursive: true, force: true});

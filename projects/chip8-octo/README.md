@@ -11,13 +11,21 @@ timers. Each move draws the old sprite again to erase it with XOR. Register
 `v4` keeps the collision flag from that draw. The lesson keeps every draw
 within the display and uses the draw-at-vblank scheduling option.
 
-## Build and play
+## Play offline
+
+Download [pulse-panel.html](pulse-panel.html) using GitHub’s **Download raw file** button
+and open the saved HTML file. It contains the original program, its assembled
+ROM, the Octo player and both MIT notices. It needs no network connection.
+The [media manifest](brickwright-media.json) records the file’s SHA-256.
+
+## Rebuild or verify the player
 
 Run from the Media Lab repository root with Node, a C compiler and `tar`.
 Choose a new path for the standalone HTML file.
 
 ```sh
 projects/chip8-octo/fetch.sh
+node projects/chip8-octo/proof.mjs --check-player
 node projects/chip8-octo/proof.mjs --html /tmp/pulse-panel.html
 ```
 
