@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {test} from 'node:test';
 import {fileURLToPath} from 'node:url';
-import {publisherArchive, readPublisherFloppy} from './media.mjs';
+import {manifest, publisherArchive, readPublisherFloppy, verify} from './media.mjs';
 
 const prepare = fileURLToPath(new URL('prepare.mjs', import.meta.url));
 const run = (...args) => spawnSync(process.execPath, [prepare, ...args], {encoding: 'utf8'});
@@ -34,4 +34,11 @@ test('preparing EDR-DOS emits the verified floppy once and preserves an existing
     assert.equal(repeated.status, 1);
     assert.match(repeated.stderr, /EEXIST/);
     assert.deepEqual(readFileSync(output), floppy);
+});
+
+test('the published disk and both corresponding source archives match their pins', () => {
+    assert.equal(readPublisherFloppy().length, 1440 * 1024);
+    for (const {file, sha256} of manifest.sources) {
+        verify(readFileSync(new URL(file, import.meta.url)), sha256, file);
+    }
 });

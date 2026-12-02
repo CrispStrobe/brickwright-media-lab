@@ -14,14 +14,28 @@ BW_BOARD_DIR=/path/to/bw-board node projects/edr-dos/proof.mjs
 The [publisher release](https://github.com/SvarDOS/edrdos/releases/tag/v20260309)
 is tagged at
 [`579ab14`](https://github.com/SvarDOS/edrdos/tree/579ab148df4d6af82752155137e0cad6a31b1a34).
+## Hosted floppy and source
+
+Media Lab hosts the [unmodified publisher ZIP](edrdos_20260309_image.zip).
+The [manifest](brickwright-media.json) pins both the ZIP and its extracted
+floppy. The image contains the EDR kernel, command interpreter and country
+data, the original configuration files, FreeDOS SYS and its boot sector.
+The image's `LICENSE` directory retains the publisher's two notices.
+
+- [EDR-DOS release source](edrdos-20260309-source.tar.gz) includes the
+  kernel, command and country-data sources, the original notices, and the
+  build and floppy creation scripts.
+- [FreeDOS source at the revision cited by the publisher](freedos-sys-source.tar.gz)
+  includes SYS, the boot sector source, the build scripts, and COPYING.
+
 ## Prepare and boot in Brickwright
 
 [Brickwright's Machines catalog](https://github.com/CrispStrobe/brickwright/commit/c69380236e8bd389438b6d99ce34e31fc91c5f2c)
 includes **EDR-DOS 20260309 (XT)** and **EDR-DOS 20260309 (AT)**. It uses the
 original publisher ZIP and checks both the archive and extracted floppy.
 In desktop builds with remote media enabled, **Run** requests the ZIP from
-the publisher. The browser and local-only builds accept the original ZIP
-or the extracted `edrdos.img`.
+the publisher. The hosted copy is available for the browser launch route. You can also select the original ZIP or extracted
+`edrdos.img`.
 
 The rendered catalog was tested on both machine profiles with the publisher
 bytes. DOS reached its prompt, accepted commands and read a file from a
@@ -57,5 +71,5 @@ BW_BOARD_DIR=/path/to/bw-board node projects/edr-dos/proof.mjs --named-at
 EDR-DOS cites the [2022 DRDOS, Inc. grant for CP/M and its derivatives](https://github.com/SvarDOS/edrdos/blob/579ab148df4d6af82752155137e0cad6a31b1a34/license.htm).
 The image retains licensing notices and includes FreeDOS SYS under
 [GPL-2.0-or-later](https://github.com/FDOS/kernel/blob/c0127001908405d30d90f1755ad10c1b59ea8c90/sys/sys.c#L14).
-Media Lab fetches the original image from the publisher. The full SvarDOS
+The full SvarDOS
 distribution and application and DPMI compatibility remain separate qualification work.
