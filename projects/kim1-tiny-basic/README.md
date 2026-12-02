@@ -17,6 +17,29 @@ LIST
 RUN
 ```
 
+## Save and reload a listing
+
+The command-line helper loads a numbered ASCII file through the emulated
+serial port. It asks Tiny BASIC for `LIST`, runs the program, and can write
+the guest's listing as a host file. Each command boots a fresh KIM-1.
+
+```sh
+export BW_BOARD_DIR=/path/to/bw-board
+node run.mjs total.bas --save saved.bas
+node run.mjs saved.bas
+```
+
+Both runs print `TOTAL42`. Edit line 10 in `saved.bas` to `10 LET A=7` and
+the next run prints `TOTAL49`. A saved listing is plain BASIC source. The
+helper accepts LF, CRLF or CR line endings, with up to 79 ASCII characters
+per input line. Use `--list-only` for programs that require keyboard input.
+Give `--save` a new filename to preserve existing files.
+
+The proof also edits line 10 through Tiny BASIC itself, captures `LIST`,
+loads it on a fresh machine, and checks the new result. Save and reload use
+the host file and the guest serial port. This exercise does not require the
+interpreter's Corsham disk commands.
+
 ## Media and source
 
 - [tinybasic.bin](tinybasic.bin), 3,002 bytes at $0200, SHA-256 `8e53ea85a2e5155918df2f2ed96495f36373efb5d12e8062e853c8ec534261d9`.
