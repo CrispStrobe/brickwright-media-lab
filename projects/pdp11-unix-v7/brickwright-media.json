@@ -4,6 +4,7 @@
   "license": "LicenseRef-Caldera-Ancient-UNIX",
   "licenseFile": "AncientUnix.pdf",
   "requiresLicenseAcceptance": true,
+  "proofScope": "archive-integrity",
   "slots": {
     "disk": {
       "file": "uv7swre.zip",

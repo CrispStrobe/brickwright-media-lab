@@ -34,6 +34,8 @@ jobs:
           node-version: 22
       - name: Reject invalid ACK receipts and false-positive guest results
         run: node --test projects/ack/qualify.test.mjs projects/ack/qualify-basic-for.test.mjs
+      - name: Verify the UNIX V7 kit, disk and original notice
+        run: node projects/pdp11-unix-v7/proof.mjs
 
   chip8-player:
     if: ${{ github.event.action != 'labeled' }}

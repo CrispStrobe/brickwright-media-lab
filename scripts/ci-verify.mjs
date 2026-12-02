@@ -8,8 +8,8 @@
  * reason derived from the manifest — never silently dropped.
  *
  * Dispatch per project (projects/<name>/brickwright-media.json):
- *   1. proof.mjs present            -> run `node proof.mjs` (it drives bw-board's
- *                                      runMediaBundle itself); PASS on exit 0.
+ *   1. proof.mjs present            -> run `node proof.mjs`; PASS on exit 0.
+ *                                      Integrity-only checks say so in the result.
  *   2. program.tool === 'run-dos'   -> run each unit (programs[] if present, else
  *                                      the top level) through bw-board's
  *                                      scripts/run-dos.mjs and check expect[].
@@ -73,13 +73,13 @@ function runFetch(name, dir, what) {
     return f.status;
 }
 
-function runProof(name, dir) {
+function runProof(name, dir, scope) {
     const r = spawnSync(process.execPath, [join(dir, 'proof.mjs')], {
         cwd: dir, encoding: 'utf8', timeout: 300_000,
         env: { ...process.env, BW_BOARD_DIR: BW_BOARD },
         maxBuffer: 64 * 1024 * 1024,
     });
-    if (r.status === 0) pass(name, 'proof.mjs');
+    if (r.status === 0) pass(name, scope === 'archive-integrity' ? 'archive integrity (proof.mjs)' : 'proof.mjs');
     else if (r.status === 2) {  // the proof's own SKIP convention (e.g. unvendored media absent)
         const line = (r.stdout || '').split('\n').find((l) => l.startsWith('SKIP')) || 'proof.mjs skipped';
         skip(name, line.replace(/^SKIP:?\s*/, ''));
@@ -147,7 +147,7 @@ for (const name of projectDirs) {
     }
 
     if (hasProof) {
-        // A proof drives the boot itself; make sure its slot artifacts are present
+        // Make sure the proof’s slot artifacts are present before running it
         // (fetch with --fetch, else skip without running — so a proof whose media
         // is fetched/unvendored does not silently exit-0 as a pass).
         if (manifest) {
@@ -163,7 +163,7 @@ for (const name of projectDirs) {
                 }
             }
         }
-        runProof(name, dir);
+        runProof(name, dir, manifest?.proofScope);
         continue;
     }
 
