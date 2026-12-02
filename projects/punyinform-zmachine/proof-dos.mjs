@@ -16,12 +16,12 @@ const manifest = JSON.parse(asset('brickwright-media.json'));
 const story = asset(manifest.slots.story.url);
 assert.equal(story.length, manifest.slots.story.size, 'Relay Room story length');
 assert.equal(sha256(story), manifest.slots.story.sha256, 'Relay Room story SHA-256');
+const release = JSON.parse(asset('frotz-dos-release.json'));
 const input = statSync(dosZip);
-assert(input.isFile() && input.size === 75550, 'Choose the original Frotz 2.55 DOS ZIP');
+assert(input.isFile() && input.size === release.archive.size, 'Choose the original Frotz 2.55 DOS ZIP');
 const frotz = readFileSync(dosZip);
-assert.equal(frotz.length, 75550, 'Frotz DOS archive length');
-assert.equal(sha256(frotz), '08f4102752f3e0db26d0b61fc8ff62e18a00f6d37eba46f5bd02bf676165f153',
-    'Frotz DOS archive SHA-256');
+assert.equal(frotz.length, release.archive.size, 'Frotz DOS archive length');
+assert.equal(sha256(frotz), release.archive.sha256, 'Frotz DOS archive SHA-256');
 const floppy = Uint8Array.from(asset('../dos-guest-media/freedos-720.img'));
 assert.equal(sha256(floppy), 'd1b2f735daab1adc838653c3cf4cae442d7be0f86b546da178728f3046f9eb93',
     'FreeDOS XT floppy SHA-256');
@@ -42,10 +42,18 @@ function readDosRelease() {
     try {
         const archive = join(scratch, 'frotz.zip');
         writeFileSync(archive, frotz, {flag: 'wx'});
-        const member = name => execFileSync('unzip', ['-p', archive, `frotz255/${name}`], {
-            timeout: 5000, maxBuffer: 128 * 1024
+        const files = Object.entries(release.guestFiles).map(([name, {member, sha256: expected}]) => {
+            const bytes = execFileSync('unzip', ['-p', archive, member], {
+                timeout: 5000, maxBuffer: 128 * 1024
+            });
+            assert.equal(sha256(bytes), expected, `${name} SHA-256`);
+            return [name, bytes];
         });
-        return [['FROTZ.EXE', member('frotz.exe')], ['COPYING.TXT', member('COPYING.txt')]];
+        const executable = files.find(([name]) => name === 'FROTZ.EXE')[1];
+        assert.equal(executable.toString('ascii', 0, 2), 'MZ', 'the interpreter is a DOS executable');
+        assert.ok(executable.includes(release.runtimeMarker, 'ascii'), 'pinned DOS executable runtime marker');
+        console.log('Verified the publisher DOS executable and notice. The executable contains its recorded Borland marker.');
+        return files;
     } finally {
         rmSync(scratch, {recursive: true, force: true});
     }
