@@ -1,0 +1,7 @@
+CP/M WORKBENCH
+
+DIR lists the files on drive A.
+TYPE GUIDE.TXT displays this guide.
+HELLO prints a greeting.
+SIEVE prints the primes below 50.
+
