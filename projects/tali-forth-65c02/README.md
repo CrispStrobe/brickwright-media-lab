@@ -165,6 +165,11 @@ The proof checks:
 5. VIA direction and the `85 → 170` output/readback change.
 6. A second independently booted machine has no learner-defined words, a
    clear framebuffer and reset VIA output, while the first remains intact.
+7. Stack underflow clears the data stack. An undefined word aborts a partial
+   definition and returns to interpretation. Both errors return to the
+   ROM's ACIA input loop.
+8. Executing a dictionary marker reclaims the original allocation and
+   removes the words added after it. Definitions created before it still run.
 
 Recorded qualification on both board commits produced identical UART
 transcripts, instruction counts and framebuffer hash:
@@ -172,11 +177,34 @@ transcripts, instruction counts and framebuffer hash:
 | Board revision | Result |
 |---|---|
 | `4869e77752e110910ac56520bc1f47a9cded97f4` (existing media-lab CI pin) | PASS |
-| `b47e7e09ed873b33ca2fd912b21e136decc5e677` | PASS |
+| `7ae919fdd9c88901617d0379bb537152154868de` (Brickwright Board pin at verification) | PASS |
 
-The active session used **1,107,748 instructions / 3,785,930 cycles**; the
-fresh-session check used **94,001 instructions / 329,956 cycles**. These are
-emulated work counts, not a real-hardware or host-performance benchmark.
+The active session used **1,107,794 instructions / 3,786,081 cycles**. The
+fresh-session check used **94,047 instructions / 330,107 cycles**, and the
+recovery session used **246,056 instructions / 861,607 cycles**. These
+counts measure emulated work.
+
+### Recover and roll back in the interactive console
+
+Enter these lines one at a time in `run.mjs` or the Tali Forth ACIA console.
+
+```forth
+99 +
+depth . cr
+: broken 55 no_such_word ;
+state @ . cr
+: anchor 42 ;
+marker lesson-start
+: temporary 99 ;
+temporary . cr
+lesson-start
+s" temporary" find-name 0= . cr
+anchor . cr
+```
+
+The two diagnostics are followed by `depth` and `state` values of `0`.
+Before rollback, `temporary` prints `99`. After rollback, the lookup test
+prints `-1` (true), and `anchor` still prints `42`.
 
 This is a **CLI and media-runner package**. It does not qualify an installed
 GUI journey, persistent storage, block editor, or the complete upstream
