@@ -9,6 +9,40 @@ Open **File → Machines → 80386 → SQLite 3.46 (DOS)**. Choose the official 
 
 This lesson uses a single SQLite process and an in-memory rollback journal. The DOS build omits WAL and sync and disables advisory locking in its DJGPP port. The checked path covers completed writes, normal exit and database reopening. The DOS executable uses short paths relative to drive A:. Imports accept rollback-format SQLite databases up to 512 KiB. The packaged query expects the lesson's `readings` table. Each worksheet run starts a new guest with the starter database or a copy of the file picked in Machines. To carry interactive writes into a later run, export the completed database and choose it as the input.
 
+## Try a rollback and a commit
+
+Use a fresh lesson database and run the three small worksheets in order.
+They work with both SQLite profiles in Code. In the DOS profile, you can
+also paste the statements into the guest console.
+
+| Worksheet | Result |
+|---|---|
+| [seed.sql](seed.sql) | Creates the exercise table and reports `starting|54`. |
+| [rollback.sql](rollback.sql) | Shows a trial total of `61`, then restores the total of `54`. |
+| [commit.sql](commit.sql) | Commits the same update and reports `after commit|61`. |
+
+For a cross-machine exercise, run the seed in in-app SQLite and export the
+database. Open the export as **Saved LAB.DB (optional)** in the DOS profile.
+Run the rollback and commit worksheets there. Enter `.quit` to close SQLite,
+save **LAB.DB**, then import it back into the in-app profile. Run:
+
+```sql
+PRAGMA integrity_check;
+SELECT sum(value) FROM bw_readings WHERE sensor='light';
+```
+
+The reopened database should report `ok` and `61`. The two Code profiles
+are tracked in [Brickwright #2059](https://github.com/CrispStrobe/brickwright/pull/2059)
+and [#2061](https://github.com/CrispStrobe/brickwright/pull/2061).
+
+The [MIT-licensed worksheets](LICENSE) add less than 1 KiB of source.
+A host check uses Node.js 22.13 or later to verify rollback, commit, and
+reopening the database on a fresh connection:
+
+```sh
+node projects/sqlite-dos/proof.mjs
+```
+
 ## Package pins
 
 - [FreeDOS 1.4 Floppy Edition](https://download.freedos.org/1.4/FD14-FloppyEdition.zip).
