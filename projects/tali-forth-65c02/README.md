@@ -186,25 +186,22 @@ counts measure emulated work.
 
 ### Recover and roll back in the interactive console
 
-Enter these lines one at a time in `run.mjs` or the Tali Forth ACIA console.
+Open the [recovery worksheet](samples/recovery.fs) and enter its commands
+one at a time in the Tali Forth ACIA console, or run the entire worksheet:
 
-```forth
-99 +
-depth . cr
-: broken 55 no_such_word ;
-state @ . cr
-: anchor 42 ;
-marker lesson-start
-: temporary 99 ;
-temporary . cr
-lesson-start
-s" temporary" find-name 0= . cr
-anchor . cr
+```sh
+BW_BOARD_DIR=/path/to/bw-board node projects/tali-forth-65c02/run.mjs \
+  --script projects/tali-forth-65c02/samples/recovery.fs
 ```
 
-The two diagnostics are followed by `depth` and `state` values of `0`.
-Before rollback, `temporary` prints `99`. After rollback, the lookup test
-prints `-1` (true), and `anchor` still prints `42`.
+A `\ expect: TEXT` comment checks for a matching line in the next guest reply,
+after removing the command echo and surrounding whitespace. It lets the worksheet continue after an intentional
+diagnostic. An unexpected diagnostic in a normal script still exits nonzero.
+
+The diagnostics are followed by `depth` and `state` values of `0`. The failed
+definition is absent. Before rollback, `temporary` prints `99`. After
+rollback, both lookup and dictionary-position tests print `-1` (true), and
+`anchor` still prints `42`.
 
 This is a **CLI and media-runner package**. It does not qualify an installed
 GUI journey, persistent storage, block editor, or the complete upstream
