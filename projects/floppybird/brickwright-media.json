@@ -1,0 +1,21 @@
+{
+  "title": "Floppy Bird (boot floppy)",
+  "machine": "i80386",
+  "machineConfig": "freedos-vga",
+  "bios": {"kind": "bochs-lgpl"},
+  "video": {"kind": "vga", "optionRom": "seavgabios-lgpl"},
+  "license": "MIT",
+  "licenseFile": "https://github.com/icebreaker/floppybird/blob/5c8f3d1fd6e5d8243240d49428bfad36ba95b909/LICENSE",
+  "boot": true,
+  "slots": {
+    "floppy": {
+      "url": "https://raw.githubusercontent.com/icebreaker/floppybird/5c8f3d1fd6e5d8243240d49428bfad36ba95b909/build/iso/floppybird.img",
+      "sha256": "5db1b469e25e9eda7b8c0f666d6b655bab083c85618a9453ee72f1201cca840f",
+      "bytes": 1474560,
+      "geometry": {"cylinders": 80, "heads": 2, "sectors": 18, "bytesPerSector": 512}
+    }
+  },
+  "widgets": [
+    {"name": "AT VGA", "type": "simplevga", "source": "video", "config": {"width": 320, "height": 200}}
+  ]
+}
