@@ -35,8 +35,8 @@ the MIT PunyInform library, whose [original notice](LICENSE.punyinform)
 ships alongside it. The exact build inputs are PunyInform 6.8 and Inform
 6.44, using Inform’s Artistic-2.0 option. The terminal proof uses Frotz
 2.55 under GPL-2.0-or-later. The compiler and interpreter are built locally
-from the pinned upstream archives. A built-in Brickwright Machines entry
-and redistribution review of the DOS executable remain open.
+from the pinned upstream archives. The [Brickwright Machines entry][app]
+uses the same story and accepts the publisher's DOS archive.
 
 - [PunyInform 6.8 source](https://github.com/johanberntsson/PunyInform/tree/936bd12b3583ddd6e80fb45100d1d00a60cf211d)
 - [Inform 6.44 licence choices](https://github.com/DavidKinder/Inform6/blob/973a81bebcbd613578b1cc6a1b23a009fe06abd8/licence.txt)
@@ -72,4 +72,20 @@ the floppy after Frotz exited. The proof checked the save file’s Quetzal
 header, booted a fresh XT from the exported floppy, and used `restore`,
 `examine relay`, and `inventory` to confirm the lamp and jumper state.
 
+### DOS executable provenance
+
+The [release record](frotz-dos-release.json) pins the ZIP, the MZ
+executable, and its accompanying licence notice. The proof checks all three
+before preparing the boot floppy. The executable contains a Borland C++
+1991 runtime marker. The Frotz source grant covers Frotz. A redistribution
+decision for this binary also needs evidence for the runtime linked into
+the executable. Supply the original DOS ZIP locally.
+
+The [Frotz 2.55 build instructions][source] describe both Borland and Open
+Watcom 16-bit builds. Before hosting a replacement build, identify the
+exact linked runtime and the embedded DOS fonts. Then rerun the XT story
+and Quetzal save/reopen proof against the replacement bytes.
+
 [dos]: https://www.ifarchive.org/if-archive/infocom/interpreters/frotz/frotz255.zip
+[app]: https://github.com/CrispStrobe/brickwright/pull/2041
+[source]: https://gitlab.com/DavidGriffith/frotz/-/blob/2.55/INSTALL_DOS

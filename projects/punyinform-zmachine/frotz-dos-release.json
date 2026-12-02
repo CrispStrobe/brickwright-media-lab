@@ -1,0 +1,20 @@
+{
+  "title": "Frotz 2.55 for 16-bit DOS",
+  "archive": {
+    "url": "https://www.ifarchive.org/if-archive/infocom/interpreters/frotz/frotz255.zip",
+    "size": 75550,
+    "sha256": "08f4102752f3e0db26d0b61fc8ff62e18a00f6d37eba46f5bd02bf676165f153"
+  },
+  "guestFiles": {
+    "FROTZ.EXE": {
+      "member": "frotz255/frotz.exe",
+      "sha256": "badd58a981bf412bb3ae13eb3df2f15a43e2f23a6b6fd4a5ef0f97f22c26e6a3"
+    },
+    "COPYING.TXT": {
+      "member": "frotz255/COPYING.txt",
+      "sha256": "189b1af95d661151e054cea10c91b3d754e4de4d3fecfb074c1fb29476f7167b"
+    }
+  },
+  "runtimeMarker": "Borland C++ - Copyright 1991 Borland Intl.",
+  "distribution": "publisher-archive-local-input"
+}
