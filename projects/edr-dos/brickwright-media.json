@@ -16,6 +16,18 @@
     "revision": "579ab148df4d6af82752155137e0cad6a31b1a34",
     "sha256": "9476b59dc44c2418257f085211eb2b714b9dd74dc100dad6473952dd69d338fd"
   },
+  "sources": [
+    {
+      "file": "edrdos-20260309-source.tar.gz",
+      "url": "https://codeload.github.com/SvarDOS/edrdos/tar.gz/579ab148df4d6af82752155137e0cad6a31b1a34",
+      "sha256": "46d0eaedce7bd0e3d5f4574ccc4df7d4f1341d2cfb6fd252fff30ac00e92d265"
+    },
+    {
+      "file": "freedos-sys-source.tar.gz",
+      "url": "https://codeload.github.com/FDOS/kernel/tar.gz/c0127001908405d30d90f1755ad10c1b59ea8c90",
+      "sha256": "320b7690b3d08443da228fc4a28d007cff067451f4a9d863d186e257fe1fae11"
+    }
+  ],
   "floppy": {
     "file": "edrdos.img",
     "sha256": "24112f637f9a588795d194e2c3b9aa66116781e6a9601d9ff2c0dc7a715631ce",
