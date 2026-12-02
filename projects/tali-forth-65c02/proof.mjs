@@ -33,6 +33,10 @@ async function main() {
   try { rom = new Uint8Array(readFileSync(romPath)); }
   catch (error) { throw new Error(`Required ROM cannot be read: ${romPath} (${error.code}). Run build.sh --write to build it.`); }
   verifyRom(rom);
+  const waitAddress = manifest.program.inputWaitAddress;
+  // Match the native ACIA polling loop the CLI uses to delimit guest replies.
+  assert.deepEqual([...rom.slice(waitAddress - 0x8000, waitAddress - 0x8000 + 5)],
+    [0xad, 0x01, 0x50, 0x29, 0x08], 'manifest input loop must match ROM');
   // A changed artifact is refused before any guest code executes.
   const changed = rom.slice();
   changed[0] ^= 1;
@@ -68,7 +72,7 @@ async function main() {
         steps++;
       }
     }
-    function line(input) {
+    function line(input, expectedReply = / ok\n$/) {
       assert(!input.includes('\n') && !input.includes('\r'), 'send one input line at a time');
       const offset = output.length;
       for (const ch of input + '\r') {
@@ -76,9 +80,10 @@ async function main() {
         acia.rxPush(ch.charCodeAt(0));
         until(() => !acia.rdrf, 100_000, 'serial byte consumption');
       }
-      until(() => output.slice(offset).endsWith(' ok\n'), 2_000_000, `prompt after ${JSON.stringify(input)}`);
+      until(() => !acia.rdrf && machine.cpu.pc === waitAddress, 2_000_000, `input loop after ${JSON.stringify(input)}`);
       const transcript = output.slice(offset);
       assert(transcript.startsWith(input), 'input echo must match the typed command');
+      assert.match(transcript.slice(input.length), expectedReply, `guest response after ${JSON.stringify(input)}`);
       const response = transcript.slice(input.length).replace(/^ +/, '');
       assert(!acia.overrun, 'paced input must not overflow ACIA');
       const record = { input, response };
@@ -151,6 +156,25 @@ async function main() {
   assert.deepEqual(live.machine.chips.screen.buf, framebuffer, 'starting fresh machine does not alter live screen');
   assert.equal(live.machine.mem[counter], 42, 'live variable remains isolated');
 
+  const recovery = await session('recovery');
+  recovery.value('depth . cr', 0);
+  recovery.line('99 +', /Data stack underflow\nReturn stack:/);
+  recovery.value('depth . cr', 0);
+  recovery.line(': broken 55 no_such_word ;', />no_such_word< Undefined word or invalid number/);
+  recovery.value('state @ . cr', 0);
+  recovery.value('s" broken" find-name 0= . cr', -1);
+  recovery.line(': anchor 42 ;');
+  const dictionaryStart = recovery.value('here . cr');
+  recovery.line('marker lesson-start');
+  recovery.line(': temporary 99 ;');
+  recovery.value('temporary . cr', 99);
+  assert(recovery.value('here . cr') > dictionaryStart, 'new definitions use dictionary space');
+  recovery.line('lesson-start');
+  recovery.value('here . cr', dictionaryStart);
+  recovery.value('s" temporary" find-name 0= . cr', -1);
+  recovery.value('s" lesson-start" find-name 0= . cr', -1);
+  recovery.value('anchor . cr', 42);
+
   let boardCommit = null;
   try { boardCommit = execFileSync('git', ['-C', board, 'rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); }
   catch { /* A source archive has no Git metadata; its path is still reported. */ }
@@ -159,14 +183,16 @@ async function main() {
     upstreamCommit: manifest.provenance.commit, romSha256: sha256(rom),
     framebuffer: { width: 64, height: 32, bytes: framebuffer.length, sha256: sha256(framebuffer) },
     memoryVariable: { address: counter, value: 42 },
+    recoveryChecks: ['stack underflow clears the stack', 'failed definition leaves interpretation active',
+      'marker reclaims dictionary space and preserves older words'],
     refusalChecks: ['missing ROM named by canonical loader', 'changed ROM SHA-256'],
     sessions: sessions.map(item => item.report()),
-    scope: 'Native W65C02 ROM, UART interaction, guest RAM/framebuffer/VIA writes and fresh-machine isolation. No GUI, persistence or physical timing claim.'
+    scope: 'Native W65C02 ROM, UART interaction, guest RAM/framebuffer/VIA writes, error recovery, dictionary rollback and fresh-machine isolation. No GUI, persistence or physical timing claim.'
   };
   if (options['--report']) writeFileSync(options['--report'], JSON.stringify(report, null, 2) + '\n');
   if (options['--frame']) writeFileSync(options['--frame'], Buffer.concat([Buffer.from('P5\n64 32\n255\n'), framebuffer]));
   console.log(JSON.stringify(report, null, 2));
-  console.log('PASS — Tali Forth defines and changes words, draws through guest stores, drives VIA outputs and isolates fresh sessions.');
+  console.log('PASS — Tali Forth defines and changes words, draws through guest stores, drives VIA outputs, recovers from input errors, rolls back a marker and isolates fresh sessions.');
 }
 
 main().catch(error => {
