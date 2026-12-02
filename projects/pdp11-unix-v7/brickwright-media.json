@@ -1,0 +1,18 @@
+{
+  "title": "UNIX V7 RL02 kit",
+  "machine": "pdp11-v7",
+  "license": "LicenseRef-Caldera-Ancient-UNIX",
+  "licenseFile": "AncientUnix.pdf",
+  "requiresLicenseAcceptance": true,
+  "slots": {
+    "disk": {
+      "file": "uv7swre.zip",
+      "sha256": "849138fba585723dff7c346d4f5ab3eb3b19dfafcd073ce877cbc099349eb8b6",
+      "entry": "unix_v7_rl.dsk",
+      "entrySha256": "235426852d2fdc2b7b3432f46bb2174d579a6e730f84d66f1464a2ae564a1c81"
+    }
+  },
+  "release": {
+    "url": "https://simh.trailing-edge.com/kits/uv7swre.zip"
+  }
+}
