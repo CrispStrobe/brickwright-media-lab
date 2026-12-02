@@ -110,6 +110,10 @@ jobs:
         run: projects/tali-forth-65c02/fetch.sh
         working-directory: media-lab
 
+      - name: Run the Tali Forth recovery worksheet in the guest
+        working-directory: media-lab
+        run: node projects/tali-forth-65c02/run.mjs --script projects/tali-forth-65c02/samples/recovery.fs
+
       - name: Reproduce KIM-1 Tiny BASIC and corresponding source
         working-directory: media-lab/projects/kim1-tiny-basic
         run: |

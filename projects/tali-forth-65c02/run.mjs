@@ -63,12 +63,33 @@ async function main() {
   }
   if (options['--script']) {
     let response = '';
-    for (const input of readFileSync(options['--script'], 'utf8').split(/\r?\n/)) {
-      if (!input.trim() || input.trimStart().startsWith('\\')) continue;
+    let expected = null;
+    const source = readFileSync(options['--script'], 'utf8');
+    for (const [index, input] of source.split(/\r\n|\n|\r/).entries()) {
+      const line = input.trim();
+      if (!line) continue;
+      const location = `${options['--script']}:${index + 1}`;
+      if (line.startsWith('\\ expect:')) {
+        const receipt = line.slice('\\ expect:'.length).trim();
+        assert(receipt && expected === null, `${location}: use one non-empty expectation per command`);
+        expected = receipt;
+        continue;
+      }
+      if (line.startsWith('\\')) continue;
       response = send(input);
-      if (machine.cpu.stopped) break;
-      assert(/ (?:ok|compiled)\n$/.test(response), 'guest rejected this script line (see UART output above)');
+      if (expected !== null) {
+        const reply = response.startsWith(input) ? response.slice(input.length) : '';
+        assert(waiting() && reply.split('\n').some(text => text.trim() === expected),
+          `${location}: expected guest reply line ${JSON.stringify(expected)}`);
+        expected = null;
+      } else if (machine.cpu.stopped) {
+        break;
+      } else {
+        assert(/ (?:ok|compiled)\n$/.test(response),
+          `${location}: guest rejected this script line (see UART output above)`);
+      }
     }
+    assert(expected === null, 'script ended with an expectation and no command');
     assert(!response.endsWith(' compiled\n'), 'script ended with an unfinished Forth definition');
   } else {
     const terminal = createInterface({ input: process.stdin, output: process.stdout });
