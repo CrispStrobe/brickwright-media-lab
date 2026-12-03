@@ -68,7 +68,7 @@ node projects/chip8-octo/proof.mjs --wasm /tmp/chip8-runtime.wasm
 
 This optional build uses Emscripten. The runtime exposes independent WebAssembly
 instances with no host imports. It runs the base 64 × 32 Pulse Panel profile.
-The local build with Emscripten 6.0.2 produced a 14,265-byte module. The checker
+The published build uses Emscripten 6.0.2 and is 14,265 bytes. The checker
 runs the original and edited ROMs, compares every pixel across moves, and verifies
 the keypad, collision flag, timers, reset, and isolated registers.
 

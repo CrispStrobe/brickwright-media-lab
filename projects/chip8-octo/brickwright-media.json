@@ -17,5 +17,13 @@
     "key": 9
   },
   "notes": "Host qualification with Octo and C-Octo. The original ROM uses a base CHIP-8 opcode subset.",
+  "runtime": {
+    "file": "chip8-runtime.wasm",
+    "bytes": 14265,
+    "sha256": "27c3e98f637317c182067a0950871c7065f07c5246dde6deb1b68130a22eaa7c",
+    "toolchain": "Emscripten 6.0.2",
+    "notices": "runtime-notices"
+  },
+  "romSha256": "836485573316bc6917be8d08f06b2e0bf2e33165e942249d8d7b93d455f86a42",
   "playerSha256": "0ec5e2b132a1f8e4e5c4a4d5f8c9a1abc918a5f5dc9e45ec802f809cd5afc960"
 }
