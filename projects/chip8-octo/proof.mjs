@@ -74,6 +74,13 @@ try {
     }
     console.log('Both compilers rejected invalid source without producing a ROM.');
 
+    const published = manifest.runtime;
+    const runtimeBytes = readFileSync(join(here, published.file));
+    assert.equal(runtimeBytes.length, published.bytes, 'published runtime length');
+    assert.equal(createHash('sha256').update(runtimeBytes).digest('hex'), published.sha256, 'published runtime checksum');
+    assert.equal(createHash('sha256').update(stagedRom).digest('hex'), manifest.romSha256, 'published ROM checksum');
+    await verifyRuntime(runtimeBytes, roms);
+
     if (checkRuntime || exportRuntime) {
         const wasm = join(work, 'chip8-runtime.wasm');
         const exports = ['rom_buffer', 'pixels', 'delay', 'sound', 'register', 'load', 'key', 'frame'];
