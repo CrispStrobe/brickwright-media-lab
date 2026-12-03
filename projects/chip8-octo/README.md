@@ -56,3 +56,30 @@ are qualified for this lesson. Other ROMs, SCHIP/XO-CHIP, audible sound and
 Brickwright's Controller integration need separate checks.
 [Web Octo source](https://github.com/JohnEarnest/Octo/tree/76f816c8e36891478e1caf5209d85a95d16a38dc)
 [C-Octo source](https://github.com/JohnEarnest/c-octo/tree/102994e6166236045a067efa930a88532510e03e)
+
+## Build the headless runtime
+
+With the two pinned source archives downloaded by `fetch.sh`, run:
+
+```sh
+node projects/chip8-octo/proof.mjs --check-runtime
+node projects/chip8-octo/proof.mjs --wasm /tmp/chip8-runtime.wasm
+```
+
+This optional build uses Emscripten. The runtime exposes independent WebAssembly
+instances with no host imports. It runs the base 64 × 32 Pulse Panel profile.
+The local build with Emscripten 6.0.2 produced a 14,265-byte module. The checker
+runs the original and edited ROMs, compares every pixel across moves, and verifies
+the keypad, collision flag, timers, reset, and isolated registers.
+
+A host copies the ROM to `chip8_rom_buffer()` and calls `chip8_load(length)`.
+The ROM must contain 1–3,584 bytes. Use `chip8_key(number, pressed)` for the
+16 hexadecimal keys. Call `chip8_frame()` at 60 Hz. A successful frame returns 1,
+and an unsupported instruction returns −1. Read 2,048 row-major monochrome bytes
+from `chip8_pixels()`. `chip8_delay()` and `chip8_sound()` return the remaining
+timer ticks. Reload the ROM to reset the instance. The Controller can supply its
+own renderer, keyboard mapping, and scheduling through these calls.
+
+The proof builds the module in a temporary directory. The explicit `--wasm`
+command exports a local file after verification. The C-Octo source and MIT
+notice are available in the checksum-pinned archive fetched by `fetch.sh`.

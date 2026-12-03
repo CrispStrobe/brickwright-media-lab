@@ -5,14 +5,17 @@ import {mkdtempSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync} f
 import {tmpdir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {verifyRuntime} from './runtime-proof.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const manifest = JSON.parse(readFileSync(join(here, 'brickwright-media.json'), 'utf8'));
 const args = process.argv.slice(2);
 const checkPlayer = args.length === 1 && args[0] === '--check-player';
 const exportPlayer = args.length === 2 && args[0] === '--html';
-assert(args.length === 0 || checkPlayer || exportPlayer,
-    'Usage: node proof.mjs [--check-player | --html output.html]');
+const checkRuntime = args.length === 1 && args[0] === '--check-runtime';
+const exportRuntime = args.length === 2 && args[0] === '--wasm';
+assert(args.length === 0 || checkPlayer || exportPlayer || checkRuntime || exportRuntime,
+    'Usage: node proof.mjs [--check-player | --html output.html | --check-runtime | --wasm output.wasm]');
 const destination = exportPlayer ? resolve(args[1]) : null;
 const work = mkdtempSync(join(tmpdir(), 'media-lab-octo-'));
 const run = (file, argv) => execFileSync(file, argv, {encoding: 'utf8', timeout: 60_000});
@@ -44,12 +47,14 @@ try {
 
     const compileWeb = (input, output) => run(process.execPath, [join(web, 'octo'), input, output]);
     const stagedRom = readFileSync(join(here, manifest.slots.rom));
+    const roms = new Map();
     for (const [name, input] of [['original', source], ['edited', edited]]) {
         const rom = join(work, `${name}.ch8`);
         const cRom = join(work, 'c-octo.ch8');
         compileWeb(input, rom);
         run(cli, [input, cRom]);
         const bytes = readFileSync(rom);
+        roms.set(name, bytes);
         assert.deepEqual(bytes, readFileSync(cRom), `${name} compiler agreement`);
         if (name === 'original') assert.deepEqual(bytes, stagedRom, 'published ROM');
         else assert.notDeepEqual(bytes, stagedRom, 'the source edit must affect the ROM');
@@ -68,6 +73,18 @@ try {
             'rejected output must contain no ROM bytes');
     }
     console.log('Both compilers rejected invalid source without producing a ROM.');
+
+    if (checkRuntime || exportRuntime) {
+        const wasm = join(work, 'chip8-runtime.wasm');
+        const exports = ['rom_buffer', 'pixels', 'delay', 'sound', 'register', 'load', 'key', 'frame'];
+        run(process.env.EMCC || 'emcc', ['-Oz', '--no-entry', '-sSTANDALONE_WASM', '-sFILESYSTEM=0',
+            '-sSTACK_SIZE=16384', '-sINITIAL_MEMORY=131072', `-sEXPORTED_FUNCTIONS=${exports.map(name => '_chip8_' + name).join(',')}`,
+            '-I', join(c, 'src'), join(here, 'runtime.c'), '-o', wasm]);
+        const bytes = readFileSync(wasm);
+        await verifyRuntime(bytes, roms);
+        console.log(`Standalone CHIP-8 runtime: ${bytes.length} bytes, SHA-256 ${createHash('sha256').update(bytes).digest('hex')}`);
+        if (exportRuntime) writeFileSync(resolve(args[1]), bytes, {flag: 'wx'});
+    }
 
     if (destination || checkPlayer) {
         const html = join(work, 'pulse-panel.html');
