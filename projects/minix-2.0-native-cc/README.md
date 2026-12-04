@@ -14,15 +14,14 @@ BW_BOARD_DIR=/path/to/bw-board node projects/minix-2.0-native-cc/proof.mjs
 The guest builds a short C program and reports exit code 42. A second
 boot of the original disk types the same program with a different multiplier
 and checks for exit code 48. Run with `--original` or `--edited` to check just
-one build. The command-line app checks also returned 42 and 48 from separate boots.
-Repeated writes stalled in the same guest session. A `sync` attempt after
-a successful build stalled before disk capture, so reopening a written
-disk and compiler-error recovery remain open.
+one build.
 
-QEMU 11.0.2 with the full publisher image, IDE and 64 MiB RAM also
-compiled and ran the first program. In separate sessions, `sync` and a
-second source write each failed to return within 40 seconds. This is the
-IDE and memory setup in the [publisher’s QEMU script](https://github.com/davidgiven/minix2/blob/53fce25cc39d7692ed47f89a2b3a6c46f10c61a1/runqemu).
+The orderly shutdown workflow also passed on QEMU 11.0.2 with the full
+publisher image, IDE and 64 MiB RAM. Later compiler output could scroll beyond
+the first 25 text rows, so the Brickwright CLI checks all 51 complete rows of
+the first console page. Earlier `sync` and unclean-shutdown recovery stalls
+were separate observations. Compiler-error recovery remains unqualified.
+[QEMU and CLI observations](https://github.com/CrispStrobe/brickwright/pull/2259)
 
 The compressed 5.6 MiB download comes from the [Minix 2 QD v1
 release](https://github.com/davidgiven/minix2/releases/tag/v1), tagged at
@@ -60,13 +59,33 @@ cc demo.c -o demo && ./demo
 echo $?
 ```
 
-The program exits with 42. Start a fresh session from the prepared image
-for each independent build.
+The program exits with 42.
+
+## Save and reopen a Controller disk
+
+The [Brickwright build used in the MINIX proof](https://github.com/CrispStrobe/brickwright/tree/9ef9ac35405351b341f8c35cc2ae4b99f59d9079)
+provides a **MINIX 2.0.4 · native C** entry under **Machines → 80386**. Select
+the original `hd-64MB.img.gz` and choose **Run**. Log in as `root` in
+Controller and run the commands above with `cd /` so MINIX preserves the
+source and executable across startup.
+
+1. Run `shutdown -h now` and wait for the boot monitor prompt.
+2. Choose **Save image** in Controller to download `minix204-session.img`.
+3. Open the information panel for **MINIX 2.0.4 · native C** in Machines and
+   choose the downloaded file in **Open saved MINIX disk**. The disk boots
+   when selected.
+4. Log in again, run `cd / && cat demo.c`, then run `./demo` and `echo $?`.
+   The saved executable returns 42.
+
+The hosted Controller run verified that **Save image** refuses while the
+guest is running, then verified the download and fresh boot. The CLI
+`persisted` case additionally changed the multiplier to 8, rebuilt the
+program on the reopened disk, and observed exit 48.
+[Hosted Controller proof](https://github.com/CrispStrobe/brickwright/actions/runs/47389799552) · [CLI verifier](https://github.com/CrispStrobe/brickwright/blob/9ef9ac35405351b341f8c35cc2ae4b99f59d9079/scripts/verify-minix-native-cc.mjs)
 
 Minix is BSD-3-Clause. The publisher identifies its native compiler as
 ACKPACK, a modified ACK, and documents that its QD tree is incomplete.
 The exact compiler build source and component terms need review before
-distribution through the Machines catalog. This qualification fetches the
-publisher image directly. Brickwright's existing Machines entry opens the
-separate [Minix boot floppy](../minix-2.0/README.md).
+redistribution. The native C route uses the original publisher archive.
+The separate [Minix boot floppy](../minix-2.0/README.md) remains available.
 [Upstream build notes](https://github.com/davidgiven/minix2/blob/53fce25cc39d7692ed47f89a2b3a6c46f10c61a1/README.md)
