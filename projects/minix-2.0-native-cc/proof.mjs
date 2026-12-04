@@ -44,17 +44,21 @@ function boot(media) {
     machine.loadRom(bios, 0xff0000);
     machine.loadRom(vga, 0xc0000);
     machine.reset();
+    const columns = 80;
+    // Hard scrolling moves the newest text into later rows of this 8 KiB page.
+    const consoleRows = Math.floor(0x2000 / (columns * 2));
     const terminal = new InteractiveConsole({
         step: () => machine.step(),
         keyIn: code => machine.keyIn(code),
         // The VGA card owns the text plane on this profile.
         mem: {subarray: (start, end) => Uint8Array.from({length: end - start},
             (_, index) => machine._read386(start + index))}
-    }, {perKeySteps: 9000});
+    }, {perKeySteps: 9000, cols: columns, rows: consoleRows});
     const rows = () => terminal.screen().match(/.{80}/g).map(row => row.trim());
     function waitForRow(predicate, marker, budget = 40_000_000) {
         for (let step = 0; step < budget; step += 100_000) {
-            if (rows().some(predicate)) return;
+            const matched = rows().find(predicate);
+            if (matched !== undefined) return matched;
             terminal.spin(100_000);
         }
         assert.fail(`Missing ${marker}\n${rows().filter(Boolean).join('\n')}`);
@@ -64,15 +68,16 @@ function boot(media) {
     waitForRow(row => row === '#', 'root shell');
     function command(text, expected) {
         assert.deepEqual(terminal.type(text + '\n'), [], text);
-        waitForRow(row => row === expected, expected);
+        const matches = typeof expected === 'string' ? row => row === expected : row => expected.test(row);
+        return waitForRow(matches, expected);
     }
     return command;
 }
 
 // Each check starts from the publisher disk to keep the builds independent.
 const args = process.argv.slice(2);
-assert(args.length === 0 || (args.length === 1 && ['--original', '--edited'].includes(args[0])),
-    'Usage: node proof.mjs [--original | --edited]');
+assert(args.length === 0 || (args.length === 1 && ['--original', '--edited', '--recover'].includes(args[0])),
+    'Usage: node proof.mjs [--original | --edited | --recover]');
 function compile(multiplier, expected) {
     const command = boot(writableDisk);
     console.log('Minix 2.0.4 reached the root shell on the 386 AT.');
@@ -82,3 +87,13 @@ function compile(multiplier, expected) {
 }
 if (!args.length || args[0] === '--original') compile(7, manifest.expect[0]);
 if (!args.length || args[0] === '--edited') compile(8, manifest.expect[1]);
+if (args[0] === '--recover') {
+    const command = boot(writableDisk);
+    console.log('Minix 2.0.4 reached the root shell on the 386 AT.');
+    command("cd /tmp && echo 'int main() { return +; }' > demo.c && echo invalid-source-ready", 'invalid-source-ready');
+    const rejected = command('cc demo.c -o demo; echo rejected-$?', /^rejected-[1-9][0-9]*$/);
+    console.log(`Native cc rejected the malformed source with ${rejected}.`);
+    command("echo 'int main() { return 6 * 8; }' > demo.c && echo corrected-source-ready", 'corrected-source-ready');
+    command('cc demo.c -o demo && ./demo; echo corrected-$?', 'corrected-48');
+    console.log('Native cc compiled the corrected source in the same guest and the executable returned 48.');
+}

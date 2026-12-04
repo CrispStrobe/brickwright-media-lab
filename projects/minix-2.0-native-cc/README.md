@@ -16,11 +16,23 @@ boot of the original disk types the same program with a different multiplier
 and checks for exit code 48. Run with `--original` or `--edited` to check just
 one build.
 
+Run the recovery check against the
+[qualified 386 engine revision](https://github.com/CrispStrobe/bw-board/tree/0daa6e54de3c6007f772acfdabf2e8addbaafcd4).
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node projects/minix-2.0-native-cc/proof.mjs --recover
+```
+
+In the same guest boot, native `cc` returned 1 for malformed C, compiled the
+corrected source, and ran the resulting executable to exit status 48. The
+proof observes the compiler’s nonzero exit status and the corrected program’s
+exit status through the guest keyboard and text console.
+
 The orderly shutdown workflow also passed on QEMU 11.0.2 with the full
 publisher image, IDE and 64 MiB RAM. Later compiler output could scroll beyond
-the first 25 text rows, so the Brickwright CLI checks all 51 complete rows of
-the first console page. Earlier `sync` and unclean-shutdown recovery stalls
-were separate observations. Compiler-error recovery remains unqualified.
+the first 25 text rows, so the project proof and the Brickwright CLI check all
+51 complete rows of the first console page. Earlier `sync` and
+unclean-shutdown recovery stalls were separate observations.
 [QEMU and CLI observations](https://github.com/CrispStrobe/brickwright/pull/2259)
 
 The compressed 5.6 MiB download comes from the [Minix 2 QD v1
