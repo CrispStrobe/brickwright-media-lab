@@ -64,6 +64,10 @@ directory names. Add `--fetch` to download missing pinned assets.
 BW_BOARD_DIR=/path/to/bw-board node scripts/ci-verify.mjs --fetch --project f83 --project volksforth
 ```
 
+Add `--json` to write the report to stdout and keep progress on stderr.
+The report lists each result and skip reason. Successful rows identify whether
+they used a project proof, an archive integrity check, or the DOS runner.
+
 ## Projects and documented evidence
 
 The rows below describe different stages: fetched, booted, interactive, or a

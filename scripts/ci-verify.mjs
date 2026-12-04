@@ -26,7 +26,7 @@
  * A proof can also declare local build inputs in proofInputs, separate from media slots.
  *
  * Requires a bw-board checkout. Point BW_BOARD_DIR at it (defaults to a sibling
- * ../bw-board). Usage: BW_BOARD_DIR=/path/to/bw-board node scripts/ci-verify.mjs [--fetch] [--project NAME]...
+ * ../bw-board). Usage: BW_BOARD_DIR=/path/to/bw-board node scripts/ci-verify.mjs [--fetch] [--project NAME]... [--json]
  */
 import { readFileSync, existsSync, readdirSync, appendFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
@@ -39,7 +39,7 @@ const ROOT = join(here, '..');
 const PROJECTS = join(ROOT, 'projects');
 const BW_BOARD = resolve(process.env.BW_BOARD_DIR || join(ROOT, '..', 'bw-board'));
 const RUN_DOS = join(BW_BOARD, 'scripts', 'run-dos.mjs');
-const options = {fetch: {type: 'boolean'}, project: {type: 'string', multiple: true}};
+const options = {fetch: {type: 'boolean'}, project: {type: 'string', multiple: true}, json: {type: 'boolean'}};
 let args;
 try {
     args = parseArgs({options}).values;
@@ -54,11 +54,15 @@ if (!existsSync(BW_BOARD)) {
     process.exit(2);
 }
 
-const results = { pass: [], fail: [], skip: [] };
-const rows = [];   // structured per-project outcome for the CI capability table
-const pass = (p, d) => { results.pass.push(p); rows.push({ name: p, status: 'pass', detail: d }); console.log(`PASS  ${p}  — ${d}`); };
-const fail = (p, d) => { results.fail.push(p); rows.push({ name: p, status: 'fail', detail: d }); console.log(`FAIL  ${p}  — ${d}`); };
-const skip = (p, d) => { results.skip.push(p); rows.push({ name: p, status: 'skip', detail: d }); console.log(`SKIP  ${p}  — ${d}`); };
+const log = args.json ? console.error : console.log;
+const rows = [];
+function record(name, status, detail, check) {
+    rows.push({name, status, ...(check ? {check} : {}), detail});
+    log(`${status.toUpperCase()}  ${name}  — ${detail}`);
+}
+const pass = (name, detail, check) => record(name, 'pass', detail, check);
+const fail = (name, detail) => record(name, 'fail', detail);
+const skip = (name, detail) => record(name, 'skip', detail);
 
 // Check that every needle appears in the transcript; return the first miss or null.
 const firstMiss = (text, needles) => needles.find((w) => !text.includes(w)) ?? null;
@@ -77,9 +81,9 @@ function slotFiles(manifest) {
 
 // Run a project's fetch.sh (each verifies its downloads against pinned sha256s).
 function runFetch(name, dir, what) {
-    console.log(`      fetching ${name}/${what} via fetch.sh (sha-verified) ...`);
+    log(`      fetching ${name}/${what} via fetch.sh (sha-verified) ...`);
     const f = spawnSync('bash', ['fetch.sh'], { cwd: dir, encoding: 'utf8', timeout: 600_000 });
-    if (f.status !== 0) console.log((f.stderr || '').slice(-300));
+    if (f.status !== 0) log((f.stderr || '').slice(-300));
     return f.status;
 }
 
@@ -89,8 +93,10 @@ function runProof(name, dir, scope) {
         env: { ...process.env, BW_BOARD_DIR: BW_BOARD },
         maxBuffer: 64 * 1024 * 1024,
     });
-    if (r.status === 0) pass(name, scope === 'archive-integrity' ? 'archive integrity (proof.mjs)' : 'proof.mjs');
-    else if (r.status === 2) {  // the proof's own SKIP convention (e.g. unvendored media absent)
+    if (r.status === 0) {
+        const archive = scope === 'archive-integrity';
+        pass(name, archive ? 'archive integrity (proof.mjs)' : 'proof.mjs', archive ? 'archive-integrity' : 'proof');
+    } else if (r.status === 2) {  // the proof's own SKIP convention (e.g. unvendored media absent)
         const line = (r.stdout || '').split('\n').find((l) => l.startsWith('SKIP')) || 'proof.mjs skipped';
         skip(name, line.replace(/^SKIP:?\s*/, ''));
     } else fail(name, `proof.mjs exited ${r.status}\n${(r.stdout || '').split('\n').slice(-6).join('\n')}\n${(r.stderr || '').slice(-400)}`);
@@ -158,7 +164,7 @@ function runDos(name, dir, manifest) {
             return;
         }
     }
-    pass(name, `run-dos (${units.length} unit${units.length === 1 ? '' : 's'})`);
+    pass(name, `run-dos (${units.length} unit${units.length === 1 ? '' : 's'})`, 'run-dos');
 }
 
 const availableProjects = readdirSync(PROJECTS, {withFileTypes: true})
@@ -219,8 +225,10 @@ for (const name of projectDirs) {
     skip(name, `no proof.mjs and program.tool is not 'run-dos' (machine '${manifest.machine || '?'}' — needs media/OS image or an interactive boot this harness does not drive)`);
 }
 
-const total = projectDirs.length;
-console.log(`\n=== media-lab verify: ${results.pass.length} pass, ${results.fail.length} fail, ${results.skip.length} skip (of ${total}) ===`);
+const counts = {pass: 0, fail: 0, skip: 0};
+for (const row of rows) counts[row.status]++;
+const total = rows.length;
+log(`\n=== media-lab verify: ${counts.pass} pass, ${counts.fail} fail, ${counts.skip} skip (of ${total}) ===`);
 
 // A capability table in the GitHub Actions run summary (set automatically in CI
 // via $GITHUB_STEP_SUMMARY). Harmless locally — the env var is simply unset.
@@ -229,7 +237,7 @@ if (process.env.GITHUB_STEP_SUMMARY) {
     const md = [
         `## media-lab capability verify`,
         '',
-        `**${results.pass.length} pass · ${results.fail.length} fail · ${results.skip.length} skip** (of ${total} projects)`,
+        `**${counts.pass} pass · ${counts.fail} fail · ${counts.skip} skip** (of ${total} projects)`,
         '',
         '| Project | Status | Detail |',
         '|---|---|---|',
@@ -240,8 +248,10 @@ if (process.env.GITHUB_STEP_SUMMARY) {
     try { appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + '\n'); } catch { /* summary is best-effort */ }
 }
 
-if (results.fail.length) {
-    console.log('FAILED: ' + results.fail.join(', '));
-    process.exit(1);
+if (args.json) console.log(JSON.stringify({total, ...counts, projects: rows}, null, 2));
+if (counts.fail) {
+    log('FAILED: ' + rows.filter(row => row.status === 'fail').map(row => row.name).join(', '));
+    process.exitCode = 1;
+} else {
+    log('OK — all executed checks passed; skipped projects are listed above.');
 }
-console.log('OK — every bootable project matched its expect[]; the rest skipped by name.');
