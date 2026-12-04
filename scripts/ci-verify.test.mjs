@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {test} from 'node:test';
+
+function fixture(t) {
+    const root = mkdtempSync(join(tmpdir(), 'media-verify-test-'));
+    t.after(() => rmSync(root, {recursive: true, force: true}));
+    const scripts = join(root, 'scripts');
+    const board = join(root, 'board', 'scripts');
+    mkdirSync(scripts);
+    mkdirSync(board, {recursive: true});
+    copyFileSync(new URL('ci-verify.mjs', import.meta.url), join(scripts, 'ci-verify.mjs'));
+    writeFileSync(join(board, 'run-dos.mjs'), `
+import {readFileSync} from 'node:fs';
+const response = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+if (response.keys && !process.argv.includes(response.keys)) process.exit(65);
+console.log(response.stdout || '');
+console.error(response.stderr || '');
+process.exit(response.status);
+`);
+    function project(name, response, program = {}) {
+        const dir = join(root, 'projects', name);
+        mkdirSync(dir, {recursive: true});
+        writeFileSync(join(dir, 'brickwright-media.json'), JSON.stringify({
+            program: {tool: 'run-dos', ...program},
+            slots: {com: 'program.com'},
+            expect: ['answer 42']
+        }));
+        writeFileSync(join(dir, 'program.com'), JSON.stringify(response));
+    }
+    function run(...projects) {
+        return spawnSync(process.execPath, ['scripts/ci-verify.mjs', ...projects.flatMap(name => ['--project', name])], {
+            cwd: root, encoding: 'utf8',
+            env: {...process.env, BW_BOARD_DIR: 'board', GITHUB_STEP_SUMMARY: ''}
+        });
+    }
+    return {project, run};
+}
+
+test('explicit project selection runs only named projects and rejects a typo', t => {
+    const {project, run} = fixture(t);
+    project('failing', {status: 1});
+    project('working', {status: 0, stdout: 'answer 42'});
+    const selected = run('working', 'working');
+    assert.equal(selected.status, 0, selected.stdout + selected.stderr);
+    assert.match(selected.stdout, /PASS  working/);
+    assert.doesNotMatch(selected.stdout, /failing/);
+    const typo = run('working', 'missing');
+    assert.equal(typo.status, 2);
+    assert.match(typo.stderr, /Unknown media project: missing/);
+    assert.equal(typo.stdout, '');
+});
+
+test('DOS requires the expected process outcome and guest stdout', t => {
+    const {project, run} = fixture(t);
+    const expected = 'answer 42';
+    const prompt = {outcome: 'prompt', keys: '6 7 * .\r'};
+    project('nonzero', {status: 2, stdout: expected});
+    project('stderr-only', {status: 0, stderr: expected});
+    project('guest-exited', {status: 2, stdout: expected, keys: prompt.keys}, prompt);
+    project('prompt', {status: 2, stdout: expected, keys: prompt.keys,
+        stderr: '[run-dos] example.com (com) on 8086/xt: DID NOT TERMINATE in 123 instructions'}, prompt);
+    const result = run();
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stdout, /FAIL  nonzero.*status 2 \(expected 0\)/);
+    assert.match(result.stdout, /FAIL  stderr-only.*missing "answer 42"/);
+    assert.match(result.stdout, /FAIL  guest-exited.*expected the guest to stay at its prompt/);
+    assert.match(result.stdout, /PASS  prompt/);
+});
