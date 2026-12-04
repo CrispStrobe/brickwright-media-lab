@@ -77,15 +77,13 @@ jobs:
         with:
           path: media-lab
 
-      # bw-board is PUBLIC, so the default GITHUB_TOKEN can clone it. Pinned to a
-      # master commit that carries runMediaBundle, run-dos.mjs and the rp2040
-      # media-bundle runner. Bump this pin deliberately when a project needs a
-      # newer bw-board surface.
+      # The Floppy Bird proof needs the AT adapter's 1.44 MB floppy geometry.
+      # Keep the board revision fixed for the shared guest proofs.
       - name: Checkout bw-board (pinned)
         uses: actions/checkout@v4
         with:
           repository: CrispStrobe/bw-board
-          ref: 4869e77752e110910ac56520bc1f47a9cded97f4
+          ref: 0daa6e54de3c6007f772acfdabf2e8addbaafcd4
           path: bw-board
 
       - name: Set up Node
