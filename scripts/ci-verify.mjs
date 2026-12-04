@@ -23,6 +23,7 @@
  * download against a pinned sha256, so the sha IS the pin). This keeps the repo
  * from re-hosting prebuilt upstream binaries while still exercising them in CI.
  * A fetch that fails or verifies wrong is a FAIL, not a skip.
+ * A proof can also declare local build inputs in proofInputs, separate from media slots.
  *
  * Requires a bw-board checkout. Point BW_BOARD_DIR at it (defaults to a sibling
  * ../bw-board). Usage: BW_BOARD_DIR=/path/to/bw-board node scripts/ci-verify.mjs [--fetch] [--project NAME]...
@@ -187,7 +188,14 @@ for (const name of projectDirs) {
         // (fetch with --fetch, else skip without running — so a proof whose media
         // is fetched/unvendored does not silently exit-0 as a pass).
         if (manifest) {
-            const missing = slotFiles(manifest).filter((f) => !existsSync(join(dir, f)));
+            const {proofInputs = []} = manifest;
+            if (!Array.isArray(proofInputs) || proofInputs.some(file =>
+                typeof file !== 'string' || !file.trim() || file.includes('/') || file.includes('\\') || file === '.' || file === '..')) {
+                fail(name, 'proofInputs must contain project-local filenames');
+                continue;
+            }
+            const inputs = new Set([...slotFiles(manifest), ...proofInputs]);
+            const missing = [...inputs].filter(file => !existsSync(join(dir, file)));
             if (missing.length) {
                 if (FETCH && existsSync(join(dir, 'fetch.sh'))) {
                     const st = runFetch(name, dir, missing.join(', '));
