@@ -32,12 +32,12 @@ process.exit(response.status);
         writeFileSync(join(dir, 'program.com'), JSON.stringify(response));
     }
     function run(...projects) {
-        return spawnSync(process.execPath, ['scripts/ci-verify.mjs', ...projects.flatMap(name => ['--project', name])], {
+        return spawnSync(process.execPath, ['scripts/ci-verify.mjs', ...projects.flatMap(name => name === '--fetch' ? [name] : ['--project', name])], {
             cwd: root, encoding: 'utf8',
-            env: {...process.env, BW_BOARD_DIR: 'board', GITHUB_STEP_SUMMARY: ''}
+            env: {...process.env, BW_BOARD_DIR: 'board', GITHUB_STEP_SUMMARY: '', MEDIA_LAB_FETCH: '0'}
         });
     }
-    return {project, run};
+    return {project, run, root};
 }
 
 test('explicit project selection runs only named projects and rejects a typo', t => {
@@ -69,4 +69,26 @@ test('DOS requires the expected process outcome and guest stdout', t => {
     assert.match(result.stdout, /FAIL  stderr-only.*missing "answer 42"/);
     assert.match(result.stdout, /FAIL  guest-exited.*expected the guest to stay at its prompt/);
     assert.match(result.stdout, /PASS  prompt/);
+});
+
+test('declared proof inputs are fetched on demand and a partial fetch fails', t => {
+    const {root, run} = fixture(t);
+    const dir = join(root, 'projects', 'story');
+    mkdirSync(dir, {recursive: true});
+    writeFileSync(join(dir, 'brickwright-media.json'), JSON.stringify({
+        proofInputs: ['compiler.tar.gz', 'interpreter.tar.gz']
+    }));
+    writeFileSync(join(dir, 'proof.mjs'), "import {accessSync} from 'node:fs'; accessSync('interpreter.tar.gz');\n");
+    writeFileSync(join(dir, 'fetch.sh'), 'touch compiler.tar.gz\n');
+
+    const missing = run('story');
+    assert.equal(missing.status, 0, missing.stdout + missing.stderr);
+    assert.match(missing.stdout, /SKIP  story.*compiler\.tar\.gz, interpreter\.tar\.gz/);
+    const partial = run('--fetch', 'story');
+    assert.equal(partial.status, 1, partial.stdout + partial.stderr);
+    assert.match(partial.stdout, /FAIL  story.*still missing interpreter\.tar\.gz/);
+    writeFileSync(join(dir, 'fetch.sh'), 'touch interpreter.tar.gz\n');
+    const complete = run('--fetch', 'story');
+    assert.equal(complete.status, 0, complete.stdout + complete.stderr);
+    assert.match(complete.stdout, /PASS  story/);
 });
