@@ -1,0 +1,13 @@
+{
+  "title": "MikeOS 4.7",
+  "machine": "i80386",
+  "machineConfig": "freedos-vga",
+  "slots": {
+    "floppy": "mikeos-4.7-minimal.flp"
+  },
+  "floppy": {
+    "sha256": "c83c27fcdcffa295454a4c2b6a07e85aabb8b6d43a940cf8a8e4f46564dc6dd5"
+  },
+  "license": "BSD-3-Clause",
+  "licenseFile": "LICENSE.TXT"
+}

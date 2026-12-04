@@ -49,6 +49,18 @@ screen. Esc rebooted the guest. After the reboot, the guest copied
 LINES.BIN to SAVED.BIN. The exported FAT12 floppy contained both
 files with identical bytes.
 
+## Headless check
+
+Run the published floppy against the same 386 AT profile from a Media Lab checkout:
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node scripts/ci-verify.mjs --project mikeos-at
+```
+
+The check boots to the command line, reads the 179-byte LINES.BIN entry, verifies
+the 320 × 200 VGA output, and reboots with Esc. MikeOS then copies the demo to
+SAVED.BIN. A fresh machine boots from the captured floppy and reads the new file.
+
 ## BASIC from Code
 
 Choose **Machines → 80386 → MikeOS BASIC** and run. The same local image override is available. The [tile calculator](samples/tiles.bas) opens in
