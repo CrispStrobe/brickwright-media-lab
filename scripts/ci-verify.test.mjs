@@ -32,7 +32,7 @@ process.exit(response.status);
         writeFileSync(join(dir, 'program.com'), JSON.stringify(response));
     }
     function run(...projects) {
-        return spawnSync(process.execPath, ['scripts/ci-verify.mjs', ...projects.flatMap(name => name === '--fetch' ? [name] : ['--project', name])], {
+        return spawnSync(process.execPath, ['scripts/ci-verify.mjs', ...projects.flatMap(name => ['--fetch', '--json'].includes(name) ? [name] : ['--project', name])], {
             cwd: root, encoding: 'utf8',
             env: {...process.env, BW_BOARD_DIR: 'board', GITHUB_STEP_SUMMARY: '', MEDIA_LAB_FETCH: '0'}
         });
@@ -91,4 +91,32 @@ test('declared proof inputs are fetched on demand and a partial fetch fails', t 
     const complete = run('--fetch', 'story');
     assert.equal(complete.status, 0, complete.stdout + complete.stderr);
     assert.match(complete.stdout, /PASS  story/);
+});
+
+test('JSON gives a complete report even when one project fails', t => {
+    const {root, project, run} = fixture(t);
+    project('dos', {status: 0, stdout: 'answer 42'});
+    project('failed', {status: 1});
+    mkdirSync(join(root, 'projects', 'skipped'));
+    const archive = join(root, 'projects', 'archive');
+    mkdirSync(archive);
+    writeFileSync(join(archive, 'brickwright-media.json'), '{"proofScope":"archive-integrity"}');
+    writeFileSync(join(archive, 'proof.mjs'), 'process.exitCode = 0;\n');
+
+    const result = run('--json');
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /FAIL  failed/);
+    const report = JSON.parse(result.stdout);
+    assert.deepEqual(report, {
+        total: 4, pass: 2, fail: 1, skip: 1,
+        projects: [
+            {name: 'archive', status: 'pass', check: 'archive-integrity', detail: 'archive integrity (proof.mjs)'},
+            {name: 'dos', status: 'pass', check: 'run-dos', detail: 'run-dos (1 unit)'},
+            {name: 'failed', status: 'fail', detail: 'unit 1 (program.com): status 1 (expected 0)\n\n'},
+            {name: 'skipped', status: 'skip', detail: 'no brickwright-media.json'}
+        ]
+    });
+    const successful = run('--json', 'dos');
+    assert.equal(successful.status, 0, successful.stdout + successful.stderr);
+    assert.equal(JSON.parse(successful.stdout).pass, 1);
 });
