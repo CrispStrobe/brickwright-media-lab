@@ -1,0 +1,55 @@
+name: MINIX native C
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/minix-native-c.yml'
+      - 'projects/minix-2.0-native-cc/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/minix-native-c.yml'
+      - 'projects/minix-2.0-native-cc/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-c:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BW_BOARD_DIR: ${{ github.workspace }}/bw-board
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: media-lab
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CrispStrobe/bw-board
+          ref: 0daa6e54de3c6007f772acfdabf2e8addbaafcd4
+          path: bw-board
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+
+      - name: Install board dependencies
+        working-directory: bw-board
+        run: npm ci
+
+      - name: Download and verify the publisher disk
+        working-directory: media-lab
+        run: |
+          projects/minix-2.0-native-cc/fetch.sh
+          node --test projects/minix-2.0-native-cc/prepare.test.mjs
+
+      - name: Boot and compile the original and edited programs
+        working-directory: media-lab
+        run: node projects/minix-2.0-native-cc/proof.mjs
+
+      - name: Recover from invalid source in one boot
+        working-directory: media-lab
+        run: node projects/minix-2.0-native-cc/proof.mjs --recover
