@@ -166,10 +166,6 @@ jobs:
       # --fetch runs each fetch-only project's fetch.sh (sha-verified) so the
       # prebuilt upstream binaries (f83/small-c/volksforth) are exercised too,
       # without this repo re-hosting them. A download that verifies wrong fails.
-      - name: Fetch the pinned Relay Room compiler and interpreter sources
-        run: projects/punyinform-zmachine/fetch.sh
-        working-directory: media-lab
-
       - name: Verify bootable projects
         run: node scripts/ci-verify.mjs --fetch
         working-directory: media-lab
