@@ -24,6 +24,9 @@ It then drops into the interactive Forth interpreter — a full
 programming environment (editor, assembler, metacompiler) in 26 KB, on a
 plain 8086.
 
+The Media Lab check also types `6 7 * . BYE`, observes the guest output
+`42`, and verifies a successful return to DOS.
+
 ## Licensing
 
 **Public domain.** The upstream `readme.1st` states plainly: "F83.COM, a

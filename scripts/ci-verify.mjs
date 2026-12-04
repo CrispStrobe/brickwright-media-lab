@@ -12,7 +12,7 @@
  *                                      Integrity-only checks say so in the result.
  *   2. program.tool === 'run-dos'   -> run each unit (programs[] if present, else
  *                                      the top level) through bw-board's
- *                                      scripts/run-dos.mjs and check expect[].
+ *                                      scripts/run-dos.mjs and check its outcome and expect[].
  *   3. otherwise                    -> SKIP with a derived reason (no manifest,
  *                                      artifact not committed, or a machine/OS
  *                                      image this harness does not boot).
@@ -25,19 +25,28 @@
  * A fetch that fails or verifies wrong is a FAIL, not a skip.
  *
  * Requires a bw-board checkout. Point BW_BOARD_DIR at it (defaults to a sibling
- * ../bw-board).  Usage:  BW_BOARD_DIR=/path/to/bw-board node scripts/ci-verify.mjs [--fetch]
+ * ../bw-board). Usage: BW_BOARD_DIR=/path/to/bw-board node scripts/ci-verify.mjs [--fetch] [--project NAME]...
  */
 import { readFileSync, existsSync, readdirSync, appendFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { parseArgs } from 'node:util';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(here, '..');
 const PROJECTS = join(ROOT, 'projects');
-const BW_BOARD = process.env.BW_BOARD_DIR || join(ROOT, '..', 'bw-board');
+const BW_BOARD = resolve(process.env.BW_BOARD_DIR || join(ROOT, '..', 'bw-board'));
 const RUN_DOS = join(BW_BOARD, 'scripts', 'run-dos.mjs');
-const FETCH = process.argv.includes('--fetch') || process.env.MEDIA_LAB_FETCH === '1';
+const options = {fetch: {type: 'boolean'}, project: {type: 'string', multiple: true}};
+let args;
+try {
+    args = parseArgs({options}).values;
+} catch (error) {
+    console.error(error.message);
+    process.exit(2);
+}
+const FETCH = args.fetch || process.env.MEDIA_LAB_FETCH === '1';
 
 if (!existsSync(BW_BOARD)) {
     console.error(`bw-board checkout not found at ${BW_BOARD} — set BW_BOARD_DIR`);
@@ -95,6 +104,14 @@ function runDos(name, dir, manifest) {
         const program = unit.program || manifest.program || {};
         const mount = unit.mount || manifest.mount || {};
         const expect = unit.expect || manifest.expect || [];
+        const outcome = program.outcome ?? 'exit';
+        // run-dos exits with 2 when the instruction budget runs out. An
+        // interactive proof must also observe the expected returned prompt.
+        if (!['exit', 'prompt'].includes(outcome) || !Array.isArray(expect) || !expect.length ||
+            expect.some(text => typeof text !== 'string' || !text.trim())) {
+            fail(name, `unit ${unitIdx}: requires a supported outcome and nonempty transcript checks`);
+            return;
+        }
         const artifact = slotFile(slots.exe || slots.com);
         if (!artifact) { fail(name, `unit ${unitIdx}: no exe/com slot`); return; }
         const artifactPath = join(dir, artifact);
@@ -113,16 +130,27 @@ function runDos(name, dir, manifest) {
 
         const args = [RUN_DOS, artifactPath, '--preset', program.preset || 'xt'];
         if (program.variant) args.push('--variant', program.variant);
+        if (program.keys) args.push('--keys', program.keys);
         args.push('--max', String(program.max || 20_000_000));
         for (const [guest, hostRel] of Object.entries(mount)) {
             args.push('--file', `${guest}=${join(dir, hostRel)}`);
         }
-        args.push('--screen', '--quiet');
+        args.push('--screen');
 
         const r = spawnSync(process.execPath, args, {
             cwd: dir, encoding: 'utf8', timeout: 300_000, maxBuffer: 64 * 1024 * 1024,
         });
-        const text = (r.stdout || '') + (r.stderr || '');
+        const expectedStatus = outcome === 'prompt' ? 2 : 0;
+        if (r.error || r.signal || r.status !== expectedStatus) {
+            const reason = r.error?.message || r.signal || `status ${r.status} (expected ${expectedStatus})`;
+            fail(name, `unit ${unitIdx} (${artifact}): ${reason}\n${(r.stderr || '').split('\n').slice(-8).join('\n')}`);
+            return;
+        }
+        if (outcome === 'prompt' && !/^\[run-dos\].+: DID NOT TERMINATE in \d+ instructions/m.test(r.stderr || '')) {
+            fail(name, `unit ${unitIdx} (${artifact}): expected the guest to stay at its prompt`);
+            return;
+        }
+        const text = r.stdout || '';
         const miss = firstMiss(text, expect);
         if (miss !== null) {
             fail(name, `unit ${unitIdx} (${artifact}): missing ${JSON.stringify(miss)}\n${text.split('\n').slice(-8).join('\n')}`);
@@ -132,8 +160,16 @@ function runDos(name, dir, manifest) {
     pass(name, `run-dos (${units.length} unit${units.length === 1 ? '' : 's'})`);
 }
 
-const projectDirs = readdirSync(PROJECTS, { withFileTypes: true })
-    .filter((d) => d.isDirectory()).map((d) => d.name).sort();
+const availableProjects = readdirSync(PROJECTS, {withFileTypes: true})
+    .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
+const requestedProjects = new Set(args.project);
+const unknownProjects = [...requestedProjects].filter(name => !availableProjects.includes(name));
+if (unknownProjects.length) {
+    console.error(`Unknown media project: ${unknownProjects.join(', ')}`);
+    process.exit(2);
+}
+const projectDirs = requestedProjects.size > 0 ?
+    availableProjects.filter(name => requestedProjects.has(name)) : availableProjects;
 
 for (const name of projectDirs) {
     const dir = join(PROJECTS, name);

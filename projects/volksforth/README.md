@@ -22,6 +22,9 @@ Verified with bw-board `scripts/run-dos.mjs`:
 node scripts/run-dos.mjs volks4th.com --preset xt --max 4000000 --screen
 ```
 
+The Media Lab check types `6 7 * .` and verifies that the VGA console
+shows `42` followed by the returned `ok` prompt.
+
 ## Provenance (pinned in `fetch.sh`)
 
 Upstream commit `9fbb463e88837eac53fadf8b7748d0170819ff4c`.
