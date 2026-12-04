@@ -28,6 +28,10 @@ corrected source, and ran the resulting executable to exit status 48. The
 proof observes the compiler’s nonzero exit status and the corrected program’s
 exit status through the guest keyboard and text console.
 
+The [MINIX native C workflow](../../.github/workflows/minix-native-c.yml)
+checks the publisher image, both fresh-boot builds, and compiler recovery
+when this project changes.
+
 The orderly shutdown workflow also passed on QEMU 11.0.2 with the full
 publisher image, IDE and 64 MiB RAM. Later compiler output could scroll beyond
 the first 25 text rows, so the project proof and the Brickwright CLI check all
