@@ -63,14 +63,17 @@ With the two pinned source archives downloaded by `fetch.sh`, run:
 
 ```sh
 node projects/chip8-octo/proof.mjs --check-runtime
+EMCC=/path/to/emcc-6.0.2 node projects/chip8-octo/proof.mjs --check-runtime-bytes
 node projects/chip8-octo/proof.mjs --wasm /tmp/chip8-runtime.wasm
 ```
 
 This optional build uses Emscripten. The runtime exposes independent WebAssembly
 instances with no host imports. It runs the base 64 × 32 Pulse Panel profile.
-The published build uses Emscripten 6.0.2 and is 14,265 bytes. The checker
-runs the original and edited ROMs, compares every pixel across moves, and verifies
-the keypad, collision flag, timers, reset, and isolated registers.
+The published build uses Emscripten 6.0.2 and is 14,265 bytes. Use
+`--check-runtime-bytes` to require byte-for-byte agreement with that build.
+Use `--check-runtime` to check behavior with a different compiler version.
+Both checks run the original and edited ROMs, compare every pixel across moves,
+and verify the keypad, collision flag, timers, reset, and isolated registers.
 
 A host copies the ROM to `chip8_rom_buffer()` and calls `chip8_load(length)`.
 The ROM must contain 1–3,584 bytes. Use `chip8_key(number, pressed)` for the
