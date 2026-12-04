@@ -19,32 +19,28 @@ from rtrussell/BBCZ80, shipped unmodified"*), packaged here as a
 media-lab project with a reproducibility check and a `runMediaBundle`
 boot proof.
 
-## Which path, and why
+## Run with CP/M 2.2 and TMS9918A
 
-The task offered two Z80 routes — a BBC BASIC `.COM` on CP/M, or the bare
-Z80 machine with a console I/O shim. **They are the same path here, and it
-is the cleanest one.** BBC BASIC (Z80)'s generic CP/M edition does *all*
-console I/O through CP/M **BDOS (`CALL 5`)**; bw-board runs it over a
-minimal **BDOS console shim** installed on the Z80 machine's `pcTraps`
-(the machine's own source names *"The CP/M BDOS console shim"* as the
-first tenant of `pcTraps`; its surface is `src/bbc-z80-runner.js`). So the
-`.COM` loads into the Z80 machine's **`com`** media slot exactly as the
-sibling `cpm-software` project's programs do — the very slot and path lite
-boots BBC BASIC on.
+In Brickwright, open **Machines → Z80 → BBC BASIC on CP/M 2.2 + TMS9918A**.
+Use the Controller screen to enter `DIR`, `BBCBASIC`, then `PRINT 2+2`.
+The guest writes the result to the TMS9918A's 40 × 24 text console on a
+256 × 192 raster. Try `PRINT 7*6` for a second result.
 
-Rejected alternatives:
+The [guest proof](proof-vdp.mjs) boots CP/M's CCP and BDOS, lists the disk,
+runs the pinned interpreter, and checks both the name table and the actual
+rendered digits on a new frame.
 
-- **`next-bbc-basic`** (breakintoprogram, ZX Spectrum Next) — the Next
-  edition is bound to Next-specific hardware I/O; it would need rehosting.
-  The CP/M edition already targets a portable BDOS console, so it boots
-  as-is.
-- **Real CP/M 2.2 boot** (`createCpmSystem` / `scripts/cpm-smoke.mjs`) —
-  a full CCP+BDOS computer can also run this `.COM`, but it is heavier and
-  the real-boot path is not yet wired into the GUI. The BDOS shim is the
-  path that actually ships in lite and is the cleanest reproducible boot,
-  so it is what this project proves.
+```sh
+BW_BOARD_DIR=/path/to/bw-board node projects/bbc-basic-z80/proof-vdp.mjs
+```
 
-## Proven — boots and runs on the emulated bw-board z80
+Use [bw-board 0daa6e54](https://github.com/CrispStrobe/bw-board/tree/0daa6e54de3c6007f772acfdabf2e8addbaafcd4)
+for the qualified CP/M BIOS and TMS9918A profile.
+
+## Run with the BDOS console shim
+
+The standalone `.COM` lesson loads at `0x0100` and uses the Z80
+machine's `pcTraps` to service the interpreter's BDOS calls.
 
 Driven through bw-board's canonical `runMediaBundle(...)` (see
 [`proof.mjs`](proof.mjs)): the machine is realized, `bbcbasic.com` is loaded
