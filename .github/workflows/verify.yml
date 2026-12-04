@@ -38,6 +38,10 @@ jobs:
         run: node --test scripts/ci-verify.test.mjs
       - name: Verify the UNIX V7 kit, disk and original notice
         run: node --test projects/pdp11-unix-v7/proof.test.mjs
+      - name: Verify the Cowgol BBC Tube compiler disk and supplier receipt
+        run: |
+          projects/cowgol-bbc-tube/fetch.sh
+          node --test projects/cowgol-bbc-tube/proof.test.mjs
 
   chip8-player:
     if: ${{ github.event.action != 'labeled' }}
