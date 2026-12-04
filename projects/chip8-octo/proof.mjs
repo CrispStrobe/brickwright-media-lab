@@ -13,9 +13,10 @@ const args = process.argv.slice(2);
 const checkPlayer = args.length === 1 && args[0] === '--check-player';
 const exportPlayer = args.length === 2 && args[0] === '--html';
 const checkRuntime = args.length === 1 && args[0] === '--check-runtime';
+const checkRuntimeBytes = args.length === 1 && args[0] === '--check-runtime-bytes';
 const exportRuntime = args.length === 2 && args[0] === '--wasm';
-assert(args.length === 0 || checkPlayer || exportPlayer || checkRuntime || exportRuntime,
-    'Usage: node proof.mjs [--check-player | --html output.html | --check-runtime | --wasm output.wasm]');
+assert(args.length === 0 || checkPlayer || exportPlayer || checkRuntime || checkRuntimeBytes || exportRuntime,
+    'Usage: node proof.mjs [--check-player | --html output.html | --check-runtime | --check-runtime-bytes | --wasm output.wasm]');
 const destination = exportPlayer ? resolve(args[1]) : null;
 const work = mkdtempSync(join(tmpdir(), 'media-lab-octo-'));
 const run = (file, argv) => execFileSync(file, argv, {encoding: 'utf8', timeout: 60_000});
@@ -81,7 +82,7 @@ try {
     assert.equal(createHash('sha256').update(stagedRom).digest('hex'), manifest.romSha256, 'published ROM checksum');
     await verifyRuntime(runtimeBytes, roms);
 
-    if (checkRuntime || exportRuntime) {
+    if (checkRuntime || checkRuntimeBytes || exportRuntime) {
         const wasm = join(work, 'chip8-runtime.wasm');
         const exports = ['rom_buffer', 'pixels', 'delay', 'sound', 'register', 'load', 'key', 'frame'];
         run(process.env.EMCC || 'emcc', ['-Oz', '--no-entry', '-sSTANDALONE_WASM', '-sFILESYSTEM=0',
@@ -89,7 +90,13 @@ try {
             '-I', join(c, 'src'), join(here, 'runtime.c'), '-o', wasm]);
         const bytes = readFileSync(wasm);
         await verifyRuntime(bytes, roms);
-        console.log(`Standalone CHIP-8 runtime: ${bytes.length} bytes, SHA-256 ${createHash('sha256').update(bytes).digest('hex')}`);
+        const digest = createHash('sha256').update(bytes).digest('hex');
+        console.log(`Standalone CHIP-8 runtime: ${bytes.length} bytes, SHA-256 ${digest}`);
+        if (checkRuntimeBytes) {
+            assert.ok(bytes.equals(runtimeBytes),
+                `Rebuilt runtime differs from the published bytes. Expected ${published.sha256}, got ${digest}.`);
+            console.log('The published runtime matches the rebuild byte for byte.');
+        }
         if (exportRuntime) writeFileSync(resolve(args[1]), bytes, {flag: 'wx'});
     }
 
