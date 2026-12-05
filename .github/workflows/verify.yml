@@ -153,7 +153,7 @@ jobs:
         working-directory: media-lab/projects/xv6-x86
         run: |
           sudo apt-get update
-          sudo apt-get install -y gcc-multilib
+          sudo apt-get install -y gcc-multilib cc65
           disks="$(./build.sh --program pipe.c)"
           printf 'XV6_DISKS=%s\n' "$disks" >> "$GITHUB_ENV"
           node --test proof.test.mjs
@@ -166,6 +166,13 @@ jobs:
           bash fetch.sh --snapshot
           node --test check-pipeline.test.mjs
           node proof.mjs --snapshot
+
+      - name: Build the xKIM ROM and its Corsham timer exercise
+        working-directory: media-lab/projects/kim1-xkim
+        run: |
+          assembler="$(./prepare-assembler.sh "$RUNNER_TEMP/xkim-assembler")"
+          AS65="$assembler" ./build.sh
+          ./build-timer.sh
 
       # --fetch runs each fetch-only project's fetch.sh (sha-verified) so the
       # prebuilt upstream binaries (f83/small-c/volksforth) are exercised too,
