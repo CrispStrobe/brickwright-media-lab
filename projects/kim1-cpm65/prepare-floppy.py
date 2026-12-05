@@ -8,8 +8,8 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from minimal_disk import (
-    DEVELOPMENT_FILES, LICENSE_SHA256, LLVM_LICENSE_SHA256, SYSTEM_FILES,
-    minimal_disk, verified_bytes, write_archive,
+    DEVELOPMENT_FILES, LICENSE_SHA256, LLVM_LICENSE_SHA256, PASCAL_FILES, PASCAL_LICENSE_SHA256, SYSTEM_FILES,
+    minimal_disk, verified_bytes, write_archive, write_new_archive,
 )
 
 
@@ -82,8 +82,11 @@ def main():
     parser.add_argument("upstream", type=Path)
     parser.add_argument("license", type=Path, help="LICENSE from the pinned source checkout")
     parser.add_argument("output", type=Path)
-    parser.add_argument("--development", metavar="LLVM_MOS_LICENSE", type=Path,
-                        help="include ASM.COM and BEDIT.COM")
+    payload = parser.add_mutually_exclusive_group()
+    payload.add_argument("--development", metavar="LLVM_MOS_LICENSE", type=Path,
+                         help="include ASM.COM and BEDIT.COM")
+    payload.add_argument("--pascal", metavar="PASCAL_M_LICENSE", type=Path,
+                         help="build a local Pascal-M floppy with compiler, loader and example")
     args = parser.parse_args()
     sha256, tape_name, disk_name = PROFILES[args.profile]
     upstream = verified_bytes(args.upstream, sha256)
@@ -97,14 +100,22 @@ def main():
         disk = archive.read(disk_name)
     if args.profile == "k1013":
         disk, track_headers = decode_imd(disk)
-    files = DEVELOPMENT_FILES if args.development else SYSTEM_FILES
+    files = SYSTEM_FILES
+    if args.development:
+        files = DEVELOPMENT_FILES
+    elif args.pascal:
+        files = PASCAL_FILES
     disk = minimal_disk(disk, DISK_SIZE, TRACK_SIZE, 2048, 128, 1, files)
     if args.profile == "k1013":
         disk = encode_imd(disk, track_headers)
     members = {tape_name: tape, disk_name: disk, "LICENSE": notice}
     if args.development:
         members["LLVM-MOS-LICENSE"] = verified_bytes(args.development, LLVM_LICENSE_SHA256)
-    write_archive(args.output, members)
+    if args.pascal:
+        members["PASCAL-M-LICENSE"] = verified_bytes(args.pascal, PASCAL_LICENSE_SHA256)
+        write_new_archive(args.output, members)
+    else:
+        write_archive(args.output, members)
 
 
 if __name__ == "__main__":
