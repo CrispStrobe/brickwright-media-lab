@@ -1,0 +1,70 @@
+{
+  "title": "Steamboat Willie · Extra BW",
+  "machine": "eater6502",
+  "executionMode": "functional",
+  "boot": true,
+  "license": "GPL-3.0-only",
+  "machineConfig": {
+    "clockHz": 5000000,
+    "regions": [
+      {
+        "kind": "ram",
+        "start": 0,
+        "end": 16383
+      },
+      {
+        "kind": "rom",
+        "start": 32768,
+        "end": 65535
+      }
+    ],
+    "chips": [
+      {
+        "kind": "via",
+        "name": "via1",
+        "at": 24576
+      },
+      {
+        "kind": "sdcard",
+        "name": "sd1",
+        "via": "via1",
+        "pins": {
+          "cs": 5,
+          "sck": "ca2",
+          "mosi": 3,
+          "port": "b",
+          "miso": 0,
+          "misoPort": "a"
+        }
+      },
+      {
+        "kind": "framebuffer",
+        "name": "vga",
+        "at": 8192,
+        "size": 8192,
+        "nmi": true
+      }
+    ]
+  },
+  "program": {
+    "kind": "rom",
+    "framebuffer": {
+      "chip": "vga",
+      "at": 8192,
+      "width": 100,
+      "height": 64,
+      "stride": 128,
+      "format": "gray6"
+    }
+  },
+  "slots": {
+    "rom": {
+      "url": "steamboat.rom",
+      "sha256": "a6af41e1ce6d0fd2e892f1e840b42398dfbfb88fb9aa20ce8d81e08f460189b4"
+    },
+    "sd-image": {
+      "url": "https://raw.githubusercontent.com/NormalLuser/Ben-Eater-Bad-Apple/85bf2fb37f08fd592cc8c1c7c1f381521f108060/SteamboatWillieExtraBW.bin",
+      "sha256": "c0d787101e6cdb8c5202c28694b22b2d54e0d76984e44d6b7c687d53c312cd72"
+    }
+  }
+}

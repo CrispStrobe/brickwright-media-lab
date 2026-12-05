@@ -12,6 +12,6 @@
     ]
   },
   "slots": {"sd-image": "steamboat-org.bin"},
-  "proofInputs": ["decoder.asm", "steamboat-extra-bw.bin"],
+  "proofInputs": ["decoder.asm", "steamboat-extra-bw.bin", "LICENSE"],
   "notes": "The headless proof builds the reset ROM locally. The ROM copies the decoder to $0300 before starting playback."
 }
