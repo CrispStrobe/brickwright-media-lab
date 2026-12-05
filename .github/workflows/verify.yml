@@ -36,6 +36,8 @@ jobs:
         run: node --test projects/ack/qualify.test.mjs projects/ack/qualify-basic-for.test.mjs
       - name: Check media project selection and DOS result handling
         run: node --test scripts/ci-verify.test.mjs
+      - name: Verify hosted DOS executables, source archives and notices
+        run: python3 -m unittest discover -s projects/dos-guest-media/tools -v
       - name: Verify the UNIX V7 kit, disk and original notice
         run: node --test projects/pdp11-unix-v7/proof.test.mjs
       - name: Verify the Cowgol BBC Tube compiler disk and supplier receipt
