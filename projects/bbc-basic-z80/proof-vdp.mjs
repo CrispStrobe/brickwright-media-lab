@@ -1,59 +1,98 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {readFileSync} from 'node:fs';
+import {readFileSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
+import {parseArgs} from 'node:util';
+
+const {values: {export: outputPath, reopen: inputPath}} = parseArgs({
+    options: {export: {type: 'string'}, reopen: {type: 'string'}}
+});
+assert.ok(!outputPath || !inputPath, 'Choose either --export or --reopen');
 
 const board = resolve(process.env.BW_BOARD_DIR ||
     fileURLToPath(new URL('../../../bw-board', import.meta.url)));
 const load = path => import(pathToFileURL(resolve(board, path)));
 const {createZ80Target} = await load('src/z80-target-factory.js');
 const {CPM64K} = await load('src/z80-machine.js');
+const {installCpmSystem} = await load('src/cpm-system.js');
 const manifest = JSON.parse(readFileSync(new URL('brickwright-media.json', import.meta.url)));
 const basic = readFileSync(new URL(manifest.slots.com, import.meta.url));
 assert.equal(createHash('sha256').update(basic).digest('hex'), manifest.components[0].sha256);
 
 const rom = name => new Uint8Array(readFileSync(resolve(board, 'roms/cpm', name)));
 const config = {...CPM64K, ports: [...CPM64K.ports, {kind: 'vdp', name: 'vdp1', at: 0x98}]};
-const {adapter, target} = await createZ80Target({
-    config,
-    cpmSystem: {
+async function boot(savedDisk) {
+    const {adapter, target} = await createZ80Target({config});
+    const {machine} = adapter;
+    const {disk} = installCpmSystem(machine, {
         ccpBdos: rom('cpm22-64k.bin'),
         bios: rom('bios-vdp.bin'),
         files: {'BBCBASIC.COM': basic}
+    });
+    if (savedDisk) {
+        assert.equal(savedDisk.length, disk.length, 'Incorrect CP/M disk geometry');
+        disk.set(savedDisk);
     }
-});
-const {machine} = adapter;
-const vdp = machine.chips.vdp1;
-assert.ok(vdp, 'The Z80 machine exposes the TMS9918A');
+    const vdp = machine.chips.vdp1;
+    assert.ok(vdp, 'The Z80 machine exposes the TMS9918A');
 
-const screenRows = () => Array.from({length: 24}, (_, row) => {
-    const start = vdp.nameBase + row * 40;
-    return String.fromCharCode(...vdp.vram.subarray(start, start + 40));
-});
-function waitFor(expected) {
-    for (let batch = 0; batch <= 2400; batch++) {
-        const rows = screenRows();
-        if (expected.test(rows.map(row => row.trimEnd()).join('\n'))) return rows;
-        for (let step = 0; step < 400; step++) machine.step();
+    const screenRows = () => Array.from({length: 24}, (_, row) => {
+        const start = vdp.nameBase + row * 40;
+        return String.fromCharCode(...vdp.vram.subarray(start, start + 40));
+    });
+    const text = rows => rows.map(row => row.trimEnd()).join('\n');
+
+    function waitFor(expected, previous) {
+        for (let batch = 0; batch <= 2400; batch++) {
+            const rows = screenRows();
+            const screen = text(rows);
+            if (screen !== previous && expected.test(screen)) return rows;
+            for (let step = 0; step < 400; step++) machine.step();
+        }
+        assert.fail(`Missing ${expected}\n${screenRows().join('\n')}`);
     }
-    assert.fail(`Missing ${expected}\n${screenRows().join('\n')}`);
+
+    function enter(line, expected) {
+        const previous = text(screenRows());
+        for (const byte of Buffer.from(line + '\r')) assert.ok(target.sendSerial(byte));
+        return waitFor(expected, previous);
+    }
+
+    waitFor(/^A>\s*$/m);
+    return {disk, machine, target, vdp, enter};
 }
 
-function enter(line) {
-    for (const byte of Buffer.from(line + '\r')) assert.ok(target.sendSerial(byte));
+const program = 'BWPROOF.BAS';
+
+function startBasic(session) {
+    session.enter('BBCBASIC', /BBC BASIC \(Z80\) Version 5\.00[\s\S]*\n>\s*$/);
 }
 
-waitFor(/^A>\s*$/m);
-enter('DIR');
-waitFor(/BBCBASIC\s+COM[\s\S]*\nA>\s*$/);
-enter('BBCBASIC');
-waitFor(/BBC BASIC \(Z80\) Version 5\.00[\s\S]*\n>\s*$/);
+async function checkSavedProgram(savedDisk) {
+    const reopened = await boot(savedDisk);
+    reopened.enter('DIR', /BWPROOF\s+BAS[\s\S]*\nA>\s*$/);
+    startBasic(reopened);
+    reopened.enter(`LOAD "${program}"`, /LOAD "BWPROOF\.BAS"\n>\s*$/);
+    reopened.enter('LIST', /20 +PRINT "SAVED";I[\s\S]*\n>\s*$/);
+    reopened.enter('RUN', /\nSAVED1\nSAVED2\nSAVED3\n>\s*$/);
+}
+
+if (inputPath) {
+    await checkSavedProgram(readFileSync(inputPath));
+    console.log('Reopened the exported CP/M disk and ran its saved BASIC program.');
+    process.exit(0);
+}
+
+const main = await boot();
+const pristine = main.disk.slice();
+const {machine, target, vdp, enter} = main;
+enter('DIR', /BBCBASIC\s+COM[\s\S]*\nA>\s*$/);
+startBasic(main);
 
 for (const [expression, expected] of [['2+2', 4], ['7*6', 42]]) {
-    enter('PRINT ' + expression);
-    const rows = waitFor(new RegExp(`^ +${expected} *\\n>\\s*$`, 'm'));
+    const rows = enter('PRINT ' + expression, new RegExp(`^ +${expected} *\\n>\\s*$`, 'm'));
     const row = rows.findIndex(line => line.trim() === String(expected));
     const col = rows[row].indexOf(String(expected));
     const nextFrame = vdp.frame;
@@ -81,3 +120,23 @@ for (const [expression, expected] of [['2+2', 4], ['7*6', 42]]) {
     }
     console.log(`PRINT ${expression} displayed ${expected} on the 256 × 192 TMS9918A.`);
 }
+
+for (const [line, echo] of [
+    ['10 FOR I=1 TO 3', /10 FOR I=1 TO 3\n>\s*$/],
+    ['20 PRINT "DISK";I', /20 PRINT "DISK";I\n>\s*$/],
+    ['30 NEXT I', /30 NEXT I\n>\s*$/],
+    ['20 PRINT "SAVED";I', /20 PRINT "SAVED";I\n>\s*$/]
+]) {
+    enter(line, echo);
+}
+enter(`SAVE "${program}"`, /SAVE "BWPROOF\.BAS"\n>\s*$/);
+assert.notDeepEqual(main.disk, pristine, 'BASIC SAVE must change the backing disk');
+const savedDisk = main.disk.slice();
+
+await checkSavedProgram(savedDisk);
+
+const control = await boot(pristine);
+startBasic(control);
+control.enter(`LOAD "${program}"`, /\nFile not found\n>\s*$/i);
+if (outputPath) writeFileSync(outputPath, savedDisk, {flag: 'wx'});
+console.log('Edited BASIC program survived SAVE, a fresh CP/M boot, LIST and RUN. The original disk rejected LOAD.');
