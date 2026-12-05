@@ -183,6 +183,13 @@ jobs:
         env:
           BW_BOARD_DIR: ${{ github.workspace }}/bw-board
 
+      - name: Verify SQLite transactions and database export from FreeDOS
+        timeout-minutes: 8
+        working-directory: media-lab
+        env:
+          BW_BOARD_DIR: ${{ github.workspace }}/bw-board
+        run: node projects/sqlite-dos/proof-dos.mjs
+
       - name: Check PDOS/86 AT file copy and floppy reopen
         timeout-minutes: 10
         working-directory: media-lab
