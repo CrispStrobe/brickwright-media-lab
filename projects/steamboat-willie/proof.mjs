@@ -3,13 +3,15 @@ import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {sha256} from './build-rom.mjs';
-import {prepareMedia} from './package.mjs';
+import {prepareMedia, verifyPublication} from './package.mjs';
 
 const args = process.argv.slice(2);
 assert.ok(args.length === 0 || (args.length === 1 && args[0] === '--machine-vsync'),
     'Usage: node proof.mjs [--machine-vsync]');
 const machineVsync = args.length === 1;
-const {rom, decoder, variants: [original, extraBW]} = prepareMedia();
+const prepared = prepareMedia();
+verifyPublication(prepared);
+const {rom, decoder, variants: [original, extraBW]} = prepared;
 assert.ok(process.env.BW_BOARD_DIR, 'Set BW_BOARD_DIR to the pinned Board checkout.');
 const {runMediaBundle} = await import(pathToFileURL(resolve(process.env.BW_BOARD_DIR, 'src/machine-media.js')));
 
