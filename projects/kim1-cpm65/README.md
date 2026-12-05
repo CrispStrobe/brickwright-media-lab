@@ -203,7 +203,7 @@ cmp spi-pascal.zip rebuilt-pascal.zip
 ### Pascal-M on Corsham and K-1013
 
 Use the original publisher ZIP from `fetch.sh` and select the interface
-with `--drive`. Each publisher ZIP carries the same `PINT.COM`,
+with `--drive`, or build a compact local archive with the recipe below. Each publisher ZIP carries the same `PINT.COM`,
 `PASC.OBB`, and `PLOAD.COM` bytes recorded in the
 [direct SPI receipt](PASCAL-M-PREFLIGHT.md). The downloadable compact
 Pascal-M ZIP is for direct SPI.
@@ -224,3 +224,19 @@ node run-native-pascal.mjs --drive corsham kim-1-sdshield.zip
 node run-native-pascal.mjs --drive k1013 --save-image edited-k1013.img kim-1-k1013.zip edited.pas
 node run-native-pascal.mjs --drive k1013 --reopen-image edited-k1013.img kim-1-k1013.zip
 ```
+
+To build compact local copies, use the same pinned CP/M-65 and Pascal-M
+license files as the SPI recipe. The floppy recipe keeps each drive's
+paper tape, boot track and six guest files. The runner verifies the tape
+and disk against the [Corsham](corsham-pascal-local.json) and
+[K-1013](k1013-pascal-local.json) member digests.
+
+```sh
+python3 prepare-floppy.py corsham kim-1-sdshield.zip CPM65-LICENSE corsham-pascal.zip --pascal PASCAL-M-LICENSE
+python3 prepare-floppy.py k1013 kim-1-k1013.zip CPM65-LICENSE k1013-pascal.zip --pascal PASCAL-M-LICENSE
+node run-native-pascal.mjs --drive corsham --save-image saved-corsham.img corsham-pascal.zip edited.pas
+node run-native-pascal.mjs --drive corsham --reopen-image saved-corsham.img corsham-pascal.zip
+```
+
+The compact floppy files are user-built. Their boot-media source rebuild
+is still needed before the repository can publish downloadable bundles.

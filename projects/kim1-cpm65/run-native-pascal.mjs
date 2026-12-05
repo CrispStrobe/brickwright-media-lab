@@ -18,8 +18,7 @@ if (!archive || extra.length || !supportedDrives.includes(kind) || saveImage ===
     process.exit(2);
 }
 
-const localMedia = kind === 'spi'
-    ? JSON.parse(readFileSync(new URL('spi-pascal-local.json', import.meta.url), 'utf8')) : undefined;
+const localMedia = JSON.parse(readFileSync(new URL(`${kind}-pascal-local.json`, import.meta.url), 'utf8'));
 const source = reopenImage ? null : readFileSync(sourceFile || new URL('demo.pas', import.meta.url), 'utf8');
 const {command, capture} = await openNativeSession({
     archive, kind, allowDevelopment: false, source, sourceName: 'DEMO.PAS', reopenImage, localMedia
@@ -39,5 +38,7 @@ listed('OBB', command('DIR DEMO.OBB', shell));
 const execution = command('PINT DEMO.OBB', shell);
 const output = /^PINT DEMO\.OBB[\r\n]+Pascal-M interpreter for CP\/M-65: [0-9A-F]+ bytes free[\r\n]+([\s\S]+?)A>\s*$/.exec(execution);
 assert.ok(output, `Pascal-M did not run DEMO.OBB: ${execution}`);
+const fault = /(?:^|\n)(?:Out of stack|Not implemented|Div by zero|Case index|Write to nil) at [0-9A-F]{4}\r?[\r\n]*$/i;
+assert.doesNotMatch(output[1], fault, execution);
 if (saveImage) writeNewImage(saveImage, capture());
 process.stdout.write(output[1].replace(/\r/g, '').trimEnd() + '\n');

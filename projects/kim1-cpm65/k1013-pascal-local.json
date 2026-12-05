@@ -1,0 +1,13 @@
+{
+  "maxArchiveBytes": 65536,
+  "members": {
+    "boot.pap": {
+      "bytes": 552,
+      "sha256": "d575a3d49dbc1f012ab693ba872e7ea65dc7dc5ab67501bce85b92b0a55b834b"
+    },
+    "diskimage.imd": {
+      "bytes": 49269,
+      "sha256": "bc6736cd0436a7993c4146fd6153972b52e067aba0a893017ed58cc7f0e51c22"
+    }
+  }
+}
