@@ -16,6 +16,21 @@ This uses 64tass 1.60.3243 from `PATH` or `TASS64`. Omit `--fetch` to replay
 with the same local files. The proof checks the decoder source, assembled
 decoder and both SD images by SHA-256.
 
+## Build the Machines packages
+
+After fetching, build both manifests and their common ROM into a new directory:
+
+```sh
+node projects/steamboat-willie/package.mjs /tmp/steamboat-machines
+```
+
+Serve the directory over HTTP. Import the URL of `original.json` or
+`extra-bw.json` in Brickwright’s Machines dialog. These manifests use the
+6502 SD attachment and the Board framebuffer-VSYNC support. Each fetches
+its matching upstream SD image when run. Both declare a 100 × 64 Controller
+display. The output directory includes the source and build instructions
+for its ROM.
+
 ## Build the local ROM
 
 After fetching, write the reset ROM to a new file:
