@@ -6,19 +6,23 @@ import {openNativeSession, writeNewImage} from './native-session.mjs';
 
 const {positionals: [archive, sourceFile, ...extra], values} = parseArgs({
     allowPositionals: true,
-    options: {'save-image': {type: 'string'}, 'reopen-image': {type: 'string'}}
+    options: {drive: {type: 'string', default: 'spi'}, 'save-image': {type: 'string'}, 'reopen-image': {type: 'string'}}
 });
-const {'save-image': saveImage, 'reopen-image': reopenImage} = values;
-if (!archive || extra.length || saveImage === '' || reopenImage === '' || (reopenImage && (sourceFile || saveImage))) {
-    console.error('Usage: node run-native-pascal.mjs [--save-image output.img] archive.zip [source.pas]');
-    console.error('       node run-native-pascal.mjs --reopen-image saved.img archive.zip');
+const {drive: kind, 'save-image': saveImage, 'reopen-image': reopenImage} = values;
+const supportedDrives = ['spi', 'corsham', 'k1013'];
+if (!archive || extra.length || !supportedDrives.includes(kind) || saveImage === '' || reopenImage === '' ||
+    (reopenImage && (sourceFile || saveImage))) {
+    const driveOption = `[--drive ${supportedDrives.join('|')}]`;
+    console.error(`Usage: node run-native-pascal.mjs ${driveOption} [--save-image output.img] archive.zip [source.pas]`);
+    console.error(`       node run-native-pascal.mjs ${driveOption} --reopen-image saved.img archive.zip`);
     process.exit(2);
 }
 
-const localMedia = JSON.parse(readFileSync(new URL('spi-pascal-local.json', import.meta.url), 'utf8'));
+const localMedia = kind === 'spi'
+    ? JSON.parse(readFileSync(new URL('spi-pascal-local.json', import.meta.url), 'utf8')) : undefined;
 const source = reopenImage ? null : readFileSync(sourceFile || new URL('demo.pas', import.meta.url), 'utf8');
 const {command, capture} = await openNativeSession({
-    archive, kind: 'spi', allowDevelopment: false, source, sourceName: 'DEMO.PAS', reopenImage, localMedia
+    archive, kind, allowDevelopment: false, source, sourceName: 'DEMO.PAS', reopenImage, localMedia
 });
 const shell = /A>\s*$/;
 const listed = (extension, listing) =>

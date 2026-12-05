@@ -199,3 +199,28 @@ python3 prepare-pascal-spi.py kim-1-sdcard.zip CPM65-LICENSE PASCAL-M-LICENSE re
   --distribution-notices /path/to/notices
 cmp spi-pascal.zip rebuilt-pascal.zip
 ```
+
+### Pascal-M on Corsham and K-1013
+
+Use the original publisher ZIP from `fetch.sh` and select the interface
+with `--drive`. Each publisher ZIP carries the same `PINT.COM`,
+`PASC.OBB`, and `PLOAD.COM` bytes recorded in the
+[direct SPI receipt](PASCAL-M-PREFLIGHT.md). The downloadable compact
+Pascal-M ZIP is for direct SPI.
+
+| Drive | Publisher ZIP | Usable guest memory | Free bytes reported by PINT | Free disk space before staging |
+| --- | --- | ---: | ---: | ---: |
+| `corsham` | `kim-1-sdshield.zip` | 52,992 bytes | 48,495 | 28 KiB |
+| `k1013` | `kim-1-k1013.zip` | 52,736 bytes | 48,239 | 24 KiB |
+
+The BDOS probe reported `30-FF` on Corsham and `30-FE` on K-1013,
+where the second page is the exclusive end. The drives use distinct
+boot tracks. A saved disk must be reopened with its original interface and
+its matching publisher ZIP. Both interfaces export a 512,512-byte raw disk,
+including K-1013, whose publisher ZIP contains an IMD image.
+
+```sh
+node run-native-pascal.mjs --drive corsham kim-1-sdshield.zip
+node run-native-pascal.mjs --drive k1013 --save-image edited-k1013.img kim-1-k1013.zip edited.pas
+node run-native-pascal.mjs --drive k1013 --reopen-image edited-k1013.img kim-1-k1013.zip
+```

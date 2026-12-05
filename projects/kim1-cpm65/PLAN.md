@@ -10,7 +10,9 @@ compile/save/reopen replay. The [qualification receipt](PASCAL-M-PREFLIGHT.md)
 records the source rebuild and runtime notices. The downloadable bundle
 and its manifest are in this directory. Brickwright download admission and
 editable Code routing remain open.
-The other drives still need their own Pascal-M replays.
+The [floppy replay instructions](README.md#pascal-m-on-corsham-and-k-1013)
+cover the pinned publisher media for Corsham and K-1013. Their compact
+downloadable bundles would require separate boot-media provenance.
 
 ## MEDIA-PAS-01 — Prove the available memory and identify the redistributable payload
 
