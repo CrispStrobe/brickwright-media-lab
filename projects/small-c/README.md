@@ -16,3 +16,19 @@ The manifest and fetch script pin every guest artifact to a reviewed
 [Small-C revision](https://github.com/ZaneDubya/Small-C/tree/dfd563f56c35633ba61b7a2ab1dea3c5097ed7ef)
 with SHA-256 hashes. See the [public-domain notice](PUBLIC-DOMAIN.txt) for
 the original rights and author credits.
+
+## Headless verification
+
+From the Media Lab root, use the Board checkout pinned by CI.
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node scripts/ci-verify.mjs --project small-c --fetch
+```
+
+The check verifies the compiler, assembler, linker, support files and license.
+It compiles the original sample on the 8086 DOS service and runs the linked
+program to get `42`. It builds a separate executable from edited source and
+checks the new result, `54`. Separate cases check a malformed expression
+at the compiler and an unresolved symbol at the linker. The build files
+live on an in-memory DOS disk for each case. Omit `--fetch` to repeat the
+checks with the local toolchain downloads.
