@@ -184,6 +184,7 @@ node run-native-pascal.mjs --reopen-image saved-pascal.img pascal-local.zip
 ```
 
 The compact ZIP is for local use with the original publisher's archive.
-It retains the existing publisher executables. The linked LLVM-MOS runtime
-review is still open for redistribution. The raw disk remains 32 MiB to
+It retains the existing publisher executables. The source rebuild and runtime notices are recorded in the qualification
+receipt. The local ZIP recipe and the source rebuild each leave publication
+of a distributable package to a separate step. The raw disk remains 32 MiB to
 match the guest's SPI geometry.
