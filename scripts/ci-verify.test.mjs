@@ -120,3 +120,33 @@ test('JSON gives a complete report even when one project fails', t => {
     assert.equal(successful.status, 0, successful.stdout + successful.stderr);
     assert.equal(JSON.parse(successful.stdout).pass, 1);
 });
+
+test('nested manifests are reported by path and selectable without scanning unrelated folders', t => {
+    const {root, project, run} = fixture(t);
+    project('benchmarks/active', {status: 0, stdout: 'answer 42'});
+    project('benchmarks/candidates/deferred', {status: 1});
+    const deferred = join(root, 'projects', 'benchmarks/candidates/deferred', 'brickwright-media.json');
+    writeFileSync(deferred, JSON.stringify({
+        program: {tool: 'run-dos'},
+        proofScope: 'unqualified',
+        notes: 'The legacy CPU run still needs qualification.'
+    }));
+    writeFileSync(join(root, 'projects', 'benchmarks/proof-assets.mjs'), 'process.exitCode = 0;\n');
+    mkdirSync(join(root, 'projects', 'benchmarks/active/source'));
+    mkdirSync(join(root, 'projects', 'benchmarks/active/.build'));
+    writeFileSync(join(root, 'projects', 'benchmarks/active/.build/brickwright-media.json'), '{}');
+
+    const result = run('--json');
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    const {projects} = JSON.parse(result.stdout);
+    assert.deepEqual(projects.map(({name, status}) => [name, status]), [
+        ['benchmarks', 'pass'],
+        ['benchmarks/active', 'pass'],
+        ['benchmarks/candidates/deferred', 'skip']
+    ]);
+    assert.equal(projects[0].check, 'archive-integrity');
+    assert.equal(projects[2].detail, 'The legacy CPU run still needs qualification.');
+    assert.equal(run('--json', 'benchmarks/active').status, 0);
+    assert.equal(run('benchmarks/active/source').status, 2);
+    assert.equal(run('benchmarks/../benchmarks/active').status, 2);
+});

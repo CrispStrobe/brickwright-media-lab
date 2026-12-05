@@ -7,8 +7,8 @@
  * console transcript. Everything else is SKIPPED loudly, by name, with the
  * reason derived from the manifest — never silently dropped.
  *
- * Dispatch per project (projects/<name>/brickwright-media.json):
- *   1. proof.mjs present            -> run `node proof.mjs`; PASS on exit 0.
+ * Dispatch per project (projects/<relative-name>/brickwright-media.json):
+ *   1. proof.mjs or proof-assets.mjs -> run the project proof; PASS on exit 0.
  *                                      Integrity-only checks say so in the result.
  *   2. program.tool === 'run-dos'   -> run each unit (programs[] if present, else
  *                                      the top level) through bw-board's
@@ -87,19 +87,19 @@ function runFetch(name, dir, what) {
     return f.status;
 }
 
-function runProof(name, dir, scope) {
-    const r = spawnSync(process.execPath, [join(dir, 'proof.mjs')], {
+function runProof(name, dir, file, scope) {
+    const r = spawnSync(process.execPath, [join(dir, file)], {
         cwd: dir, encoding: 'utf8', timeout: 300_000,
         env: { ...process.env, BW_BOARD_DIR: BW_BOARD },
         maxBuffer: 64 * 1024 * 1024,
     });
     if (r.status === 0) {
         const archive = scope === 'archive-integrity';
-        pass(name, archive ? 'archive integrity (proof.mjs)' : 'proof.mjs', archive ? 'archive-integrity' : 'proof');
+        pass(name, archive ? `archive integrity (${file})` : file, archive ? 'archive-integrity' : 'proof');
     } else if (r.status === 2) {  // the proof's own SKIP convention (e.g. unvendored media absent)
-        const line = (r.stdout || '').split('\n').find((l) => l.startsWith('SKIP')) || 'proof.mjs skipped';
+        const line = (r.stdout || '').split('\n').find((l) => l.startsWith('SKIP')) || `${file} skipped`;
         skip(name, line.replace(/^SKIP:?\s*/, ''));
-    } else fail(name, `proof.mjs exited ${r.status}\n${(r.stdout || '').split('\n').slice(-6).join('\n')}\n${(r.stderr || '').slice(-400)}`);
+    } else fail(name, `${file} exited ${r.status}\n${(r.stdout || '').split('\n').slice(-6).join('\n')}\n${(r.stderr || '').slice(-400)}`);
 }
 
 function runDos(name, dir, manifest) {
@@ -167,8 +167,21 @@ function runDos(name, dir, manifest) {
     pass(name, `run-dos (${units.length} unit${units.length === 1 ? '' : 's'})`, 'run-dos');
 }
 
-const availableProjects = readdirSync(PROJECTS, {withFileTypes: true})
-    .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
+function findProjects(dir, prefix = '') {
+    const found = [];
+    for (const entry of readdirSync(dir, {withFileTypes: true})) {
+        if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
+        const name = prefix ? `${prefix}/${entry.name}` : entry.name;
+        const child = join(dir, entry.name);
+        if (!prefix || ['brickwright-media.json', 'proof.mjs', 'proof-assets.mjs'].some(file => existsSync(join(child, file)))) {
+            found.push(name);
+        }
+        found.push(...findProjects(child, name));
+    }
+    return found;
+}
+
+const availableProjects = findProjects(PROJECTS).sort();
 const requestedProjects = new Set(args.project);
 const unknownProjects = [...requestedProjects].filter(name => !availableProjects.includes(name));
 if (unknownProjects.length) {
@@ -181,7 +194,7 @@ const projectDirs = requestedProjects.size > 0 ?
 for (const name of projectDirs) {
     const dir = join(PROJECTS, name);
     const manifestPath = join(dir, 'brickwright-media.json');
-    const hasProof = existsSync(join(dir, 'proof.mjs'));
+    const proof = ['proof.mjs', 'proof-assets.mjs'].find(file => existsSync(join(dir, file)));
 
     let manifest = null;
     if (existsSync(manifestPath)) {
@@ -189,7 +202,7 @@ for (const name of projectDirs) {
         catch (e) { fail(name, `unreadable manifest: ${e.message}`); continue; }
     }
 
-    if (hasProof) {
+    if (proof) {
         // Make sure the proof’s slot artifacts are present before running it
         // (fetch with --fetch, else skip without running — so a proof whose media
         // is fetched/unvendored does not silently exit-0 as a pass).
@@ -213,11 +226,16 @@ for (const name of projectDirs) {
                 }
             }
         }
-        runProof(name, dir, manifest?.proofScope);
+        runProof(name, dir, proof, proof === 'proof-assets.mjs' ? 'archive-integrity' : manifest?.proofScope);
         continue;
     }
 
     if (!manifest) { skip(name, 'no brickwright-media.json'); continue; }
+
+    if (manifest.proofScope === 'unqualified') {
+        skip(name, manifest.notes || 'runtime path awaits qualification');
+        continue;
+    }
 
     const tool = manifest.program?.tool;
     if (tool === 'run-dos') { runDos(name, dir, manifest); continue; }

@@ -68,6 +68,15 @@ Add `--json` to write the report to stdout and keep progress on stderr.
 The report lists each result and skip reason. Successful rows identify whether
 they used a project proof, an archive integrity check, or the DOS runner.
 
+Use a path relative to `projects/` for a nested entry. The x86 benchmark
+collection reports its asset checks separately from the Native 386 Sieve,
+TOPBENCH and Whetstone validation guest runs. The older 8086 Whetstone
+build remains listed with its qualification status.
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node scripts/ci-verify.mjs --json --project x86-benchmarks/native-sieve
+```
+
 ## Projects and documented evidence
 
 The rows below describe different stages: fetched, booted, interactive, or a
