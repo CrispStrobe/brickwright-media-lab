@@ -6,7 +6,8 @@
   "license": "MIT AND BSD-3-Clause AND LicenseRef-Arm-GNU-Runtime",
   "program": {
     "kind": "uf2",
-    "console": "uart0"
+    "console": "uart0",
+    "lineEnding": "lf"
   },
   "slots": {
     "flash": {
