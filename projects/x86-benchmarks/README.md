@@ -47,7 +47,7 @@ The byte-block WASM dispatcher is not enabled by these initial runs.
 From a media-lab checkout with a committed bw-board checkout at `$BW_BOARD_DIR`:
 
 ```sh
-node projects/x86-benchmarks/proof.mjs
+node projects/x86-benchmarks/proof-assets.mjs
 node projects/x86-benchmarks/run.mjs --board "$BW_BOARD_DIR" \
   --project projects/x86-benchmarks/topbench --variant 80386 --max 20000000
 # Then use --variant 80286, 80186, 8086; these call existing runDos on fixed XT.
