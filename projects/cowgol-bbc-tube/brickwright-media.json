@@ -1,0 +1,20 @@
+{
+  "title": "Cowgol BBC Tube compiler disk",
+  "machine": "bbc-tube",
+  "license": "BSD-2-Clause AND LicenseRef-Lemon-Public-Domain",
+  "licenseFile": "COPYING",
+  "proofScope": "archive-integrity",
+  "proofInputs": ["bbc-disk.json"],
+  "slots": {
+    "disk": {
+      "file": "bbct.ssd",
+      "bytes": 204800,
+      "sha256": "10e64d610bd1886ad4a6323f75690f08ada9a8855310d490bb2905e0ccf7ca41"
+    }
+  },
+  "release": {
+    "url": "https://raw.githubusercontent.com/CrispStrobe/cowgol/e4c3b8009789beb1da07b5e12787b8953a2a2728/reports/bbc-ca65-20261204/download/bbct.ssd",
+    "receiptUrl": "https://raw.githubusercontent.com/CrispStrobe/cowgol/e4c3b8009789beb1da07b5e12787b8953a2a2728/reports/bbc-ca65-20261204/download/bbc-disk.json",
+    "receiptSha256": "be8fa94ffbfb52a9193dbbe2cccfee532be2cfac4c71d4d2e78e5d9e975dc6c8"
+  }
+}
