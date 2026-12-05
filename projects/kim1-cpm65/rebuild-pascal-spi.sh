@@ -54,21 +54,15 @@ cp "$obj/src/arch/kim-1/boot/+bootsd.bin/bootsd.bin" "$work/bootsd.bin"
 
 # Emit the KIM monitor's MOS Technologies paper tape at $0200. Match the
 # 24-byte records written by the publisher's srec_cat invocation.
-python3 - "$work" <<'PY'
+python3 - "$work" "$project" <<'PY'
 from pathlib import Path
 import sys
 
+sys.path.insert(0, sys.argv[2])
+from pascal_media import paper_tape
+
 root = Path(sys.argv[1])
-boot = (root / "bootsd.bin").read_bytes()
-count = 0
-with (root / "bootsd.pap").open("wb") as tape:
-    for offset in range(0, len(boot), 24):
-        row = boot[offset:offset + 24]
-        packet = bytes([len(row)]) + (0x0200 + offset).to_bytes(2, "big") + row
-        tape.write(b";" + (packet + sum(packet).to_bytes(2, "big")).hex().upper().encode("ascii") + b"\n")
-        count += 1
-    end = count.to_bytes(2, "big")
-    tape.write(f";00{count:04X}{sum(end):04X}\n".encode("ascii"))
+(root / "bootsd.pap").write_bytes(paper_tape((root / "bootsd.bin").read_bytes()))
 PY
 
 (cd "$work" && shasum -a 256 -c "$project/PASCAL-SPI-SHA256SUMS")

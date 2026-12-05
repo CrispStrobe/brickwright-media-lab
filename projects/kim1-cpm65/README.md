@@ -205,8 +205,10 @@ cmp spi-pascal.zip rebuilt-pascal.zip
 Use the original publisher ZIP from `fetch.sh` and select the interface
 with `--drive`, or build a compact local archive with the recipe below. Each publisher ZIP carries the same `PINT.COM`,
 `PASC.OBB`, and `PLOAD.COM` bytes recorded in the
-[direct SPI receipt](PASCAL-M-PREFLIGHT.md). The downloadable compact
-Pascal-M ZIP is for direct SPI.
+[direct SPI receipt](PASCAL-M-PREFLIGHT.md). Compact releases with
+notices are available for [Corsham](corsham-pascal.zip) and [K-1013](k1013-pascal.zip).
+Check them against the [Corsham](corsham-pascal.json) and
+[K-1013](k1013-pascal.json) manifests.
 
 | Drive | Publisher ZIP | Usable guest memory | Free bytes reported by PINT | Free disk space before staging |
 | --- | --- | ---: | ---: | ---: |
@@ -238,5 +240,6 @@ node run-native-pascal.mjs --drive corsham --save-image saved-corsham.img corsha
 node run-native-pascal.mjs --drive corsham --reopen-image saved-corsham.img corsham-pascal.zip
 ```
 
-The compact floppy files are user-built. Their boot-media source rebuild
-is still needed before the repository can publish downloadable bundles.
+The [floppy source receipt](PASCAL-M-FLOPPY.md) gives the build commands
+and verifies the boot loaders, BIOS and six guest files against the
+publisher bytes.
