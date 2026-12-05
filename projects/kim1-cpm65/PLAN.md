@@ -5,7 +5,11 @@ Media Lab owns reproducible media and guest execution. [Brickwright's plan](http
 owns Machines, Controller, editable-source routing and admission of an immutable package. Start in
 `projects/kim1-cpm65/` with Node 22, Python 3, unzip and a pinned bw-board checkout. Set `BW_BOARD_DIR` to its path.
 Read the local [README](README.md) and [pinned CP/M-65 tree](https://github.com/davidgiven/cpm65/tree/ff7f5f938607195c562e53f0a4558086aab4663a).
-All tasks below are open.
+Direct SPI has a memory probe, a user-local compact disk recipe and a guest
+compile/save/reopen replay. The [qualification receipt](PASCAL-M-PREFLIGHT.md)
+records the source rebuild and runtime notices. The optional downloadable
+bundle, its Brickwright admission and editable Code routing remain open.
+The other drives still need their own Pascal-M replays.
 
 ## MEDIA-PAS-01 — Prove the available memory and identify the redistributable payload
 
