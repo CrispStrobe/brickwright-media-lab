@@ -17,7 +17,15 @@ Run the guest proof with a Board checkout at
 BW_BOARD_DIR=/path/to/bw-board node projects/floppybird/proof.mjs
 ```
 
-Pass a local copy of `floppybird.img` to run offline. The proof checks the
+For repeatable CLI checks, fetch the verified floppy into the project cache
+once and reuse it offline.
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node scripts/ci-verify.mjs --fetch --project floppybird
+BW_BOARD_DIR=/path/to/bw-board node scripts/ci-verify.mjs --project floppybird
+```
+
+You can also pass a local `floppybird.img` to `proof.mjs`. The proof checks the
 production VGA renderer at 320 × 200, Backspace palette change, Space to
 start, return to title after losing, and another round. The DOS `.COM` build,
 speaker audio, and strict 8086 execution remain unqualified here.

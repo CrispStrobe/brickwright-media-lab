@@ -31,3 +31,18 @@ The Brickwright browser check rejects a changed image, boots from the
 named Machines entry, types commands through Controller, and toggles
 full screen. Pass `at` as the third argument to check the AT entry and its
 write and read-back path. [Browser check](https://github.com/CrispStrobe/brickwright/blob/a30777416341fdc875a579d0d684da47d18a06f4/scripts/verify-pdos86-machine.mjs)
+
+## Headless checks
+
+The Media Lab verifier checks the original floppy’s SHA-256, boots the XT,
+and runs DIR and TYPE through the real keyboard and CGA console. The separate
+AT check copies the README, compares the added file byte for byte, and opens
+the captured floppy on a fresh machine to read it again.
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node scripts/ci-verify.mjs --project pdos86
+BW_BOARD_DIR=/path/to/bw-board node projects/pdos86/proof.mjs --at
+```
+
+The AT check requires two guest boots. Brickwright’s named Machines entries
+can also reopen the saved floppy after the corresponding [app update](https://github.com/CrispStrobe/brickwright/pull/2311).

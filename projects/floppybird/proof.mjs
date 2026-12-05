@@ -1,25 +1,45 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
-import {createHash} from 'node:crypto';
-import {readFile} from 'node:fs/promises';
+import {createHash, randomUUID} from 'node:crypto';
+import {readFile, rename, rm, writeFile} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
-const [localImage, ...extra] = process.argv.slice(2);
-assert.equal(extra.length, 0, 'Usage: node projects/floppybird/proof.mjs [floppybird.img]');
+const [argument, ...extra] = process.argv.slice(2);
+assert.equal(extra.length, 0, 'Usage: node projects/floppybird/proof.mjs [floppybird.img | --fetch-only]');
 const manifest = JSON.parse(await readFile(new URL('brickwright-media.json', import.meta.url), 'utf8'));
 const floppy = manifest.slots.floppy;
-let bytes;
-if (localImage) {
-    bytes = new Uint8Array(await readFile(localImage));
-} else {
+const cachedImage = new URL(floppy.file, import.meta.url);
+const fetchOnly = argument === '--fetch-only';
+
+async function readOrFetchImage() {
+    if (argument && !fetchOnly) return readFile(argument);
+    try {
+        return await readFile(cachedImage);
+    } catch (error) {
+        if (error.code !== 'ENOENT') throw error;
+    }
     const response = await fetch(floppy.url, {redirect: 'error', signal: AbortSignal.timeout(30_000)});
     assert.ok(response.ok, 'publisher HTTP status ' + response.status);
-    const length = response.headers.get('content-length');    if (length !== null) assert.equal(length, String(floppy.bytes), 'publisher floppy length');
-    bytes = new Uint8Array(await response.arrayBuffer());
+    const length = response.headers.get('content-length');
+    if (length !== null) assert.equal(length, String(floppy.bytes), 'publisher floppy length');
+    return new Uint8Array(await response.arrayBuffer());
 }
+
+const bytes = new Uint8Array(await readOrFetchImage());
 assert.equal(bytes.length, floppy.bytes, 'floppy length');
 assert.equal(createHash('sha256').update(bytes).digest('hex'), floppy.sha256, 'floppy SHA-256');
+
+if (fetchOnly) {
+    const temporary = new URL(`${floppy.file}.${randomUUID()}.part`, import.meta.url);
+    try {
+        await writeFile(temporary, bytes, {flag: 'wx'});
+        await rename(temporary, cachedImage);
+    } finally {
+        await rm(temporary, {force: true});
+    }
+    process.exit(0);
+}
 
 const board = resolve(process.env.BW_BOARD_DIR || fileURLToPath(new URL('../../../bw-board', import.meta.url)));
 const load = path => import(pathToFileURL(join(board, path)));

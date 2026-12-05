@@ -176,6 +176,13 @@ jobs:
         env:
           BW_BOARD_DIR: ${{ github.workspace }}/bw-board
 
+      - name: Check PDOS/86 AT file copy and floppy reopen
+        timeout-minutes: 10
+        working-directory: media-lab
+        env:
+          BW_BOARD_DIR: ${{ github.workspace }}/bw-board
+        run: node projects/pdos86/proof.mjs --at
+
       - name: Check BBC BASIC video and reopen an edited CP/M disk
         working-directory: media-lab
         env:

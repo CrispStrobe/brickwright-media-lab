@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {test} from 'node:test';
@@ -71,6 +72,43 @@ test('DOS requires the expected process outcome and guest stdout', t => {
     assert.match(result.stdout, /PASS  prompt/);
 });
 
+test('proofs require relative URL slots, while absolute URLs are left to their proof', t => {
+    const {root, run} = fixture(t);
+    const dir = join(root, 'projects', 'media');
+    mkdirSync(dir, {recursive: true});
+    writeFileSync(join(dir, 'brickwright-media.json'), JSON.stringify({
+        slots: {
+            floppy: {url: './assets/guest%20disk.img'},
+            remote: {url: 'https://example.test/other.img'}
+        }
+    }));
+    writeFileSync(join(dir, 'proof.mjs'), "import {accessSync} from 'node:fs'; accessSync('assets/guest disk.img');\n");
+    writeFileSync(join(dir, 'fetch.sh'), "mkdir -p assets; touch 'assets/guest disk.img'\n");
+
+    const offline = run('--json', 'media');
+    assert.equal(offline.status, 0, offline.stdout + offline.stderr);
+    const [missing] = JSON.parse(offline.stdout).projects;
+    assert.equal(missing.status, 'skip');
+    assert.match(missing.detail, /assets\/guest disk\.img/);
+    const online = run('--fetch', '--json', 'media');
+    assert.equal(online.status, 0, online.stdout + online.stderr);
+    assert.equal(JSON.parse(online.stdout).pass, 1);
+    assert.equal(JSON.parse(run('--json', 'media').stdout).pass, 1);
+});
+
+test('a URL that leaves the project directory fails before starting the proof', t => {
+    const {root, run} = fixture(t);
+    const dir = join(root, 'projects', 'invalid');
+    mkdirSync(dir, {recursive: true});
+    writeFileSync(join(dir, 'brickwright-media.json'), JSON.stringify({slots: {floppy: {url: '../floppy.img'}}}));
+    writeFileSync(join(dir, 'proof.mjs'), 'process.exitCode = 0;\n');
+    const result = run('--json', 'invalid');
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.deepEqual(JSON.parse(result.stdout).projects, [
+        {name: 'invalid', status: 'fail', detail: 'Invalid project-relative slot URL: ../floppy.img'}
+    ]);
+});
+
 test('declared proof inputs are fetched on demand and a partial fetch fails', t => {
     const {root, run} = fixture(t);
     const dir = join(root, 'projects', 'story');
@@ -91,6 +129,37 @@ test('declared proof inputs are fetched on demand and a partial fetch fails', t 
     const complete = run('--fetch', 'story');
     assert.equal(complete.status, 0, complete.stdout + complete.stderr);
     assert.match(complete.stdout, /PASS  story/);
+});
+
+test('Floppy Bird only caches an image that matches the manifest', t => {
+    const {root} = fixture(t);
+    const dir = join(root, 'floppybird');
+    mkdirSync(dir);
+    copyFileSync(new URL('../projects/floppybird/proof.mjs', import.meta.url), join(dir, 'proof.mjs'));
+    const bytes = Buffer.from([1, 2, 3]);
+    const sha256 = createHash('sha256').update(bytes).digest('hex');
+    writeFileSync(join(dir, 'brickwright-media.json'), JSON.stringify({slots: {
+        floppy: {file: 'floppybird.img', url: 'https://example.test/floppybird.img', bytes: bytes.length, sha256}
+    }}));
+    const download = content => spawnSync(process.execPath, [
+        '--import', `data:text/javascript,${encodeURIComponent(
+            `globalThis.fetch = () => Promise.resolve(new Response(Uint8Array.from(${JSON.stringify(content)})))`
+        )}`, 'proof.mjs', '--fetch-only'
+    ], {cwd: dir, encoding: 'utf8'});
+
+    const bad = download([3, 2, 1]);
+    assert.equal(bad.status, 1, bad.stdout + bad.stderr);
+    assert.match(bad.stderr, /floppy SHA-256/);
+    const missing = ['brickwright-media.json', 'proof.mjs'];
+    assert.deepEqual(readdirSync(dir).sort(), missing);
+
+    const good = download([...bytes]);
+    assert.equal(good.status, 0, good.stdout + good.stderr);
+    assert.deepEqual(readFileSync(join(dir, 'floppybird.img')), bytes);
+    assert.deepEqual(readdirSync(dir).sort(), ['brickwright-media.json', 'floppybird.img', 'proof.mjs']);
+    const offline = download([3, 2, 1]);
+    assert.equal(offline.status, 0, offline.stdout + offline.stderr);
+    assert.deepEqual(readFileSync(join(dir, 'floppybird.img')), bytes);
 });
 
 test('JSON gives a complete report even when one project fails', t => {
@@ -119,4 +188,34 @@ test('JSON gives a complete report even when one project fails', t => {
     const successful = run('--json', 'dos');
     assert.equal(successful.status, 0, successful.stdout + successful.stderr);
     assert.equal(JSON.parse(successful.stdout).pass, 1);
+});
+
+test('nested manifests are reported by path and selectable without scanning unrelated folders', t => {
+    const {root, project, run} = fixture(t);
+    project('benchmarks/active', {status: 0, stdout: 'answer 42'});
+    project('benchmarks/candidates/deferred', {status: 1});
+    const deferred = join(root, 'projects', 'benchmarks/candidates/deferred', 'brickwright-media.json');
+    writeFileSync(deferred, JSON.stringify({
+        program: {tool: 'run-dos'},
+        proofScope: 'unqualified',
+        notes: 'The legacy CPU run still needs qualification.'
+    }));
+    writeFileSync(join(root, 'projects', 'benchmarks/proof-assets.mjs'), 'process.exitCode = 0;\n');
+    mkdirSync(join(root, 'projects', 'benchmarks/active/source'));
+    mkdirSync(join(root, 'projects', 'benchmarks/active/.build'));
+    writeFileSync(join(root, 'projects', 'benchmarks/active/.build/brickwright-media.json'), '{}');
+
+    const result = run('--json');
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    const {projects} = JSON.parse(result.stdout);
+    assert.deepEqual(projects.map(({name, status}) => [name, status]), [
+        ['benchmarks', 'pass'],
+        ['benchmarks/active', 'pass'],
+        ['benchmarks/candidates/deferred', 'skip']
+    ]);
+    assert.equal(projects[0].check, 'archive-integrity');
+    assert.equal(projects[2].detail, 'The legacy CPU run still needs qualification.');
+    assert.equal(run('--json', 'benchmarks/active').status, 0);
+    assert.equal(run('benchmarks/active/source').status, 2);
+    assert.equal(run('benchmarks/../benchmarks/active').status, 2);
 });
