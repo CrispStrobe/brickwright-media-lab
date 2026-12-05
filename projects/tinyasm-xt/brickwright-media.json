@@ -1,0 +1,13 @@
+{
+  "title": "TinyASM on the 8086 XT",
+  "machine": "i8086",
+  "license": "BSD-2-Clause",
+  "program": {"kind": "dos", "variant": "8086"},
+  "proofInputs": ["tinyasm.zip"],
+  "archive": {
+    "file": "tinyasm.zip",
+    "url": "https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.4/devel/tinyasm.zip",
+    "sha256": "7274ad15e3d5d06a4889123640cd947d66bf6cee29138505714ccf099afd4029",
+    "executableSha256": "313b94b0260ef094eb9de7a5b508070ccf301b289f577df8e1eea1024f54bb60"
+  }
+}
