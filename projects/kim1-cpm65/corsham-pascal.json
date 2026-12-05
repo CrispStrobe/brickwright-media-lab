@@ -1,0 +1,18 @@
+{
+  "file": "corsham-pascal.zip",
+  "profile": "corsham",
+  "bytes": 45610,
+  "diskBytes": 512512,
+  "sha256": "34132bf6756f516d3edbcf2aa2855da9ee6bfabaea584d10267b156f087d8ba7",
+  "license": "BSD-2-Clause AND MIT AND Apache-2.0 WITH LLVM-exception",
+  "source": "https://github.com/davidgiven/cpm65/tree/ff7f5f938607195c562e53f0a4558086aab4663a",
+  "receipt": "PASCAL-M-FLOPPY.md",
+  "files": [
+    "CCP.SYS",
+    "BDOS.SYS",
+    "PINT.COM",
+    "PLOAD.COM",
+    "PASC.OBB",
+    "HELLO.PAS"
+  ]
+}

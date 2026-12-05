@@ -12,8 +12,9 @@ and its manifest are in this directory. Brickwright download admission and
 editable Code routing remain open.
 The [floppy replay instructions](README.md#pascal-m-on-corsham-and-k-1013)
 cover pinned publisher media and compact local recipes for Corsham and
-K-1013. The next step for hosted floppy downloads is to rebuild and match
-the two drives' boot tracks and paper tapes from pinned source.
+K-1013. The [floppy receipt](PASCAL-M-FLOPPY.md) records the verified builds
+and the downloadable bundles. Brickwright admission of the two floppy
+downloads remains open.
 
 ## MEDIA-PAS-01 — Prove the available memory and identify the redistributable payload
 

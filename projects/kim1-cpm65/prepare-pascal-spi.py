@@ -8,17 +8,14 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from minimal_disk import (
-    LICENSE_SHA256, LLVM_LICENSE_SHA256, PASCAL_FILES, PASCAL_LICENSE_SHA256,
+    LICENSE_SHA256, PASCAL_FILES, PASCAL_LICENSE_SHA256,
     minimal_disk, verified_bytes, write_new_archive,
 )
+from pascal_media import runtime_notices
 
 
 UPSTREAM_SHA256 = "156090198dfda6b4edd82320c80fa05a543f057f0f267c451e85bbcf041fad7d"
-RUNTIME_NOTICES = {
-    "LLVM-MOS-LICENSE": LLVM_LICENSE_SHA256,
-    "COMPILER-RT-LICENSE": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d",
-    "COMPILER-RT-CREDITS": "a9901f47a089da41e4690682d00ce4cedaa2baf41fedbe79beee366d43ac2461",
-}
+
 
 
 def main():
@@ -40,8 +37,7 @@ def main():
             "PASCAL-M-LICENSE": verified_bytes(args.pascal_license, PASCAL_LICENSE_SHA256),
         }
     if args.distribution_notices:
-        for name, digest in RUNTIME_NOTICES.items():
-            members[name] = verified_bytes(args.distribution_notices / name, digest)
+        members.update(runtime_notices(args.distribution_notices))
         for name in ("PASCAL-M-PREFLIGHT.md", "PASCAL-SPI-SHA256SUMS"):
             members[name] = Path(__file__).with_name(name).read_bytes()
     write_new_archive(args.output, members)
