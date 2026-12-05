@@ -296,13 +296,28 @@ jobs:
           archive="$RUNNER_TEMP/kim1-upstream/kim-1-sdcard.zip"
           tpa="$(node run-native-asm.mjs --stage-source spi-development.zip tpa-probe.asm)"
           test "$(printf '%s' "$tpa" | tr -d '\r\n')" = 30-FF
+          cpm_source=https://raw.githubusercontent.com/davidgiven/cpm65/ff7f5f938607195c562e53f0a4558086aab4663a
+          curl -fLsS "$cpm_source/third_party/pascal-m/LICENSE" -o "$RUNNER_TEMP/PASCAL-M-LICENSE"
+          local_package="$RUNNER_TEMP/pascal-local.zip"
+          python3 prepare-pascal-spi.py "$archive" "$RUNNER_TEMP/kim1-upstream/CPM65-LICENSE" "$RUNNER_TEMP/PASCAL-M-LICENSE" "$local_package"
+          python3 prepare-pascal-spi.py "$archive" "$RUNNER_TEMP/kim1-upstream/CPM65-LICENSE" "$RUNNER_TEMP/PASCAL-M-LICENSE" "$RUNNER_TEMP/pascal-repeat.zip"
+          cmp "$local_package" "$RUNNER_TEMP/pascal-repeat.zip"
+          if python3 prepare-pascal-spi.py "$archive" "$RUNNER_TEMP/PASCAL-M-LICENSE" "$RUNNER_TEMP/PASCAL-M-LICENSE" "$RUNNER_TEMP/pascal-wrong-license.zip" > "$RUNNER_TEMP/pascal-license.log" 2>&1; then
+            exit 1
+          fi
+          grep -q 'Checksum mismatch' "$RUNNER_TEMP/pascal-license.log"
+          test ! -e "$RUNNER_TEMP/pascal-wrong-license.zip"
+          if node run-native-pascal.mjs spi-development.zip > "$RUNNER_TEMP/wrong-pascal-media.log" 2>&1; then
+            exit 1
+          fi
+          grep -q 'archive member checksum mismatch: diskimage.raw' "$RUNNER_TEMP/wrong-pascal-media.log"
           result="$(node run-native-pascal.mjs "$archive")"
           test "$(echo "$result" | xargs)" = 42
           sed 's/6\*7/6*8/' demo.pas > "$RUNNER_TEMP/edited.pas"
           image="$RUNNER_TEMP/pascal.img"
-          result="$(node run-native-pascal.mjs --save-image "$image" "$archive" "$RUNNER_TEMP/edited.pas")"
+          result="$(node run-native-pascal.mjs --save-image "$image" "$local_package" "$RUNNER_TEMP/edited.pas")"
           test "$(echo "$result" | xargs)" = 48
-          result="$(node run-native-pascal.mjs --reopen-image "$image" "$archive")"
+          result="$(node run-native-pascal.mjs --reopen-image "$image" "$local_package")"
           test "$(echo "$result" | xargs)" = 48
           sed 's/6\*7/6+ /' demo.pas > "$RUNNER_TEMP/invalid.pas"
           if node run-native-pascal.mjs --save-image "$RUNNER_TEMP/invalid.img" "$archive" "$RUNNER_TEMP/invalid.pas" > "$RUNNER_TEMP/invalid-pascal.log" 2>&1; then

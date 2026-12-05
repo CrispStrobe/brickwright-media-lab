@@ -37,5 +37,15 @@ The disk recipe copies `HELLO.PAS` from `cpmfs/hello.pas`.
 The original [CP/M-65 BSD-2-Clause notice](https://github.com/davidgiven/cpm65/blob/ff7f5f938607195c562e53f0a4558086aab4663a/LICENSE)
 and [Pascal-M MIT notice](https://github.com/davidgiven/cpm65/blob/ff7f5f938607195c562e53f0a4558086aab4663a/third_party/pascal-m/LICENSE)
 identify the source grants. The upstream release workflow fetches LLVM-MOS
-SDK `latest`. The exact linked SDK build and runtime members still need
-verification before publishing a curated downloadable Pascal archive.
+SDK `latest`. GitHub records the SPI asset upload on 2026-04-05, during
+the [autorelease run for the pinned commit](https://github.com/davidgiven/cpm65/actions/runs/24000092761).
+The run logs have expired. [LLVM-MOS SDK v23.0.0](https://github.com/llvm-mos/llvm-mos-sdk/releases/tag/v23.0.0)
+was published on 2026-03-10, and [v23.0.1](https://github.com/llvm-mos/llvm-mos-sdk/releases/tag/v23.0.1)
+on 2026-04-24. Use v23.0.0 as the first reproduction candidate. The exact
+linked SDK build and runtime members still need verification before
+publishing a curated downloadable Pascal archive.
+
+The local preparation script keeps `CCP.SYS`, `BDOS.SYS`, `PINT.COM`,
+`PASC.OBB`, `PLOAD.COM`, and `HELLO.PAS` at their original SPI allocation
+blocks. The ZIP produced in the local replay was 61,258 bytes. The runner
+checks the raw disk and tape independently of the ZIP compressor.

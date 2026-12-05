@@ -24,20 +24,39 @@ export function writeNewImage(file, bytes) {
     }
 }
 
-export async function openNativeSession({archive, source = null, sourceName, reopenImage, kind, publisherOnly = false}) {
+function readPinnedMedia(archive, kind, allowDevelopment, localMedia) {
     const archivePath = resolve(archive);
     const size = statSync(archivePath).size;
+    const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+    const unpack = (name, maxBuffer = 34 * 1024 * 1024) =>
+        execFileSync('unzip', ['-p', archivePath, name], {maxBuffer});
     const candidates = drives.flatMap(drive => {
         if (kind && drive.kind !== kind) return [];
         const inputs = [drive.original];
-        if (!publisherOnly) inputs.unshift(JSON.parse(readFileSync(media(drive.kind + '-development.json'), 'utf8')));
+        if (allowDevelopment) inputs.unshift(JSON.parse(readFileSync(media(drive.kind + '-development.json'), 'utf8')));
         return inputs.filter(entry => entry.bytes === size).map(entry => ({drive, sha256: entry.sha256}));
     });
-    assert.ok(candidates.length, 'Expected a pinned CP/M-65 development or upstream archive');
-    const sha256 = createHash('sha256').update(readFileSync(archivePath)).digest('hex');
-    const drive = candidates.find(entry => entry.sha256 === sha256)?.drive;
-    assert.ok(drive, 'CP/M-65 archive checksum mismatch');
-    const unpack = name => execFileSync('unzip', ['-p', archivePath, name], {maxBuffer: 34 * 1024 * 1024});
+    if (candidates.length) {
+        const sha256 = hash(readFileSync(archivePath));
+        const drive = candidates.find(entry => entry.sha256 === sha256)?.drive;
+        assert.ok(drive, 'CP/M-65 archive checksum mismatch');
+        return {drive, disk: unpack(drive.disk), tape: unpack(drive.tape)};
+    }
+    assert.ok(localMedia && size <= localMedia.maxArchiveBytes, 'Expected a pinned CP/M-65 archive');
+    const drive = drives.find(entry => entry.kind === kind);
+    const verify = name => {
+        const {bytes, sha256} = localMedia.members[name];
+        const data = unpack(name, bytes);
+        assert.ok(data.length === bytes && hash(data) === sha256, `CP/M-65 archive member checksum mismatch: ${name}`);
+        return data;
+    };
+    return {drive, disk: verify(drive.disk), tape: verify(drive.tape)};
+}
+
+export async function openNativeSession({
+    archive, source = null, sourceName, reopenImage, kind, allowDevelopment = true, localMedia
+}) {
+    const {drive, disk, tape} = readPinnedMedia(archive, kind, allowDevelopment, localMedia);
 
     const board = process.env.BW_BOARD_DIR || fileURLToPath(new URL('../../../bw-board/', import.meta.url));
     const {createKim1Machine, controlKim1Machine, stepKim1Machine} =
@@ -75,7 +94,7 @@ export async function openNativeSession({archive, source = null, sourceName, reo
     const shell = /A>\s*$/;
     const mount = image => control(drive.mount, drive.kind === 'k1013' ? {drive: 0, image} : image);
     control('useBrickwrightRom');
-    mount(unpack(drive.disk));
+    mount(disk);
     if (reopenImage) {
         const original = rawDisk(machine, drive.kind);
         assert.equal(statSync(reopenImage).size, original.length, 'Saved CP/M-65 disk size does not match the drive');
@@ -86,7 +105,7 @@ export async function openNativeSession({archive, source = null, sourceName, reo
     } else if (source !== null) {
         mount(stageSourceDisk(rawDisk(machine, drive.kind), drive.kind, source, sourceName));
     }
-    control('loadProgram', unpack(drive.tape).toString('utf8'));
+    control('loadProgram', tape.toString('utf8'));
     control('setTty', {enabled: true, baud: 300});
     waitFor(/KIM>/, 'KIM-1 monitor', 800_000);
     control('sendTty', '0200 G');

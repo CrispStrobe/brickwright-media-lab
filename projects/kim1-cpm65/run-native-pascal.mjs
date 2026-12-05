@@ -10,14 +10,15 @@ const {positionals: [archive, sourceFile, ...extra], values} = parseArgs({
 });
 const {'save-image': saveImage, 'reopen-image': reopenImage} = values;
 if (!archive || extra.length || saveImage === '' || reopenImage === '' || (reopenImage && (sourceFile || saveImage))) {
-    console.error('Usage: node run-native-pascal.mjs [--save-image output.img] kim-1-sdcard.zip [source.pas]');
-    console.error('       node run-native-pascal.mjs --reopen-image saved.img kim-1-sdcard.zip');
+    console.error('Usage: node run-native-pascal.mjs [--save-image output.img] archive.zip [source.pas]');
+    console.error('       node run-native-pascal.mjs --reopen-image saved.img archive.zip');
     process.exit(2);
 }
 
+const localMedia = JSON.parse(readFileSync(new URL('spi-pascal-local.json', import.meta.url), 'utf8'));
 const source = reopenImage ? null : readFileSync(sourceFile || new URL('demo.pas', import.meta.url), 'utf8');
 const {command, capture} = await openNativeSession({
-    archive, kind: 'spi', publisherOnly: true, source, sourceName: 'DEMO.PAS', reopenImage
+    archive, kind: 'spi', allowDevelopment: false, source, sourceName: 'DEMO.PAS', reopenImage, localMedia
 });
 const shell = /A>\s*$/;
 const listed = (extension, listing) =>

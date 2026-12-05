@@ -168,3 +168,22 @@ each generated object. An invalid expression stops before loading or running
 the program. The local archive stays intact when the runner saves a disk.
 
 [Qualification and payload inventory](PASCAL-M-PREFLIGHT.md).
+
+### Build a compact working ZIP locally
+
+`prepare-pascal-spi.py` takes the original upstream SPI ZIP and the two
+source notices linked in the [qualification receipt](PASCAL-M-PREFLIGHT.md),
+each at the recorded source revision. It verifies all three inputs, keeps
+the SPI boot layout and six guest files, and writes a new ZIP. The runner
+checks the tape and raw disk against [the pinned member digests](spi-pascal-local.json).
+
+```sh
+python3 prepare-pascal-spi.py kim-1-sdcard.zip CPM65-LICENSE PASCAL-M-LICENSE pascal-local.zip
+node run-native-pascal.mjs --save-image saved-pascal.img pascal-local.zip edited.pas
+node run-native-pascal.mjs --reopen-image saved-pascal.img pascal-local.zip
+```
+
+The compact ZIP is for local use with the original publisher's archive.
+It retains the existing publisher executables. The linked LLVM-MOS runtime
+review is still open for redistribution. The raw disk remains 32 MiB to
+match the guest's SPI geometry.
