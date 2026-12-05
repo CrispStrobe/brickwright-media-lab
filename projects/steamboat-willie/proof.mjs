@@ -2,16 +2,14 @@
 import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {buildRom, fromProject, sha256, verified} from './build-rom.mjs';
+import {sha256} from './build-rom.mjs';
+import {prepareMedia} from './package.mjs';
 
 const args = process.argv.slice(2);
 assert.ok(args.length === 0 || (args.length === 1 && args[0] === '--machine-vsync'),
     'Usage: node proof.mjs [--machine-vsync]');
 const machineVsync = args.length === 1;
-const original = verified('steamboat-org.bin');
-const extraBW = verified('steamboat-extra-bw.bin');
-const manifest = JSON.parse(fromProject('brickwright-media.json'));
-const {rom, decoder} = buildRom();
+const {rom, decoder, variants: [original, extraBW]} = prepareMedia();
 assert.ok(process.env.BW_BOARD_DIR, 'Set BW_BOARD_DIR to the pinned Board checkout.');
 const {runMediaBundle} = await import(pathToFileURL(resolve(process.env.BW_BOARD_DIR, 'src/machine-media.js')));
 
@@ -23,15 +21,16 @@ function runResetRom(machine, entry) {
     assert.deepEqual(Buffer.from(machine.mem.subarray(entry, entry + decoder.length)), decoder);
 }
 
-async function boot(sd, connected = true) {
+async function boot({sd, manifest}, connected = true) {
     const machineConfig = {
         ...manifest.machineConfig,
         chips: manifest.machineConfig.chips.map(chip => chip.kind === 'framebuffer' ?
             {...chip, nmi: connected && machineVsync} : chip)
     };
+    const slots = Object.fromEntries(Object.entries(manifest.slots).map(([id, ref]) => [id, ref.url]));
     const {machine, errors, applied} = await runMediaBundle(
-        {machine: manifest.machine, machineConfig, slots: {...manifest.slots, rom: 'steamboat.rom'}},
-        {[manifest.slots['sd-image']]: sd, 'steamboat.rom': rom}
+        {machine: manifest.machine, machineConfig, slots},
+        {[slots['sd-image']]: sd, [slots.rom]: rom}
     );
     assert.deepEqual(errors, []);
     assert.deepEqual(applied.toSorted(), ['rom', 'sd-image']);
