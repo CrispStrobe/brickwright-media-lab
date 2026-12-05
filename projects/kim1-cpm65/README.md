@@ -155,3 +155,84 @@ python3 prepare-spi.py kim-1-sdcard.zip CPM65-LICENSE spi-development.zip --deve
 python3 prepare-floppy.py corsham kim-1-sdshield.zip CPM65-LICENSE corsham-development.zip --development LLVM-MOS-LICENSE
 python3 prepare-floppy.py k1013 kim-1-k1013.zip CPM65-LICENSE k1013-development.zip --development LLVM-MOS-LICENSE
 ```
+
+## Pascal-M on the direct SPI guest
+
+[Download the Pascal-M SPI ZIP](spi-pascal.zip) and check it against
+[the bundle manifest](spi-pascal.json). The archive includes the boot tape,
+the 32 MiB raw SPI disk, source provenance and the CP/M-65, Pascal-M and
+LLVM-MOS runtime notices. It is also compatible with Brickwright's local
+Pascal-M import when that Machines route is installed. It keeps the same
+disk and tape bytes as the compact local recipe.
+
+The pinned original SPI release also contains Pascal-M. The regular
+development ZIPs continue to carry their assembler payloads.
+
+```sh
+./fetch.sh /path/to/archives
+export BW_BOARD_DIR=/path/to/bw-board
+node run-native-asm.mjs --stage-source spi-development.zip tpa-probe.asm
+node run-native-pascal.mjs spi-pascal.zip
+node run-native-pascal.mjs --save-image saved-pascal.img spi-pascal.zip edited.pas
+node run-native-pascal.mjs --reopen-image saved-pascal.img spi-pascal.zip
+```
+
+The memory probe prints `30-FF`. BDOS function 42 returns a transient area
+from `$3000` up to `$FF00` exclusive, or 52,992 bytes. PINT reports
+`BD6F` hexadecimal bytes free after its own overhead. The original Pascal
+example prints 42. Copy [demo.pas](demo.pas) and change `6*7` to `6*8`
+to print 48. The runner requires compiler success and a directory entry for
+each generated object. An invalid expression stops before loading or running
+the program. The local archive stays intact when the runner saves a disk.
+
+[Qualification and payload inventory](PASCAL-M-PREFLIGHT.md).
+
+### Build a compact working ZIP locally
+
+`prepare-pascal-spi.py` takes the original upstream SPI ZIP and the two
+source notices linked in the [qualification receipt](PASCAL-M-PREFLIGHT.md),
+each at the recorded source revision. It verifies all three inputs, keeps
+the SPI boot layout and six guest files, and writes a new ZIP. The runner
+checks the tape and raw disk against [the pinned member digests](spi-pascal-local.json).
+
+```sh
+python3 prepare-pascal-spi.py kim-1-sdcard.zip CPM65-LICENSE PASCAL-M-LICENSE pascal-local.zip
+node run-native-pascal.mjs --save-image saved-pascal.img pascal-local.zip edited.pas
+node run-native-pascal.mjs --reopen-image saved-pascal.img pascal-local.zip
+```
+
+To reproduce the downloadable bundle, put the pinned SDK license,
+compiler-rt license and compiler-rt credits in a directory under the names
+`LLVM-MOS-LICENSE`, `COMPILER-RT-LICENSE` and `COMPILER-RT-CREDITS`.
+The [qualification receipt](PASCAL-M-PREFLIGHT.md) links those exact files.
+
+```sh
+python3 prepare-pascal-spi.py kim-1-sdcard.zip CPM65-LICENSE PASCAL-M-LICENSE rebuilt-pascal.zip \
+  --distribution-notices /path/to/notices
+cmp spi-pascal.zip rebuilt-pascal.zip
+```
+
+### Pascal-M on Corsham and K-1013
+
+Use the original publisher ZIP from `fetch.sh` and select the interface
+with `--drive`. Each publisher ZIP carries the same `PINT.COM`,
+`PASC.OBB`, and `PLOAD.COM` bytes recorded in the
+[direct SPI receipt](PASCAL-M-PREFLIGHT.md). The downloadable compact
+Pascal-M ZIP is for direct SPI.
+
+| Drive | Publisher ZIP | Usable guest memory | Free bytes reported by PINT | Free disk space before staging |
+| --- | --- | ---: | ---: | ---: |
+| `corsham` | `kim-1-sdshield.zip` | 52,992 bytes | 48,495 | 28 KiB |
+| `k1013` | `kim-1-k1013.zip` | 52,736 bytes | 48,239 | 24 KiB |
+
+The BDOS probe reported `30-FF` on Corsham and `30-FE` on K-1013,
+where the second page is the exclusive end. The drives use distinct
+boot tracks. A saved disk must be reopened with its original interface and
+its matching publisher ZIP. Both interfaces export a 512,512-byte raw disk,
+including K-1013, whose publisher ZIP contains an IMD image.
+
+```sh
+node run-native-pascal.mjs --drive corsham kim-1-sdshield.zip
+node run-native-pascal.mjs --drive k1013 --save-image edited-k1013.img kim-1-k1013.zip edited.pas
+node run-native-pascal.mjs --drive k1013 --reopen-image edited-k1013.img kim-1-k1013.zip
+```
