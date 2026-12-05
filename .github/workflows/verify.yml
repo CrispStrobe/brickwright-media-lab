@@ -309,6 +309,33 @@ jobs:
           python3 prepare-pascal-spi.py "$archive" "$RUNNER_TEMP/kim1-upstream/CPM65-LICENSE" "$RUNNER_TEMP/PASCAL-M-LICENSE" "$local_package"
           python3 prepare-pascal-spi.py "$archive" "$RUNNER_TEMP/kim1-upstream/CPM65-LICENSE" "$RUNNER_TEMP/PASCAL-M-LICENSE" "$RUNNER_TEMP/pascal-repeat.zip"
           cmp "$local_package" "$RUNNER_TEMP/pascal-repeat.zip"
+          llvm_source=https://raw.githubusercontent.com/llvm-mos/llvm-mos/7d28431a7a8967830045a2e96aa0d4617564d0fd
+          notices="$RUNNER_TEMP/pascal-notices"
+          mkdir "$notices"
+          cp "$RUNNER_TEMP/kim1-upstream/LLVM-MOS-LICENSE" "$notices/"
+          curl -fLsS "$llvm_source/compiler-rt/LICENSE.TXT" -o "$notices/COMPILER-RT-LICENSE"
+          curl -fLsS "$llvm_source/compiler-rt/CREDITS.TXT" -o "$notices/COMPILER-RT-CREDITS"
+          distribution="$RUNNER_TEMP/spi-pascal.zip"
+          python3 prepare-pascal-spi.py "$archive" "$RUNNER_TEMP/kim1-upstream/CPM65-LICENSE" \
+            "$RUNNER_TEMP/PASCAL-M-LICENSE" "$distribution" --distribution-notices "$notices"
+          cmp spi-pascal.zip "$distribution"
+          printf '\n' >> "$notices/COMPILER-RT-CREDITS"
+          if python3 prepare-pascal-spi.py "$archive" "$RUNNER_TEMP/kim1-upstream/CPM65-LICENSE" \
+            "$RUNNER_TEMP/PASCAL-M-LICENSE" "$RUNNER_TEMP/pascal-wrong-runtime.zip" --distribution-notices "$notices" > "$RUNNER_TEMP/pascal-runtime.log" 2>&1; then
+            exit 1
+          fi
+          grep -q 'Checksum mismatch.*COMPILER-RT-CREDITS' "$RUNNER_TEMP/pascal-runtime.log"
+          test ! -e "$RUNNER_TEMP/pascal-wrong-runtime.zip"
+          python3 - <<'PYVALIDATE'
+          from hashlib import sha256
+          import json
+          from pathlib import Path
+
+          manifest = json.loads(Path("spi-pascal.json").read_text())
+          archive_bytes = Path(manifest["file"]).read_bytes()
+          assert len(archive_bytes) == manifest["bytes"], "Pascal-M archive size"
+          assert sha256(archive_bytes).hexdigest() == manifest["sha256"], "Pascal-M archive digest"
+          PYVALIDATE
           if python3 prepare-pascal-spi.py "$archive" "$RUNNER_TEMP/PASCAL-M-LICENSE" "$RUNNER_TEMP/PASCAL-M-LICENSE" "$RUNNER_TEMP/pascal-wrong-license.zip" > "$RUNNER_TEMP/pascal-license.log" 2>&1; then
             exit 1
           fi
@@ -322,9 +349,9 @@ jobs:
           test "$(echo "$result" | xargs)" = 42
           sed 's/6\*7/6*8/' demo.pas > "$RUNNER_TEMP/edited.pas"
           image="$RUNNER_TEMP/pascal.img"
-          result="$(node run-native-pascal.mjs --save-image "$image" "$local_package" "$RUNNER_TEMP/edited.pas")"
+          result="$(node run-native-pascal.mjs --save-image "$image" spi-pascal.zip "$RUNNER_TEMP/edited.pas")"
           test "$(echo "$result" | xargs)" = 48
-          result="$(node run-native-pascal.mjs --reopen-image "$image" "$local_package")"
+          result="$(node run-native-pascal.mjs --reopen-image "$image" spi-pascal.zip)"
           test "$(echo "$result" | xargs)" = 48
           sed 's/6\*7/6+ /' demo.pas > "$RUNNER_TEMP/invalid.pas"
           if node run-native-pascal.mjs --save-image "$RUNNER_TEMP/invalid.img" "$archive" "$RUNNER_TEMP/invalid.pas" > "$RUNNER_TEMP/invalid-pascal.log" 2>&1; then

@@ -7,8 +7,9 @@ owns Machines, Controller, editable-source routing and admission of an immutable
 Read the local [README](README.md) and [pinned CP/M-65 tree](https://github.com/davidgiven/cpm65/tree/ff7f5f938607195c562e53f0a4558086aab4663a).
 Direct SPI has a memory probe, a user-local compact disk recipe and a guest
 compile/save/reopen replay. The [qualification receipt](PASCAL-M-PREFLIGHT.md)
-records the source rebuild and runtime notices. The optional downloadable
-bundle, its Brickwright admission and editable Code routing remain open.
+records the source rebuild and runtime notices. The downloadable bundle
+and its manifest are in this directory. Brickwright download admission and
+editable Code routing remain open.
 The other drives still need their own Pascal-M replays.
 
 ## MEDIA-PAS-01 — Prove the available memory and identify the redistributable payload

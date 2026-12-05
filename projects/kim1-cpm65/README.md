@@ -146,17 +146,23 @@ python3 prepare-floppy.py k1013 kim-1-k1013.zip CPM65-LICENSE k1013-development.
 
 ## Pascal-M on the direct SPI guest
 
-The original SPI release already contains Pascal-M. Fetch the exact upstream
-ZIP with `fetch.sh` and pass that local archive in. The trimmed development
-ZIPs keep their existing assembler-only payloads.
+[Download the Pascal-M SPI ZIP](spi-pascal.zip) and check it against
+[the bundle manifest](spi-pascal.json). The archive includes the boot tape,
+the 32 MiB raw SPI disk, source provenance and the CP/M-65, Pascal-M and
+LLVM-MOS runtime notices. It is also compatible with Brickwright's local
+Pascal-M import when that Machines route is installed. It keeps the same
+disk and tape bytes as the compact local recipe.
+
+The pinned original SPI release also contains Pascal-M. The regular
+development ZIPs continue to carry their assembler payloads.
 
 ```sh
 ./fetch.sh /path/to/archives
 export BW_BOARD_DIR=/path/to/bw-board
 node run-native-asm.mjs --stage-source spi-development.zip tpa-probe.asm
-node run-native-pascal.mjs /path/to/archives/kim-1-sdcard.zip
-node run-native-pascal.mjs --save-image saved-pascal.img /path/to/archives/kim-1-sdcard.zip edited.pas
-node run-native-pascal.mjs --reopen-image saved-pascal.img /path/to/archives/kim-1-sdcard.zip
+node run-native-pascal.mjs spi-pascal.zip
+node run-native-pascal.mjs --save-image saved-pascal.img spi-pascal.zip edited.pas
+node run-native-pascal.mjs --reopen-image saved-pascal.img spi-pascal.zip
 ```
 
 The memory probe prints `30-FF`. BDOS function 42 returns a transient area
@@ -183,8 +189,13 @@ node run-native-pascal.mjs --save-image saved-pascal.img pascal-local.zip edited
 node run-native-pascal.mjs --reopen-image saved-pascal.img pascal-local.zip
 ```
 
-The compact ZIP is for local use with the original publisher's archive.
-It retains the existing publisher executables. The source rebuild and runtime notices are recorded in the qualification
-receipt. The local ZIP recipe and the source rebuild each leave publication
-of a distributable package to a separate step. The raw disk remains 32 MiB to
-match the guest's SPI geometry.
+To reproduce the downloadable bundle, put the pinned SDK license,
+compiler-rt license and compiler-rt credits in a directory under the names
+`LLVM-MOS-LICENSE`, `COMPILER-RT-LICENSE` and `COMPILER-RT-CREDITS`.
+The [qualification receipt](PASCAL-M-PREFLIGHT.md) links those exact files.
+
+```sh
+python3 prepare-pascal-spi.py kim-1-sdcard.zip CPM65-LICENSE PASCAL-M-LICENSE rebuilt-pascal.zip \
+  --distribution-notices /path/to/notices
+cmp spi-pascal.zip rebuilt-pascal.zip
+```

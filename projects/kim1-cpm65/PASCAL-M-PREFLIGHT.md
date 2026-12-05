@@ -96,7 +96,11 @@ the CP/M-65 and Pascal-M notices linked above, the
 (SHA-256 `39ea21bdf141321ce1cd7dc259236bc3e80ae7448edc3899d1e96094bd262e50`),
 and the [compiler-rt notice](https://github.com/llvm-mos/llvm-mos/blob/7d28431a7a8967830045a2e96aa0d4617564d0fd/compiler-rt/LICENSE.TXT)
 (SHA-256 `1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d`).
-Preparing and validating that distributable bundle is a separate step.
+The bundle includes that notice's
+[compiler-rt credits](https://github.com/llvm-mos/llvm-mos/blob/7d28431a7a8967830045a2e96aa0d4617564d0fd/compiler-rt/CREDITS.TXT)
+(SHA-256 `a9901f47a089da41e4690682d00ce4cedaa2baf41fedbe79beee366d43ac2461`).
+The six files' remaining allocation bytes are zero-filled. The boot region
+after the 1,522-byte BIOS contains only `$E5` padding.
 
 The local preparation script keeps `CCP.SYS`, `BDOS.SYS`, `PINT.COM`,
 `PASC.OBB`, `PLOAD.COM`, and `HELLO.PAS` at their original SPI allocation
