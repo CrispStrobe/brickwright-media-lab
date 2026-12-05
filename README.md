@@ -58,7 +58,9 @@ output then shows only in the Debug instrument). The CLI ignores the field. See
 For the x86 CLI, GUI, disk formats and debugger limits, use the [board user paths](https://github.com/CrispStrobe/bw-board/blob/master/docs/X86-USER-PATHS.md) and [Lite user paths](https://github.com/CrispStrobe/brickwright-lite/blob/main/docs/X86-USER-PATHS.md). Project manifests and fetched files do not establish installed-app qualification, automatic DOSBox ZIP extraction or ISO/CD support. Each project's proof and stated limits remain separate.
 
 To run the CLI checks for specific projects, repeat `--project` with their
-directory names. Add `--fetch` to download missing pinned assets.
+directory names. Add `--fetch` to download missing pinned assets. The verifier
+checks local inputs declared as filenames, `file` descriptors or relative
+`url` descriptors before it starts a proof.
 
 ```sh
 BW_BOARD_DIR=/path/to/bw-board node scripts/ci-verify.mjs --fetch --project f83 --project volksforth

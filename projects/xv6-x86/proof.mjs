@@ -4,7 +4,7 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {pathToFileURL} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
 
 export const lessonCommand = 'echo xv6-data > first; ln first second; rm first; cat second; rm second';
@@ -16,6 +16,18 @@ const writeExercise = {
 };
 const reopenExercise = {command: 'cat bwstate', expected: '\nxv6-saved\n$ '};
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+const publishedDir = fileURLToPath(new URL('media', import.meta.url));
+
+function verifyPublishedDisks() {
+    const {slots} = JSON.parse(readFileSync(new URL('brickwright-media.json', import.meta.url)));
+    for (const [slot, filename] of [['hdd', 'xv6.img'], ['filesystem', 'fs.img']]) {
+        const expected = slots[slot];
+        assert.equal(expected.url, `media/${filename}`, `published ${slot} path`);
+        const bytes = readFileSync(resolve(publishedDir, filename));
+        assert.equal(bytes.length, expected.bytes, `published ${slot} size`);
+        assert.equal(sha256(bytes), expected.sha256, `published ${slot} SHA-256`);
+    }
+}
 
 export function pipeExercise(value) {
     assert.match(value, /^(0|[1-9][0-9]{0,2})$/, '--pipe expects a decimal byte from 0 to 255');
@@ -84,16 +96,12 @@ function main() {
     });
     const save = values['save-reopen'];
     const exercise = values.pipe === undefined ? hardLinkExercise : pipeExercise(values.pipe);
-    const imageDir = positionals[0] ?? process.env.XV6_DISKS;
-    if (!positionals.length && values.pipe === undefined && save === undefined && !imageDir) {
-        console.log('SKIP: xv6 disks are not built; run build.sh and pass its output directory');
-        process.exitCode = 2;
-        return;
-    }
-    assert.ok(process.env.BW_BOARD_DIR && imageDir && positionals.length <= 1,
-        'Usage: BW_BOARD_DIR=/path/to/bw-board node proof.mjs /path/to/disks [--pipe BYTE | --save-reopen FILE]');
+    const imageDir = resolve(positionals[0] ?? (process.env.XV6_DISKS || publishedDir));
+    assert.ok(process.env.BW_BOARD_DIR && positionals.length <= 1,
+        'Usage: BW_BOARD_DIR=/path/to/bw-board node proof.mjs [disks-directory] [--pipe BYTE | --save-reopen FILE]');
     assert.ok(save === undefined || (save && values.pipe === undefined),
         '--save-reopen requires an output file and cannot be combined with --pipe');
+    if (imageDir === publishedDir) verifyPublishedDisks();
     const options = {cwd: resolve(process.env.BW_BOARD_DIR), imageDir, exercise};
     const receipt = save ? saveAndReopen(options, resolve(save)) : runExercise(options);
     console.log(JSON.stringify(receipt, null, 2));

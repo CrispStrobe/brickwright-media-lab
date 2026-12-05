@@ -67,9 +67,21 @@ const skip = (name, detail) => record(name, 'skip', detail);
 // Check that every needle appears in the transcript; return the first miss or null.
 const firstMiss = (text, needles) => needles.find((w) => !text.includes(w)) ?? null;
 
-// Filenames a project needs present before it can run: its slot values (and each
-// programs[] entry's slots), each a bare filename or a {file, ...} descriptor.
-const slotFile = slot => typeof slot === 'string' ? slot : slot?.file;
+// An explicit local file wins when the descriptor also names its publisher URL.
+const projectBase = new URL('https://media-lab.invalid/project/');
+function slotFile(slot) {
+    if (typeof slot === 'string') return slot;
+    if (slot?.file) return slot.file;
+    if (typeof slot?.url !== 'string' || !slot.url) return undefined;
+    const url = new URL(slot.url, projectBase);
+    if (url.origin !== projectBase.origin) return undefined;
+    const relative = decodeURIComponent(url.pathname.slice(projectBase.pathname.length));
+    if (!url.pathname.startsWith(projectBase.pathname) ||
+        relative.includes('\\') || relative.split('/').some(part => !part || part === '.' || part === '..')) {
+        throw new Error(`Invalid project-relative slot URL: ${slot.url}`);
+    }
+    return relative;
+}
 
 function slotFiles(manifest) {
     const names = [];
@@ -119,7 +131,9 @@ function runDos(name, dir, manifest) {
             fail(name, `unit ${unitIdx}: requires a supported outcome and nonempty transcript checks`);
             return;
         }
-        const artifact = slotFile(slots.exe || slots.com);
+        let artifact;
+        try { artifact = slotFile(slots.exe || slots.com); }
+        catch (error) { fail(name, `unit ${unitIdx}: ${error.message}`); return; }
         if (!artifact) { fail(name, `unit ${unitIdx}: no exe/com slot`); return; }
         const artifactPath = join(dir, artifact);
         if (!existsSync(artifactPath)) {
@@ -200,7 +214,9 @@ for (const name of projectDirs) {
                 fail(name, 'proofInputs must contain project-local filenames');
                 continue;
             }
-            const inputs = new Set([...slotFiles(manifest), ...proofInputs]);
+            let inputs;
+            try { inputs = new Set([...slotFiles(manifest), ...proofInputs]); }
+            catch (error) { fail(name, error.message); continue; }
             const missing = [...inputs].filter(file => !existsSync(join(dir, file)));
             if (missing.length) {
                 if (FETCH && existsSync(join(dir, 'fetch.sh'))) {

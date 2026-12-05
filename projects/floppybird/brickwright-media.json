@@ -9,6 +9,7 @@
   "boot": true,
   "slots": {
     "floppy": {
+      "file": "floppybird.img",
       "url": "https://raw.githubusercontent.com/icebreaker/floppybird/5c8f3d1fd6e5d8243240d49428bfad36ba95b909/build/iso/floppybird.img",
       "sha256": "5db1b469e25e9eda7b8c0f666d6b655bab083c85618a9453ee72f1201cca840f",
       "bytes": 1474560,
