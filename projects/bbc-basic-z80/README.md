@@ -37,6 +37,35 @@ BW_BOARD_DIR=/path/to/bw-board node projects/bbc-basic-z80/proof-vdp.mjs
 Use [bw-board 0daa6e54](https://github.com/CrispStrobe/bw-board/tree/0daa6e54de3c6007f772acfdabf2e8addbaafcd4)
 for the qualified CP/M BIOS and TMS9918A profile.
 
+### Save and reopen a program
+
+In the BBC BASIC prompt, enter these lines one at a time:
+
+```basic
+10 FOR I=1 TO 3
+20 PRINT "DISK";I
+30 NEXT I
+20 PRINT "SAVED";I
+SAVE "BWPROOF.BAS"
+```
+
+The second line 20 replaces the first. The proof exports the resulting
+CP/M disk to a new file, opens that file in a second process, boots a fresh
+machine, and checks `DIR`, `LOAD`, `LIST`, and `RUN`. The output is
+`SAVED1`, `SAVED2`, and `SAVED3`. It also checks that `LOAD` fails
+on the original disk.
+
+```sh
+export BW_BOARD_DIR=/path/to/bw-board
+node projects/bbc-basic-z80/proof-vdp.mjs --export bwproof.cpm
+node projects/bbc-basic-z80/proof-vdp.mjs --reopen bwproof.cpm
+```
+
+`--export` writes a 256,256-byte CP/M disk image and refuses to overwrite an
+existing file. The BBC BASIC program is saved in its tokenized form. The
+disk export and reopen procedure uses the CLI proof; a matching Controller
+file workflow remains open.
+
 ## Run with the BDOS console shim
 
 The standalone `.COM` lesson loads at `0x0100` and uses the Z80

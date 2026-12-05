@@ -176,11 +176,13 @@ jobs:
         env:
           BW_BOARD_DIR: ${{ github.workspace }}/bw-board
 
-      - name: Run BBC BASIC on CP/M and check the TMS9918A output
+      - name: Check BBC BASIC video and reopen an edited CP/M disk
         working-directory: media-lab
         env:
           BW_BOARD_DIR: ${{ github.workspace }}/bw-board
-        run: node projects/bbc-basic-z80/proof-vdp.mjs
+        run: |
+          node projects/bbc-basic-z80/proof-vdp.mjs --export "$RUNNER_TEMP/bbc-basic-vdp.cpm"
+          node projects/bbc-basic-z80/proof-vdp.mjs --reopen "$RUNNER_TEMP/bbc-basic-vdp.cpm"
 
       - name: Verify the native xv6 pipe program
         working-directory: media-lab/projects/xv6-x86
