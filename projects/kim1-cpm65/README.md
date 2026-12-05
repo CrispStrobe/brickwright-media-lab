@@ -143,3 +143,28 @@ python3 prepare-spi.py kim-1-sdcard.zip CPM65-LICENSE spi-development.zip --deve
 python3 prepare-floppy.py corsham kim-1-sdshield.zip CPM65-LICENSE corsham-development.zip --development LLVM-MOS-LICENSE
 python3 prepare-floppy.py k1013 kim-1-k1013.zip CPM65-LICENSE k1013-development.zip --development LLVM-MOS-LICENSE
 ```
+
+## Pascal-M on the direct SPI guest
+
+The original SPI release already contains Pascal-M. Fetch the exact upstream
+ZIP with `fetch.sh` and pass that local archive in. The trimmed development
+ZIPs keep their existing assembler-only payloads.
+
+```sh
+./fetch.sh /path/to/archives
+export BW_BOARD_DIR=/path/to/bw-board
+node run-native-asm.mjs --stage-source spi-development.zip tpa-probe.asm
+node run-native-pascal.mjs /path/to/archives/kim-1-sdcard.zip
+node run-native-pascal.mjs --save-image saved-pascal.img /path/to/archives/kim-1-sdcard.zip edited.pas
+node run-native-pascal.mjs --reopen-image saved-pascal.img /path/to/archives/kim-1-sdcard.zip
+```
+
+The memory probe prints `30-FF`. BDOS function 42 returns a transient area
+from `$3000` up to `$FF00` exclusive, or 52,992 bytes. PINT reports
+`BD6F` hexadecimal bytes free after its own overhead. The original Pascal
+example prints 42. Copy [demo.pas](demo.pas) and change `6*7` to `6*8`
+to print 48. The runner requires compiler success and a directory entry for
+each generated object. An invalid expression stops before loading or running
+the program. The local archive stays intact when the runner saves a disk.
+
+[Qualification and payload inventory](PASCAL-M-PREFLIGHT.md).

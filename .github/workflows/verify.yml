@@ -287,3 +287,26 @@ jobs:
           grep -q 'boot track does not match the drive' "$RUNNER_TEMP/wrong-drive.log"
           result="$(node run-native-asm.mjs "$upstream/kim-1-sdshield.zip")"
           test "$result" = X
+
+      - name: Measure SPI application memory and replay native Pascal-M
+        working-directory: media-lab/projects/kim1-cpm65
+        env:
+          BW_BOARD_DIR: ${{ github.workspace }}/bw-board
+        run: |
+          archive="$RUNNER_TEMP/kim1-upstream/kim-1-sdcard.zip"
+          tpa="$(node run-native-asm.mjs --stage-source spi-development.zip tpa-probe.asm)"
+          test "$(printf '%s' "$tpa" | tr -d '\r\n')" = 30-FF
+          result="$(node run-native-pascal.mjs "$archive")"
+          test "$(echo "$result" | xargs)" = 42
+          sed 's/6\*7/6*8/' demo.pas > "$RUNNER_TEMP/edited.pas"
+          image="$RUNNER_TEMP/pascal.img"
+          result="$(node run-native-pascal.mjs --save-image "$image" "$archive" "$RUNNER_TEMP/edited.pas")"
+          test "$(echo "$result" | xargs)" = 48
+          result="$(node run-native-pascal.mjs --reopen-image "$image" "$archive")"
+          test "$(echo "$result" | xargs)" = 48
+          sed 's/6\*7/6+ /' demo.pas > "$RUNNER_TEMP/invalid.pas"
+          if node run-native-pascal.mjs --save-image "$RUNNER_TEMP/invalid.img" "$archive" "$RUNNER_TEMP/invalid.pas" > "$RUNNER_TEMP/invalid-pascal.log" 2>&1; then
+            exit 1
+          fi
+          grep -q 'Syntax: ill-formed expr' "$RUNNER_TEMP/invalid-pascal.log"
+          test ! -e "$RUNNER_TEMP/invalid.img"
