@@ -1,0 +1,8 @@
+crt0.o
+crtbegin.o
+crtend.o
+crti.o
+crtn.o
+libg.a(libc_a-setjmp.o)
+libg.a(libc_a-strlen-stub.o)
+libgcc.a(_dvmd_tls.o)

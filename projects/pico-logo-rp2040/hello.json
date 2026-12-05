@@ -1,0 +1,18 @@
+{
+  "title": "Pico Logo · Hello",
+  "machine": "rp2040js",
+  "executionMode": "functional",
+  "boot": true,
+  "license": "MIT AND BSD-3-Clause AND LicenseRef-Arm-GNU-Runtime",
+  "program": {
+    "kind": "uf2",
+    "console": "uart0"
+  },
+  "slots": {
+    "flash": {
+      "url": "hello.uf2",
+      "sha256": "01d393c4a20be8830b73c7d2a94b10facc8e039d26c2c3f7ff1eaa2212e8167c",
+      "bytes": 36864
+    }
+  }
+}

@@ -41,6 +41,11 @@ manifest files with the pinned tools. Seven emulator tests passed against
 
 ## Import into Machines
 
+The firmware publication includes [Hello](hello.json) and [Parcel](parcel.json)
+with firmware checksums. Copy the raw URL of either manifest into Machines, or
+use the locally generated files below. [Linked-runtime notices](NOTICES.md)
+record the source for this publication.
+
 Paste the contents of `hello/brickwright-local.json` or
 `parcel/brickwright-local.json` into **Machines → Import** for a local import.
 Each file embeds its firmware and checksum. To share the build over HTTP, serve
@@ -60,9 +65,8 @@ editable Code profile have separate qualification work.
 
 [CrispLogo and its examples][logo] are MIT-licensed. [Pico SDK][sdk] is
 BSD-3-Clause and the Arm GNU toolchain contributes its linked runtime libraries.
-This project publishes the recipe and builds firmware locally. A downloadable
-firmware release needs the linked-runtime notice inventory and an immutable
-artifact record.
+The separate firmware publication carries the reviewed UF2 files and
+[linked-runtime notices](NOTICES.md). Brickwright downloads the media at launch.
 
 [logo]: https://github.com/CrispStrobe/pico-logo/tree/8145b881791bbd1aec135d2a952a588e6a6f513d
 [sdk]: https://github.com/raspberrypi/pico-sdk/tree/a1438dff1d38bd9c65dbd693f0e5db4b9ae91779

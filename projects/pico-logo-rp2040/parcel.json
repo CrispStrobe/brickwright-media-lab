@@ -1,0 +1,18 @@
+{
+  "title": "Pico Logo · Parcel",
+  "machine": "rp2040js",
+  "executionMode": "functional",
+  "boot": true,
+  "license": "MIT AND BSD-3-Clause AND LicenseRef-Arm-GNU-Runtime",
+  "program": {
+    "kind": "uf2",
+    "console": "uart0"
+  },
+  "slots": {
+    "flash": {
+      "url": "parcel.uf2",
+      "sha256": "315b9d68aca4b1334ee21bd9616e19a63d00deb136fb08fddb586b13fe2f62a4",
+      "bytes": 108032
+    }
+  }
+}
