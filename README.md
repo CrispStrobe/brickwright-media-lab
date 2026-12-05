@@ -98,6 +98,7 @@ For the next learner-facing activities and their priorities, start with
 | [ACE KIM](projects/ace-kim) | 65C02 + KC keypad + 16×2 LCD | MIT firmware, verified boot and keypad editing |
 | [KIM-1 expansion demos](projects/kim1-expansion-demos) | KIM-4 + K-1008 + programmable memory | Original paper tapes, map and sector image |
 | [CP/M-65 on KIM-1](projects/kim1-cpm65) | SPI SD, Corsham DSK or K-1013 IMD | Verified upstream downloads and real boot to the CP/M prompt |
+| [Pascal-M on CP/M-65](projects/kim1-cpm65#pascal-m-on-the-direct-spi-guest) | KIM-1 direct SPI SD | [Downloadable toolchain and example](projects/kim1-cpm65/spi-pascal.zip) with guest compile, run and saved disk replay |
 | [Programmable memory card](projects/kim1-memory-card) | Physical KIM-1 Pico card | Pinned firmware and memcfg source |
 | [Corsham xKIM](projects/kim1-xkim) | KIM-1 expansion ROM | Pinned GPLv3 source |
 | elks | i8086 / PCXT8086 (BIOS + µPD765 + 8237 + 8259) | **Interactive Unix** — boots to a shell; steered by keyboard (`scripts/elks-shell.mjs`), programmed in-OS via bundled ELKS BASIC (MIT). Boot verified by `scripts/elks-media-proof.mjs` |
