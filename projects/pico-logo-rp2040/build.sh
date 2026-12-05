@@ -60,7 +60,7 @@ for (const [id, title] of [['hello', 'Pico Logo · Hello'], ['parcel', 'Pico Log
     const bytes = readFileSync(join(dir, url));
     const sha256 = createHash('sha256').update(bytes).digest('hex');
     const manifest = {title, machine: 'rp2040js', executionMode: 'functional', boot: true,
-        slots: {flash: {url, sha256}}};
+        program: {kind: 'uf2', console: 'uart0', lineEnding: 'lf'}, slots: {flash: {url, sha256}}};
     writeFileSync(join(dir, 'brickwright-media.json'), JSON.stringify(manifest, null, 2) + '\n');
     manifest.slots.flash.url = `data:application/octet-stream;base64,${bytes.toString('base64')}`;
     writeFileSync(join(dir, 'brickwright-local.json'), JSON.stringify(manifest, null, 2) + '\n');

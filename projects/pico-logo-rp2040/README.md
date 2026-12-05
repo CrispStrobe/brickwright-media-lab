@@ -8,9 +8,9 @@ application runs once per reset.
 
 ## Download
 
-Import [Hello](https://raw.githubusercontent.com/CrispStrobe/brickwright-media-lab/bae864d590e2eced4c274396365dca9ef1a3c725/projects/pico-logo-rp2040/hello.json) or [Parcel](https://raw.githubusercontent.com/CrispStrobe/brickwright-media-lab/bae864d590e2eced4c274396365dca9ef1a3c725/projects/pico-logo-rp2040/parcel.json) into Machines.
+Import [Hello](https://raw.githubusercontent.com/CrispStrobe/brickwright-media-lab/fa14267f8edbcad94b30d14cbf3aed9907ccebc4/projects/pico-logo-rp2040/hello.json) or [Parcel](https://raw.githubusercontent.com/CrispStrobe/brickwright-media-lab/fa14267f8edbcad94b30d14cbf3aed9907ccebc4/projects/pico-logo-rp2040/parcel.json) into Machines.
 The manifests pin the downloadable UF2 files by SHA-256. The separate
-[firmware publication](https://github.com/CrispStrobe/brickwright-media-lab/tree/bae864d590e2eced4c274396365dca9ef1a3c725/projects/pico-logo-rp2040)
+[firmware publication](https://github.com/CrispStrobe/brickwright-media-lab/tree/fa14267f8edbcad94b30d14cbf3aed9907ccebc4/projects/pico-logo-rp2040)
 includes the complete recipe and linked-runtime notices.
 
 ## Build and verify
@@ -67,7 +67,7 @@ editable Code profile have separate qualification work.
 
 [CrispLogo and its examples][logo] are MIT-licensed. [Pico SDK][sdk] is
 BSD-3-Clause and the Arm GNU toolchain contributes its linked runtime libraries.
-The [media publication](https://github.com/CrispStrobe/brickwright-media-lab/blob/bae864d590e2eced4c274396365dca9ef1a3c725/projects/pico-logo-rp2040/NOTICES.md) records the linked inputs and their notices.
+The [media publication](https://github.com/CrispStrobe/brickwright-media-lab/blob/fa14267f8edbcad94b30d14cbf3aed9907ccebc4/projects/pico-logo-rp2040/NOTICES.md) records the linked inputs and their notices.
 
 [logo]: https://github.com/CrispStrobe/pico-logo/tree/8145b881791bbd1aec135d2a952a588e6a6f513d
 [sdk]: https://github.com/raspberrypi/pico-sdk/tree/a1438dff1d38bd9c65dbd693f0e5db4b9ae91779
