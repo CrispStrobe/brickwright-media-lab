@@ -219,3 +219,23 @@ test('nested manifests are reported by path and selectable without scanning unre
     assert.equal(run('benchmarks/active/source').status, 2);
     assert.equal(run('benchmarks/../benchmarks/active').status, 2);
 });
+
+test('a nested proof runs offline while its parent requires publisher media', t => {
+    const {root, run} = fixture(t);
+    const parent = join(root, 'projects', 'machine');
+    const nested = join(parent, 'minimal');
+    mkdirSync(nested, {recursive: true});
+    writeFileSync(join(parent, 'brickwright-media.json'), JSON.stringify({slots: {disk: 'publisher.img'}}));
+    writeFileSync(join(parent, 'proof.mjs'), 'process.exitCode = 1;\n');
+    writeFileSync(join(nested, 'proof.mjs'), 'process.exitCode = 0;\n');
+
+    const result = run('--json');
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    const {projects} = JSON.parse(result.stdout);
+    assert.deepEqual(projects.map(({name, status, check}) => [name, status, check]), [
+        ['machine', 'skip', undefined], ['machine/minimal', 'pass', 'proof']
+    ]);
+    const selected = run('--json', 'machine/minimal');
+    assert.equal(selected.status, 0, selected.stdout + selected.stderr);
+    assert.deepEqual(JSON.parse(selected.stdout).projects.map(({name}) => name), ['machine/minimal']);
+});
