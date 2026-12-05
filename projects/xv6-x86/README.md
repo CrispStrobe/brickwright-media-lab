@@ -27,12 +27,14 @@ The reviewed package includes [the boot disk](media/xv6.img),
 [the filesystem disk](media/fs.img), [kernel symbols](media/kernel),
 [checksums](media/SHA256SUMS) and [the upstream MIT license](media/LICENSE).
 Use the disks as a pair on the 4 MiB extended x86 profile. COM1 carries the
-interactive shell. The kernel ELF provides symbols for the CLI proof.
+interactive shell. The kernel ELF provides symbols for the CLI proof. With no disk directory
+argument or `XV6_DISKS` override, the proof checks the two published images
+against the manifest and boots them.
 
 ```sh
 (cd media && shasum -a 256 --check SHA256SUMS)
-node proof.mjs media
-node proof.mjs media --pipe 42
+node proof.mjs
+node proof.mjs --pipe 42
 ```
 
 The packaged bytes were built with `./build.sh --program pipe.c` from the exact
