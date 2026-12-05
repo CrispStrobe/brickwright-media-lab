@@ -43,6 +43,20 @@ reopening the database on a fresh connection:
 node projects/sqlite-dos/proof.mjs
 ```
 
+## Headless FreeDOS transaction check
+
+From the Media Lab root, use Node.js 22.13 or later, unzip, and the Board
+checkout used by Media Lab CI.
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node projects/sqlite-dos/proof-dos.mjs
+```
+
+The check seeds a database in host SQLite and attaches it on the guest
+floppy. It runs both transaction worksheets in a single FreeDOS SQLite
+session, closes the database, and reads it back from the guest disk. A
+fresh host connection checks the total, index, and database integrity.
+
 ## Package pins
 
 - [FreeDOS 1.4 Floppy Edition](https://download.freedos.org/1.4/FD14-FloppyEdition.zip).
