@@ -1,0 +1,13 @@
+{
+  "title": "MicroWeb 2.1 offline atlas on FreeDOS XT",
+  "machine": "i8086",
+  "proofInputs": ["MicroWeb.zip"],
+  "archive": {
+    "file": "MicroWeb.zip",
+    "url": "https://github.com/jhhoward/MicroWeb/releases/download/v2.1/MicroWeb.zip",
+    "bytes": 158469,
+    "sha256": "fd0b48540b447e3d1399f9af478c5ee504cb6879f2a7e0449d76ba95d5e51459",
+    "executableSha256": "8f37e6b0cfb2cd4a676f9d26c2781887b15de536e46bd2fb5d1bd71bdc0a0c85"
+  },
+  "cgaPackSha256": "b12138f7e0e8a6d0665bd6b65c1dee519e7060e85f859f7b5e851b1e147de7c9"
+}
