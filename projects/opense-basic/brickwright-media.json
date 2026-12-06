@@ -1,0 +1,28 @@
+{
+  "title": "OpenSE BASIC 3.2.1 (ZX Spectrum 48K)",
+  "machine": "zx48",
+  "boot": true,
+  "license": "GPL-2.0-or-later OR CC-BY-SA-3.0",
+  "slots": {
+    "rom": "opense.rom"
+  },
+  "proofInputs": ["copyright"],
+  "archive": {
+    "url": "https://deb.debian.org/debian/pool/main/o/opense-basic/opense-basic_3.2.1-1_all.deb",
+    "sha256": "5e272f261bfc18e9159691b948960868311ee99f4189c1b78ac52a100c288a0c",
+    "romMember": "./usr/share/spectrum-roms/opense.rom",
+    "noticeMember": "./usr/share/doc/opense-basic/copyright"
+  },
+  "source": {
+    "upstream": "https://zxdesign.itch.io/opense",
+    "url": "https://deb.debian.org/debian/pool/main/o/opense-basic/opense-basic_3.2.1.orig.tar.xz",
+    "sha256": "8c95276a1fd986e6a6c8853c6080ad9a8a1dec32aa4eb09f48543f4b1857461c"
+  },
+  "rom": {
+    "bytes": 16384,
+    "sha256": "7038f98c22105a03d8416f213fab0b53a248405bbb7e351366f0a7158cae4815"
+  },
+  "widgets": [
+    {"name": "Spectrum display", "type": "simplevga", "config": {"width": 288, "height": 224}, "source": "video"}
+  ]
+}
