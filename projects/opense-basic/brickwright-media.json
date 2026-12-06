@@ -16,7 +16,15 @@
   "source": {
     "upstream": "https://zxdesign.itch.io/opense",
     "url": "https://deb.debian.org/debian/pool/main/o/opense-basic/opense-basic_3.2.1.orig.tar.xz",
-    "sha256": "8c95276a1fd986e6a6c8853c6080ad9a8a1dec32aa4eb09f48543f4b1857461c"
+    "sha256": "8c95276a1fd986e6a6c8853c6080ad9a8a1dec32aa4eb09f48543f4b1857461c",
+    "packaging": {
+      "url": "https://deb.debian.org/debian/pool/main/o/opense-basic/opense-basic_3.2.1-1.debian.tar.xz",
+      "sha256": "b0b493ef52b932b55ac37cbe84ddf0669a0793f3348b747904dae7a982aa9800"
+    },
+    "licenseText": {
+      "url": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt",
+      "sha256": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6"
+    }
   },
   "rom": {
     "bytes": 16384,
