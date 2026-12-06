@@ -12,6 +12,7 @@
     "sha256": "b15f41248f0957edfd2d91202ee810a6ef2d92c0256d330585d806677306a706"
   },
   "boot": false,
+  "proofInputs": ["OPENGEM7-RC3.zip", "LICENSE.TXT"],
   "run": {
     "host": "FreeDOS 1.4 Floppy Edition",
     "cmd": [
