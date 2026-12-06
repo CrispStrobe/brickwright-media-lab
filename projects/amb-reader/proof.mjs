@@ -75,14 +75,16 @@ function verifyNavigation(book, heading) {
     const prompt = /(?:^|\n)A:\\>$/i;
     waitFor(prompt, 'cold boot prompt');
     assert.deepEqual(terminal.type('amb manual.amb\n'), []);
-    waitFor(/Disks and saved work/, 'index');
+    const index = /\[index\][\s\S]*Disks and saved work[\s\S]*Choosing an execution path/;
+    waitFor(index, 'index');
     terminal.tap(0x0f); // Tab selects the first link.
     terminal.tap(0x1c); // Enter follows it.
-    const article = waitFor(new RegExp(heading), 'linked article');
-    assert.match(article, /Drive A: is the guest floppy/);
-    assert.doesNotMatch(article, /Disks and saved work/);
+    // The title and body are drawn separately. Wait through the last article
+    // link before sending the next key, even if the new heading is visible.
+    const article = new RegExp(`\\[disks\\][\\s\\S]*${heading}[\\s\\S]*Drive A: is the guest floppy[\\s\\S]*Return to Machine Notes`);
+    waitFor(article, 'linked article');
     terminal.tap(0x01); // Escape returns to the index.
-    waitFor(/Disks and saved work/, 'returned to index');
+    waitFor(index, 'returned to index');
     terminal.tap(0x01);
     waitFor(/PRESS ESC AGAIN TO QUIT/, 'quit confirmation');
     terminal.tap(0x01);
