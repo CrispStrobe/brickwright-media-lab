@@ -34,3 +34,19 @@ It compares AX with 002A and displays which path it took.
 Chromium verified AX=002A at IP=0103, single-step to IP=0106, and
 both branch results after editing AX. The check used the Controller
 keyboard in full screen and returned to the FreeDOS prompt with Q.
+
+## Headless verification
+
+From the Media Lab root, use `unzip` and the Board checkout pinned by CI.
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node scripts/ci-verify.mjs --project ldebug-r10
+```
+
+The check uses the reviewed lDebug archive and FreeDOS floppy in
+[the DOS guest media directory](../dos-guest-media/). It runs offline.
+The checked-in `branch.com` is the 57-byte exercise built from `branch.asm`
+and matches Brickwright’s lesson. The proof validates the archive, its
+selected executable and license, the exercise, and the boot floppy before
+running either debugger session. It checks both branch results using
+keyboard input and VGA text memory on a booted FreeDOS machine.

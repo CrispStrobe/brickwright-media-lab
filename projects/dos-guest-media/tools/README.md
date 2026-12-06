@@ -25,3 +25,16 @@ python3 projects/dos-guest-media/tools/prepare.py INPUT_DIRECTORY OUTPUT_DIRECTO
 
 The generator checks the exact publisher archives before reading them and
 preserves the bytes of each selected member.
+
+Verify the published artifacts offline from the repository root.
+
+```sh
+python3 projects/dos-guest-media/tools/verify.py
+python3 -m unittest discover -s projects/dos-guest-media/tools -v
+```
+
+The check reads all five archives, including the DJGPP notices and the
+corresponding source and build files for WDe and gifsicle. The two GPL notice
+files must match their respective source archives byte for byte. The tests
+also exercise corrupted downloads and repackaged archives with updated
+checksums. Guest execution has separate checks.
