@@ -6,6 +6,8 @@ import {resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const at = name => new URL(name, import.meta.url);
+const tzx = process.argv.includes('--tzx');
+const format = tzx ? 'TZX' : 'TAP';
 const manifest = JSON.parse(readFileSync(at('brickwright-media.json')));
 const rom = readFileSync(at(manifest.slots.rom));
 assert.equal(rom.length, manifest.rom.bytes);
@@ -52,7 +54,9 @@ function tapeBlock(flag, bytes) {
     const length = Buffer.alloc(2);
     length.writeUInt16LE(content.length + 1);
     const checksum = content.reduce((xor, byte) => xor ^ byte, 0);
-    return Buffer.concat([length, content, Buffer.from([checksum])]);
+    // TZX standard-speed block, followed by a one-second pause.
+    const prefix = tzx ? Buffer.concat([Buffer.from([0x10, 0xe8, 0x03]), length]) : length;
+    return Buffer.concat([prefix, content, Buffer.from([checksum])]);
 }
 
 // Project-owned BASIC listing: 10 PRINT "TAPE READY".
@@ -61,7 +65,10 @@ const body = Buffer.concat([Buffer.from([0, 10, line.length, 0]), line]);
 const header = Buffer.concat([
     Buffer.from([0]), Buffer.from('BW LESSON '), Buffer.from([body.length, 0, 10, 0, body.length, 0])
 ]);
-const tape = Buffer.concat([tapeBlock(0, header), tapeBlock(0xff, body)]);
+const tape = Buffer.concat([
+    ...(tzx ? [Buffer.from('ZXTape!'), Buffer.from([0x1a, 1, 20])] : []),
+    tapeBlock(0, header), tapeBlock(0xff, body)
+]);
 const media = applyMedia({kind: manifest.machine, adapter, machine}, {rom, tape});
 assert.deepEqual(media.errors, []);
 assert.deepEqual(media.applied.toSorted(), ['rom', 'tape']);
@@ -96,7 +103,7 @@ try {
         }
         assert.ok(ink > 0 && ink < 64, `rendered output glyph ${col + 1}`);
     }
-    console.log('OpenSE BASIC computed 42, loaded the original TAP, and ran the keyboard-edited listing on Spectrum 48K.');
+    console.log(`OpenSE BASIC computed 42, loaded the original ${format}, and ran the keyboard-edited listing on Spectrum 48K.`);
 } finally {
     target.destroy?.();
 }
