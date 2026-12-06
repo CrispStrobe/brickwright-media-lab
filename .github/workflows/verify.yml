@@ -207,6 +207,13 @@ jobs:
           node projects/bbc-basic-z80/proof-vdp.mjs --export "$RUNNER_TEMP/bbc-basic-vdp.cpm"
           node projects/bbc-basic-z80/proof-vdp.mjs --reopen "$RUNNER_TEMP/bbc-basic-vdp.cpm"
 
+      - name: Verify the GrafX2 PS/2 stroke and BMP reopen on FreeDOS
+        timeout-minutes: 12
+        working-directory: media-lab
+        env:
+          BW_BOARD_DIR: ${{ github.workspace }}/bw-board
+        run: node projects/grafx2-dos/proof-vga.mjs
+
       - name: Verify the native xv6 pipe program
         working-directory: media-lab/projects/xv6-x86
         env:
