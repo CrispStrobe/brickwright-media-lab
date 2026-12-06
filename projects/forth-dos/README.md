@@ -55,7 +55,7 @@ and the write lights an 8-pin GPIO strip widget (see
 ```
 node scripts/run-dos.mjs FORTH.EXE --preset xt --variant 80186 \
      --file PROG.FTH=samples/pins.fth --max 200000000 --quiet
-# => zForth on DOS (8086) / pins-set   (and OUTs to 0x378,0x37a,0x37d,0x37f)
+# => zForth on DOS (8086) / pins-set   (and OUTs to 0x37b,0x37d,0x37f,0x37a)
 ```
 
 ## Reproduce

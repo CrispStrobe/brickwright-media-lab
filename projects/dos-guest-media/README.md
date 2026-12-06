@@ -58,3 +58,17 @@ To reproduce the files, save the upstream archives using the names in
 `INPUTS` in `prepare.py`, then run
 `python3 projects/dos-guest-media/prepare.py INPUT_DIRECTORY OUTPUT_DIRECTORY`.
 The generator rejects differing publisher bytes before processing them.
+
+## DOS language worksheets
+
+The guest checks boot the pinned 720 KiB FreeDOS floppy on the PC/XT
+configuration with the 80186 instruction set required by the supplied
+executables. They drive FreeCOM through the XT keyboard, check the missing
+worksheet diagnostic, copy each sample to the interpreter's expected filename
+inside DOS, and compare the CGA text output. The zForth GPIO worksheet also
+checks the four writes to the emulated I/O ports.
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node scripts/ci-verify.mjs \
+  --project ubasic-dos --project forth-dos --project tcl-dos --project fe-dos
+```
