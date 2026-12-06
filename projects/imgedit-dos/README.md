@@ -26,3 +26,18 @@ node scripts/verify-imgedit-machine.mjs http://127.0.0.1:8765/ --hosted imgedit.
 ```
 
 The probe drives the guest mouse and save shortcut, reads the bitmap from the exported FAT floppy, decodes it, and boots the exported image to check the edit in the guest preview. The saved BMP contains exactly one newly painted pixel. The starter uses mid-gray from the guest VGA palette so its existing pixels survive the round trip unchanged.
+
+## Headless FreeDOS check
+
+From the Media Lab root, run the verifier with Node.js, unzip, and the Board
+checkout used by Media Lab CI.
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node scripts/ci-verify.mjs --project imgedit-dos
+```
+
+The check boots the published FreeDOS floppy on the 386 AT, loads CuteMouse
+and paints through the PS/2 mouse. It waits for the save to finish before
+exporting the floppy. It decodes the saved RLE8 bitmap and compares it with
+the starter, then boots a fresh AT to check that the edit appears in the
+preview.
