@@ -77,7 +77,7 @@ configuration refuses timing qualification. Benchmark scores are separate from
 host-time ratios. A timeout is failure, never a score. No physical CPU/FPU,
 80387, full DOS compatibility or default dispatcher adoption is claimed.
 
-`proof.mjs` verifies asset bytes and complete notices only; it does not assert
+`proof-assets.mjs` verifies asset bytes and complete notices only; it does not assert
 benchmark completion. Raw performance/correctness observations are separate.
 Heavy runs belong on local bounded resources or Kaggle CPU, not `ci:full`.
 

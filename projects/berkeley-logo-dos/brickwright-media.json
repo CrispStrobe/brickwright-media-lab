@@ -13,7 +13,10 @@
     "exe": "UCBLOGO/BL.EXE",
     "exeSha256": "55fc8d1e65019f9147909ca92eba0d795441c8e2eb0a27e57ed1d0894fbaf444",
     "notice": "UCBLOGO/README",
-    "licenseFile": "UCBLOGO/GPL"
+    "licenseFile": "UCBLOGO/GPL",
+    "file": "blogo.exe",
+    "noticeSha256": "020f258870dcd87fd58a7cee23ca14370e9d0475c6478a01bc8fe2859fbadef0",
+    "licenseSha256": "4cba25dfea9f5cf0454c4cfee27091740f8e556196330c010d1fbe35235dc59e"
   },
   "run": {
     "host": "FreeDOS 1.4 Floppy Edition",
@@ -25,5 +28,8 @@
     "display": "CGA 640×200 graphics",
     "input": "XT keyboard"
   },
-  "notes": "The upstream DOS package is labeled 5.3. Its 8086-compatible BL.EXE reports version 3.6. The package notices identify the linked Zortech/Symantec runtime as separately licensed. Brickwright downloads the original package from Berkeley and extracts its selected members as data."
+  "notes": "The upstream DOS package is labeled 5.3. Its 8086-compatible BL.EXE reports version 3.6. The package notices identify the linked Zortech/Symantec runtime as separately licensed. Brickwright downloads the original package from Berkeley and extracts its selected members as data.",
+  "proofInputs": [
+    "blogo.exe"
+  ]
 }

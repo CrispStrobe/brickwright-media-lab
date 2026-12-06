@@ -27,6 +27,15 @@ plain 8086.
 The Media Lab check also types `6 7 * . BYE`, observes the guest output
 `42`, and verifies a successful return to DOS.
 
+The headless FreeDOS check boots the pinned 720 KiB floppy on the
+emulated PC/XT, drives the guest keyboard, and checks the CGA text.
+It defines a word in one input, calls it in the next, checks recovery
+after an unknown word, then uses `BYE` and runs a new command in FreeCOM.
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node scripts/ci-verify.mjs --fetch --project f83
+```
+
 ## Licensing
 
 **Public domain.** The upstream `readme.1st` states plainly: "F83.COM, a

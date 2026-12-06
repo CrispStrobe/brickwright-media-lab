@@ -1,0 +1,18 @@
+{
+  "file": "spi-pascal.zip",
+  "profile": "sdcard",
+  "bytes": 77069,
+  "diskBytes": 33554432,
+  "sha256": "a4b764e8d22ea0d3e97efce7073a9c5a70b6f0c6381784ba92a2649e67dc3749",
+  "license": "BSD-2-Clause AND MIT AND Apache-2.0 WITH LLVM-exception",
+  "source": "https://github.com/davidgiven/cpm65/tree/ff7f5f938607195c562e53f0a4558086aab4663a",
+  "receipt": "PASCAL-M-PREFLIGHT.md",
+  "files": [
+    "CCP.SYS",
+    "BDOS.SYS",
+    "PINT.COM",
+    "PLOAD.COM",
+    "PASC.OBB",
+    "HELLO.PAS"
+  ]
+}

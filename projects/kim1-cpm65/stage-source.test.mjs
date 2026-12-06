@@ -33,6 +33,18 @@ test('writes canonical source on a copy and skips blocks used by other users', (
     assert.throws(() => stageSourceDisk(result, corsham.kind, 'rts'), /already contains/);
 });
 
+test('stages Pascal as a separate CP/M source file without replacing the assembler input', () => {
+    const disk = cpmDisk(corsham);
+    const assembly = stageSourceDisk(disk, corsham.kind, 'rts');
+    const pascal = stageSourceDisk(assembly, corsham.kind, 'program Demo; begin end.', 'DEMO.PAS');
+    assert.deepEqual(pascal.subarray(corsham.bootBytes + 1, corsham.bootBytes + 12), encoder.encode('BWDEMO  ASM'));
+    assert.deepEqual(pascal.subarray(corsham.bootBytes + 33, corsham.bootBytes + 44), encoder.encode('DEMO    PAS'));
+    assert.throws(() => stageSourceDisk(pascal, corsham.kind, 'begin end.', 'DEMO.PAS'), /already contains DEMO[.]PAS/);
+    for (const invalid of ['../DEMO.PAS', 'DEMO.COM', 'LONGNAME0.PAS']) {
+        assert.throws(() => stageSourceDisk(disk, corsham.kind, 'begin end.', invalid), /ASM or PAS filename/);
+    }
+});
+
 test('SPI allocation uses the high byte when low blocks are occupied', () => {
     const spi = drives.find(drive => drive.kind === 'spi');
     const disk = cpmDisk(spi);

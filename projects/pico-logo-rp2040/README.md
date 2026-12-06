@@ -13,6 +13,21 @@ The manifests pin the downloadable UF2 files by SHA-256. The separate
 [firmware publication](https://github.com/CrispStrobe/brickwright-media-lab/tree/fa14267f8edbcad94b30d14cbf3aed9907ccebc4/projects/pico-logo-rp2040)
 includes the complete recipe and linked-runtime notices.
 
+## Verify the published downloads
+
+From the repository root, with the Board checkout used by Media Lab CI and
+its locked dependencies installed, run:
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node scripts/ci-verify.mjs --project pico-logo-rp2040 --fetch
+```
+
+This checks the two published manifests against their firmware and boots both
+UF2 files. The UART proof checks Hello’s exit and all four Parcel outcomes:
+balanced, uneven, invalid input and end of input. The first run downloads
+the published files. Omit `--fetch` to replay the same proof offline after
+the files are present.
+
 ## Build and verify
 
 Use Node.js 22 or later, CMake, Ninja, a host C/C++ toolchain, Arm GNU Toolchain
