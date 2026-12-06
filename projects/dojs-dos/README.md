@@ -1,6 +1,6 @@
 # Draw and save a VGA frame with DOjS
 
-Open **File → Machines → 80386 → DOjS 1.14 (DOS)**. Select the official FreeDOS 1.4 Floppy Edition ZIP or its 1.2 MB `120m/x86BOOT.img`, the original DOjS DOS ZIP, and the DJGPP 2.05 ZIP.
+Open **File → Machines → 80386 → DOjS 1.14 (DOS)** and click **Run** to use the hosted VGA build with the pinned FreeDOS floppy and software coprocessor. You can also supply the official FreeDOS 1.4 Floppy Edition ZIP or its 1.2 MB `120m/x86BOOT.img`, the original DOjS DOS ZIP, and the DJGPP 2.05 ZIP.
 
 1. In Code, change `var squareX = 32;` to `var squareX = 88;` and click **Run DOjS**. The 386 boots FreeDOS and starts the sketch. A green square appears at the edited position.
 2. Focus the screen in Controller. Press **Space** to move the square and save `A:\FRAME.BMP`. Press **Esc** to return to DOS.
@@ -68,3 +68,18 @@ With QEMU's `486,-fpu` CPU and the Media Lab boot disk, the original Brickwright
 sketch drew a 32 × 32 green square at (32, 32). Space moved it to (144, 32),
 Esc exited the sketch and the floppy contained `FRAME.BMP` at 320 × 240 × 8.
 The moved square used palette index 10 and the old position contained index 0.
+
+## Headless VGA check
+
+From the Media Lab root, use Node.js and unzip with the Board checkout used
+by Media Lab CI.
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node projects/dojs-dos/proof-vga.mjs
+```
+
+The check boots the hosted VGA build on the 386 AT and runs the edited
+sketch. It verifies the 32 × 32 square in the 320 × 240 frame, sends Space
+through the guest keyboard, and matches every indexed pixel of the saved
+BMP. Escape returns to FreeDOS. The exported floppy preserves the edited
+source.

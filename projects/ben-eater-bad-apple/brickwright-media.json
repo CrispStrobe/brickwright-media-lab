@@ -12,5 +12,6 @@
   },
   "preload": {"writes": [{"addr": 24578, "value": 255, "why": "DDRB: bench precondition, see README"}]},
   "slots": {"rom": "player.hex", "sd-image": "sd-image.bin"},
+  "proofInputs": ["LICENSE"],
   "entry": 6144
 }

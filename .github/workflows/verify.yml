@@ -36,6 +36,8 @@ jobs:
         run: node --test projects/ack/qualify.test.mjs projects/ack/qualify-basic-for.test.mjs
       - name: Check media project selection and DOS result handling
         run: node --test scripts/ci-verify.test.mjs
+      - name: Verify hosted DOS executables, source archives and notices
+        run: python3 -m unittest discover -s projects/dos-guest-media/tools -v
       - name: Verify the UNIX V7 kit, disk and original notice
         run: node --test projects/pdp11-unix-v7/proof.test.mjs
       - name: Verify the Cowgol BBC Tube compiler disk and supplier receipt
@@ -183,6 +185,13 @@ jobs:
         env:
           BW_BOARD_DIR: ${{ github.workspace }}/bw-board
 
+      - name: Verify SQLite transactions and database export from FreeDOS
+        timeout-minutes: 8
+        working-directory: media-lab
+        env:
+          BW_BOARD_DIR: ${{ github.workspace }}/bw-board
+        run: node projects/sqlite-dos/proof-dos.mjs
+
       - name: Check PDOS/86 AT file copy and floppy reopen
         timeout-minutes: 10
         working-directory: media-lab
@@ -231,6 +240,13 @@ jobs:
         env:
           BW_BOARD_DIR: ${{ github.workspace }}/bw-board-xv6
         run: node proof.mjs media --save-reopen "$RUNNER_TEMP/xv6-saved-fs.img" > "$RUNNER_TEMP/xv6-save-reopen.json"
+
+      - name: Verify the DOjS VGA sketch and floppy export on FreeDOS
+        timeout-minutes: 12
+        working-directory: media-lab
+        env:
+          BW_BOARD_DIR: ${{ github.workspace }}/bw-board
+        run: node projects/dojs-dos/proof-vga.mjs
 
       - name: Save and reopen an ELKS BASIC listing
         run: node projects/elks/proof.mjs --save-reopen
@@ -301,3 +317,98 @@ jobs:
           grep -q 'boot track does not match the drive' "$RUNNER_TEMP/wrong-drive.log"
           result="$(node run-native-asm.mjs "$upstream/kim-1-sdshield.zip")"
           test "$result" = X
+
+      - name: Measure SPI application memory and replay native Pascal-M
+        working-directory: media-lab/projects/kim1-cpm65
+        env:
+          BW_BOARD_DIR: ${{ github.workspace }}/bw-board
+        run: |
+          archive="$RUNNER_TEMP/kim1-upstream/kim-1-sdcard.zip"
+          tpa="$(node run-native-asm.mjs --stage-source spi-development.zip tpa-probe.asm)"
+          test "$(printf '%s' "$tpa" | tr -d '\r\n')" = 30-FF
+          cpm_source=https://raw.githubusercontent.com/davidgiven/cpm65/ff7f5f938607195c562e53f0a4558086aab4663a
+          curl -fLsS "$cpm_source/third_party/pascal-m/LICENSE" -o "$RUNNER_TEMP/PASCAL-M-LICENSE"
+          local_package="$RUNNER_TEMP/pascal-local.zip"
+          python3 prepare-pascal-spi.py "$archive" "$RUNNER_TEMP/kim1-upstream/CPM65-LICENSE" "$RUNNER_TEMP/PASCAL-M-LICENSE" "$local_package"
+          python3 prepare-pascal-spi.py "$archive" "$RUNNER_TEMP/kim1-upstream/CPM65-LICENSE" "$RUNNER_TEMP/PASCAL-M-LICENSE" "$RUNNER_TEMP/pascal-repeat.zip"
+          cmp "$local_package" "$RUNNER_TEMP/pascal-repeat.zip"
+          llvm_source=https://raw.githubusercontent.com/llvm-mos/llvm-mos/7d28431a7a8967830045a2e96aa0d4617564d0fd
+          notices="$RUNNER_TEMP/pascal-notices"
+          mkdir "$notices"
+          cp "$RUNNER_TEMP/kim1-upstream/LLVM-MOS-LICENSE" "$notices/"
+          curl -fLsS "$llvm_source/compiler-rt/LICENSE.TXT" -o "$notices/COMPILER-RT-LICENSE"
+          curl -fLsS "$llvm_source/compiler-rt/CREDITS.TXT" -o "$notices/COMPILER-RT-CREDITS"
+          distribution="$RUNNER_TEMP/spi-pascal.zip"
+          python3 prepare-pascal-spi.py "$archive" "$RUNNER_TEMP/kim1-upstream/CPM65-LICENSE" \
+            "$RUNNER_TEMP/PASCAL-M-LICENSE" "$distribution" --distribution-notices "$notices"
+          cmp spi-pascal.zip "$distribution"
+          printf '\n' >> "$notices/COMPILER-RT-CREDITS"
+          if python3 prepare-pascal-spi.py "$archive" "$RUNNER_TEMP/kim1-upstream/CPM65-LICENSE" \
+            "$RUNNER_TEMP/PASCAL-M-LICENSE" "$RUNNER_TEMP/pascal-wrong-runtime.zip" --distribution-notices "$notices" > "$RUNNER_TEMP/pascal-runtime.log" 2>&1; then
+            exit 1
+          fi
+          grep -q 'Checksum mismatch.*COMPILER-RT-CREDITS' "$RUNNER_TEMP/pascal-runtime.log"
+          test ! -e "$RUNNER_TEMP/pascal-wrong-runtime.zip"
+          python3 - <<'PYVALIDATE'
+          from hashlib import sha256
+          import json
+          from pathlib import Path
+
+          manifest = json.loads(Path("spi-pascal.json").read_text())
+          archive_bytes = Path(manifest["file"]).read_bytes()
+          assert len(archive_bytes) == manifest["bytes"], "Pascal-M archive size"
+          assert sha256(archive_bytes).hexdigest() == manifest["sha256"], "Pascal-M archive digest"
+          PYVALIDATE
+          if python3 prepare-pascal-spi.py "$archive" "$RUNNER_TEMP/PASCAL-M-LICENSE" "$RUNNER_TEMP/PASCAL-M-LICENSE" "$RUNNER_TEMP/pascal-wrong-license.zip" > "$RUNNER_TEMP/pascal-license.log" 2>&1; then
+            exit 1
+          fi
+          grep -q 'Checksum mismatch' "$RUNNER_TEMP/pascal-license.log"
+          test ! -e "$RUNNER_TEMP/pascal-wrong-license.zip"
+          if node run-native-pascal.mjs spi-development.zip > "$RUNNER_TEMP/wrong-pascal-media.log" 2>&1; then
+            exit 1
+          fi
+          grep -q 'archive member checksum mismatch: diskimage.raw' "$RUNNER_TEMP/wrong-pascal-media.log"
+          result="$(node run-native-pascal.mjs "$archive")"
+          test "$(echo "$result" | xargs)" = 42
+          sed 's/6\*7/6*8/' demo.pas > "$RUNNER_TEMP/edited.pas"
+          image="$RUNNER_TEMP/pascal.img"
+          result="$(node run-native-pascal.mjs --save-image "$image" spi-pascal.zip "$RUNNER_TEMP/edited.pas")"
+          test "$(echo "$result" | xargs)" = 48
+          result="$(node run-native-pascal.mjs --reopen-image "$image" spi-pascal.zip)"
+          test "$(echo "$result" | xargs)" = 48
+          sed 's/6\*7/6+ /' demo.pas > "$RUNNER_TEMP/invalid.pas"
+          if node run-native-pascal.mjs --save-image "$RUNNER_TEMP/invalid.img" "$archive" "$RUNNER_TEMP/invalid.pas" > "$RUNNER_TEMP/invalid-pascal.log" 2>&1; then
+            exit 1
+          fi
+          grep -q 'Syntax: ill-formed expr' "$RUNNER_TEMP/invalid-pascal.log"
+          test ! -e "$RUNNER_TEMP/invalid.img"
+
+      - name: Replay Pascal-M on both KIM-1 floppy interfaces
+        working-directory: media-lab/projects/kim1-cpm65
+        env:
+          BW_BOARD_DIR: ${{ github.workspace }}/bw-board
+        run: |
+          upstream="$RUNNER_TEMP/kim1-upstream"
+          for spec in corsham:kim-1-sdshield:30-FF k1013:kim-1-k1013:30-FE; do
+            IFS=: read -r drive name pages <<< "$spec"
+            archive="$upstream/$name.zip"
+            image="$RUNNER_TEMP/pascal-$drive.img"
+            tpa="$(node run-native-asm.mjs --stage-source "$drive-development.zip" tpa-probe.asm)"
+            test "$(printf '%s' "$tpa" | tr -d '\r\n')" = "$pages"
+            result="$(node run-native-pascal.mjs --drive "$drive" "$archive")"
+            test "$(echo "$result" | xargs)" = 42
+            result="$(node run-native-pascal.mjs --drive "$drive" --save-image "$image" "$archive" "$RUNNER_TEMP/edited.pas")"
+            test "$(echo "$result" | xargs)" = 48
+            test "$(wc -c < "$image")" -eq 512512
+            result="$(node run-native-pascal.mjs --drive "$drive" --reopen-image "$image" "$archive")"
+            test "$(echo "$result" | xargs)" = 48
+            if node run-native-pascal.mjs --drive "$drive" --save-image "$RUNNER_TEMP/pascal-bad-$drive.img" "$archive" "$RUNNER_TEMP/invalid.pas" > "$RUNNER_TEMP/pascal-invalid-$drive.log" 2>&1; then
+              exit 1
+            fi
+            grep -q 'Syntax: ill-formed expr' "$RUNNER_TEMP/pascal-invalid-$drive.log"
+            test ! -e "$RUNNER_TEMP/pascal-bad-$drive.img"
+          done
+          if node run-native-pascal.mjs --drive k1013 --reopen-image "$RUNNER_TEMP/pascal-corsham.img" "$upstream/kim-1-k1013.zip" > "$RUNNER_TEMP/pascal-wrong-drive.log" 2>&1; then
+            exit 1
+          fi
+          grep -q 'boot track does not match the drive' "$RUNNER_TEMP/pascal-wrong-drive.log"
