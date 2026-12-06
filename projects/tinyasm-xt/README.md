@@ -65,3 +65,18 @@ The Code handoff check reopened the uploaded text in ASM, rebuilt it from the
 toolbar and green flag, and exercised the same action from the overflow menu.
 Invalid ASCII input is reported through Code help and leaves the previous
 guest session available. Invalid assembly syntax is reported in Controller.
+
+## Headless guest verification
+
+From the Media Lab root, use `unzip` and the Board checkout pinned by CI.
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node scripts/ci-verify.mjs --project tinyasm-xt --fetch
+```
+
+This downloads the original FreeDOS TinyASM package and boots the verified
+FreeDOS 1.4 XT floppy already in Media Lab. The guest builds and runs the
+original and edited programs. The test compares the edited COM bytes and
+checks the matching source and listing. It then boots a fresh copy of the
+saved floppy, runs the edited COM and proves that a failed rebuild removes
+the obsolete executable. Omit `--fetch` to rerun with the downloaded archive.
