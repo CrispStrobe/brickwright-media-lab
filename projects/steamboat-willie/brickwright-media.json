@@ -11,8 +11,7 @@
       {"kind": "framebuffer", "name": "vga", "at": 8192, "size": 8192}
     ]
   },
-  "entry": 768,
   "slots": {"sd-image": "steamboat-org.bin"},
   "proofInputs": ["decoder.asm", "steamboat-extra-bw.bin"],
-  "notes": "Headless proof generates the VSYNC handler, deposits the upstream decoder at $0300 and supplies the 60 Hz NMI input."
+  "notes": "The headless proof builds the reset ROM locally. The ROM copies the decoder to $0300 before starting playback."
 }

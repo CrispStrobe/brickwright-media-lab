@@ -17,3 +17,18 @@ node scripts/verify-berkeley-logo-machine.mjs http://127.0.0.1:8765/ x86BOOT.img
 ```
 
 The browser probe checks the publisher download and rejects a modified boot image. It checks all four edges of the starter drawing and two edited squares, compares the downloaded source with the floppy, and sends a command to the Logo prompt in Controller.
+
+## Headless FreeDOS check
+
+From the Media Lab root, use Node.js and an Info-ZIP `unzip` that supports
+Implode compression, with the Board checkout used by Media Lab CI.
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node scripts/ci-verify.mjs --fetch --project berkeley-logo-dos
+```
+
+The check downloads the pinned publisher archive, runs the starter on an
+8086 XT, and verifies the 60-unit and 80-unit squares in the 640 × 200 CGA
+framebuffer. Logo evaluates a command and saves the procedure to the
+floppy. A fresh FreeDOS boot loads that procedure and draws a 40-unit square
+from it.
