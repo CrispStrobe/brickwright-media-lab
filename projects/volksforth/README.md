@@ -25,6 +25,15 @@ node scripts/run-dos.mjs volks4th.com --preset xt --max 4000000 --screen
 The Media Lab check types `6 7 * .` and verifies that the VGA console
 shows `42` followed by the returned `ok` prompt.
 
+The headless FreeDOS check boots the pinned 720 KiB floppy on the
+emulated PC/XT, drives the guest keyboard, and checks the CGA text.
+It defines a word in one input, calls it in the next, checks recovery
+after an unknown word, then uses `BYE` and runs a new command in FreeCOM.
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node scripts/ci-verify.mjs --fetch --project volksforth
+```
+
 ## Provenance (pinned in `fetch.sh`)
 
 Upstream commit `9fbb463e88837eac53fadf8b7748d0170819ff4c`.
