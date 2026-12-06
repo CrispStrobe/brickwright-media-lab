@@ -35,12 +35,15 @@ the MIT PunyInform library, whose [original notice](LICENSE.punyinform)
 ships alongside it. The exact build inputs are PunyInform 6.8 and Inform
 6.44, using Inform’s Artistic-2.0 option. The terminal proof uses Frotz
 2.55 under GPL-2.0-or-later. The compiler and interpreter are built locally
-from the pinned upstream archives. The [Brickwright Machines entry][app]
+from pinned sources. The Frotz input is Debian’s source repack of upstream
+commit `acf205585a9472d27c07c0fe62da4b8bc89d1ec7`. Its interpreter source files
+match the upstream release. The [Brickwright Machines entry][app]
 uses the same story and accepts the publisher's DOS archive.
 
 - [PunyInform 6.8 source](https://github.com/johanberntsson/PunyInform/tree/936bd12b3583ddd6e80fb45100d1d00a60cf211d)
 - [Inform 6.44 licence choices](https://github.com/DavidKinder/Inform6/blob/973a81bebcbd613578b1cc6a1b23a009fe06abd8/licence.txt)
 - [Frotz 2.55 release](https://gitlab.com/DavidGriffith/frotz/-/tags/2.55)
+- [Debian Frotz 2.55 source archive](https://deb.debian.org/debian/pool/main/f/frotz/frotz_2.55+dfsg.orig.tar.xz)
 
 
 ## FreeDOS PC/XT qualification
