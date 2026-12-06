@@ -1,0 +1,36 @@
+{
+  "title": "OpenSE BASIC 3.2.1 (ZX Spectrum 48K)",
+  "machine": "zx48",
+  "boot": true,
+  "license": "GPL-2.0-or-later OR CC-BY-SA-3.0",
+  "slots": {
+    "rom": "opense.rom"
+  },
+  "proofInputs": ["copyright"],
+  "archive": {
+    "url": "https://deb.debian.org/debian/pool/main/o/opense-basic/opense-basic_3.2.1-1_all.deb",
+    "sha256": "5e272f261bfc18e9159691b948960868311ee99f4189c1b78ac52a100c288a0c",
+    "romMember": "./usr/share/spectrum-roms/opense.rom",
+    "noticeMember": "./usr/share/doc/opense-basic/copyright"
+  },
+  "source": {
+    "upstream": "https://zxdesign.itch.io/opense",
+    "url": "https://deb.debian.org/debian/pool/main/o/opense-basic/opense-basic_3.2.1.orig.tar.xz",
+    "sha256": "8c95276a1fd986e6a6c8853c6080ad9a8a1dec32aa4eb09f48543f4b1857461c",
+    "packaging": {
+      "url": "https://deb.debian.org/debian/pool/main/o/opense-basic/opense-basic_3.2.1-1.debian.tar.xz",
+      "sha256": "b0b493ef52b932b55ac37cbe84ddf0669a0793f3348b747904dae7a982aa9800"
+    },
+    "licenseText": {
+      "url": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt",
+      "sha256": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6"
+    }
+  },
+  "rom": {
+    "bytes": 16384,
+    "sha256": "7038f98c22105a03d8416f213fab0b53a248405bbb7e351366f0a7158cae4815"
+  },
+  "widgets": [
+    {"name": "Spectrum display", "type": "simplevga", "config": {"width": 288, "height": 224}, "source": "video"}
+  ]
+}
