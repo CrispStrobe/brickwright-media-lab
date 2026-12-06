@@ -6,15 +6,20 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 node --input-type=module - "$work" <<'JS'
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {readFileSync, writeFileSync} from 'node:fs';
+import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 
 const {archive} = JSON.parse(readFileSync('brickwright-media.json'));
-const response = await fetch(archive.url, {signal: AbortSignal.timeout(60_000)});
-assert.ok(response.ok, `TinyASM archive HTTP ${response.status}`);
-const bytes = Buffer.from(await response.arrayBuffer());
+const destination = join(process.argv[2], 'tinyasm.zip');
+execFileSync('curl', [
+    '--fail', '--location', '--silent', '--show-error',
+    '--retry', '3', '--retry-all-errors', '--retry-max-time', '60',
+    '--connect-timeout', '10', '--max-time', '30',
+    '--output', destination, archive.url
+]);
+const bytes = readFileSync(destination);
 assert.equal(createHash('sha256').update(bytes).digest('hex'), archive.sha256, 'TinyASM archive SHA-256');
-writeFileSync(join(process.argv[2], 'tinyasm.zip'), bytes);
 JS
 mv "$work/tinyasm.zip" tinyasm.zip

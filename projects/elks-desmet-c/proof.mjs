@@ -125,36 +125,58 @@ assert(args.length === 0 || (args.length === 2 && args[0] === '--write-floppy'),
     'Usage: node proof.mjs [--write-floppy output.img]');
 const cleanFloppy = args.length ? Buffer.from(disk) : null;
 
-const machine = new I8086Machine(PCXT8086);
-installFloppyDriveType(machine);
-machine.loadRom(buildBios().bytes);
-machine.chips.fdc1.insert(0, disk, {cylinders: 80, heads: 2, sectors: 18, bytesPerSector: 512});
-machine.reset();
-const consoleIo = new InteractiveConsole(machine, {perKeySteps: 12_000});
-function expectScreen(marker) {
-    assert(consoleIo.waitFor(marker, 30_000_000), consoleIo.compact());
+const romBytes = buildBios().bytes;
+function boot(image) {
+    const machine = new I8086Machine(PCXT8086);
+    installFloppyDriveType(machine);
+    machine.loadRom(romBytes);
+    machine.chips.fdc1.insert(0, image, {cylinders: 80, heads: 2, sectors: 18, bytesPerSector: 512});
+    machine.reset();
+    const terminal = new InteractiveConsole(machine, {perKeySteps: 12_000});
+    const rows = () => terminal.screen().match(/.{80}/g).map(row => row.trim()).filter(Boolean);
+    function waitFor(test, label) {
+        for (let steps = 0; steps < 30_000_000; steps += 100_000) {
+            if (test(rows())) return;
+            terminal.spin(100_000);
+        }
+        assert.fail(`${label}:\n${rows().join('\n')}`);
+    }
+    function expectPrompt(marker) {
+        waitFor(lines => lines.at(-1) === '#' && lines.includes(marker), marker);
+    }
+    expectPrompt('BUILD-ONE-OK');
+    return {
+        expectOutput(line) {
+            assert.ok(rows().includes(line), rows().join('\n'));
+        },
+        command(line, marker) {
+            assert.deepEqual(terminal.type(`${line}\n`), []);
+            expectPrompt(marker);
+        }
+    };
 }
-function expectOutput(line) {
-    const rows = consoleIo.screen().match(/.{80}/g);
-    assert(rows.some(row => row.trim() === line), consoleIo.compact());
-}
-expectScreen('BUILD-ONE-OK');
-expectScreen('# ');
-expectOutput('42');
 
-function command(line, marker) {
-    consoleIo.sendLine(line, 0);
-    expectScreen(marker);
-    expectScreen('# ');
-}
-command("sed 's/6 [*] 7/6 * 8/' demo.c > edit.c", 'edit.c');
-command("cp edit.c demo.c && sh bwbuild && echo BUILD-TWO'-OK'", 'BUILD-TWO-OK');
-expectOutput('48');
-command("echo 'int main() { return unknown; }' > demo.c", 'demo.c');
-command("sh bwbuild || echo COMPILE'-REJECTED'", 'COMPILE-REJECTED');
-expectScreen('C88-FAILED');
-command("test ! -f demo && echo NO-STALE'-OUTPUT'", 'NO-STALE-OUTPUT');
-command("sync && echo DISK'-SYNCED'", 'DISK-SYNCED');
-assert.equal(readFile(disk, 'DEMO'), null, 'compiler failure must remove the old executable from disk');
+const original = boot(disk);
+original.expectOutput('42');
+
+const editedSource = source.replace('6 * 7', '6 * 8');
+assert.notEqual(editedSource, source);
+original.command("sed 's/6 [*] 7/6 * 8/' demo.c > edit.c && echo SOURCE'-EDITED'", 'SOURCE-EDITED');
+original.command("cp edit.c demo.c && sh bwbuild && echo BUILD-TWO'-OK'", 'BUILD-TWO-OK');
+original.expectOutput('48');
+original.command("sync && echo EDIT'-SYNCED'", 'EDIT-SYNCED');
+const exported = Buffer.from(disk);
+assert.equal(Buffer.from(readFile(exported, 'DEMO.C')).toString('utf8'), editedSource, 'synced guest source');
+assert.equal(readFile(floppy, 'DEMO.C'), null, 'the publisher floppy remains unchanged');
+
+const reopened = boot(exported);
+reopened.expectOutput('48');
+reopened.command("echo 'int main() { return unknown; }' > demo.c && echo INVALID'-SOURCE'", 'INVALID-SOURCE');
+reopened.command("sh bwbuild || echo COMPILE'-REJECTED'", 'COMPILE-REJECTED');
+reopened.expectOutput('C88-FAILED');
+reopened.command("test ! -f demo && echo NO-STALE'-OUTPUT'", 'NO-STALE-OUTPUT');
+reopened.command("sync && echo DISK'-SYNCED'", 'DISK-SYNCED');
+assert.equal(readFile(exported, 'DEMO'), null, 'compiler failure must remove the old executable from disk');
+
 if (cleanFloppy) writeFileSync(args[1], cleanFloppy, {flag: 'wx'});
-console.log('On PC/XT, DeSmet C compiled and ran 42, rebuilt edited source to 48, and rejected invalid C without leaving an executable.');
+console.log('On PC/XT, DeSmet C ran 42, rebuilt and persisted the edit to 48, rebuilt it after a cold boot, and rejected invalid C without leaving an executable.');

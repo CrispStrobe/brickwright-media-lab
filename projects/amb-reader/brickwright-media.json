@@ -1,0 +1,16 @@
+{
+  "title": "AMB Reader on FreeDOS XT",
+  "machine": "i8086",
+  "proofInputs": ["amb-20250827-dos.zip", "ambpack-20250826.tar.xz"],
+  "reader": {
+    "file": "amb-20250827-dos.zip",
+    "url": "https://mateusz.fr/amb/archiwum/amb-20250827-dos.zip",
+    "sha256": "b8b8b4e51d19ab4204f4ab419bd2673fc535b9c9bf11ff36895adb519fb220fa"
+  },
+  "packer": {
+    "file": "ambpack-20250826.tar.xz",
+    "url": "https://mateusz.fr/amb/archiwum/ambpack-20250826.tar.xz",
+    "sha256": "a82acf1b1f130e1777a530b898e381cf5ed900e978be523935efb6192a54dc24"
+  },
+  "starterSha256": "ef26cb0d601ff390958f7496a4ff23d80e83b47cc97ed13c3a1c9eb92957109e"
+}

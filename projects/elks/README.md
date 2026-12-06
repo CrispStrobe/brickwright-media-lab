@@ -90,6 +90,15 @@ e.g. a bundled C compiler is not assumed free.)
 
 The lesson downloads and verifies the same pinned release floppy as **ELKS on 8086**. It builds a working copy with a startup script and a listing. Ordinary ELKS still boots to its login.
 
+The headless lesson check builds the startup files, enters `6` via the XT
+keyboard to get `42`, saves the multiplier edit inside BASIC, and cold
+boots the saved floppy. The same input then gives `48` from the saved
+listing. Run it from this directory after fetching the image.
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node proof-lesson.mjs
+```
+
 ## Image and corresponding source
 
 The app downloads the checksum-pinned image from the
