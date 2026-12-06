@@ -23,3 +23,19 @@ node scripts/verify-tpasm-machine.mjs http://127.0.0.1:8765/ x86BOOT.img tpasm-1
 ```
 
 The QEMU control with hardware floating point disabled assembled the starter to `A2 00 A9 2A 95 10 00` at `$0200`. Those bytes ran unchanged in the KIM-1 engine and stored `$2A` at `$0010`. The invalid-opcode control retained the listing with one error and created no HEX file. In Chromium the Code edit produced :07020000A200A92B951000DC in the exported Intel HEX. The file matched the copy on the saved 386 floppy. The KIM-1 imported the same HEX and stored $2B in RAM.
+
+## Headless FreeDOS and KIM-1 check
+
+From the Media Lab root, use Node.js and unzip with the Board checkout used
+by Media Lab CI.
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node scripts/ci-verify.mjs --project tpasm-dos
+```
+
+This runs the hosted TPASM and software coprocessor archives on the
+published FreeDOS 386 AT floppy. It assembles the edited source, captures
+the floppy, and loads its Intel HEX on a KIM-1. The program stores `$2B` at
+`$0010` and returns to the monitor. A second build in the same DOS session
+deliberately fails and checks that the diagnostic listing survives and the
+previous HEX is removed.
