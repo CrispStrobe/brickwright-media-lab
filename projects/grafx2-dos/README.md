@@ -1,6 +1,6 @@
 # Paint an indexed tile in GrafX2 on DOS
 
-Open **File → Machines → 80386 → GrafX2 2.2 (DOS)** and select the FreeDOS boot media and the four packages below. Run opens the editor in the 320 × 200 VGA Controller with an original 24 × 24 tile and a 16-color palette. The title bar can expand the display to full screen. The starter artwork is original BSD-3-Clause Brickwright code.
+Open **File → Machines → 80386 → GrafX2 2.2 (DOS)** and click **Run** to use the pinned Media Lab packages. You can also supply the FreeDOS boot media and the four packages below. Run opens the editor in the 320 × 200 VGA Controller with an original 24 × 24 tile and a 16-color palette. The title bar can expand the display to full screen. The starter artwork is original BSD-3-Clause Brickwright code.
 
 Use the crosshair inside the guest to paint on the small tile at the upper left. Select a foreground color from the palette beneath the drawing area. Right-click the disk icon in the GrafX2 toolbar and confirm the overwrite to save the current file. Click **TILE.BMP** in Controller to download it. **Save image** downloads the writable floppy. To continue in a fresh session, select your saved BMP in the same Machines entry before running it.
 
@@ -21,3 +21,16 @@ node scripts/verify-grafx2-machine.mjs http://127.0.0.1:8765/ x86BOOT.img grafx2
 ```
 
 The probe starts the lesson through Machines and selects a palette color with the guest mouse. It checks that a mouse stroke changes the tile, that the downloaded BMP matches the file on the exported floppy, and that a new session shows the saved pixels. The Bochs BIOS waits on port `$61` while DOS GrafX2 polls for input. The functional 386 board supplies that signal from emulated time.
+
+## Headless FreeDOS check
+
+From the repository root, use Node.js and unzip with the Board checkout used
+by Media Lab CI.
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node projects/grafx2-dos/proof-vga.mjs
+```
+
+The check uses PS/2 input to select a palette color and paint on the tile.
+Right-clicking the disk icon opens the overwrite confirmation. The BMP is saved to the emulated floppy after confirmation. A fresh FreeDOS boot opens
+that floppy and compares the rendered tile with the edited display.
