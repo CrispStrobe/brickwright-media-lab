@@ -1,0 +1,2 @@
+# The upstream decoder is checksum-pinned and its formatting is preserved.
+/decoder.asm -text whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol

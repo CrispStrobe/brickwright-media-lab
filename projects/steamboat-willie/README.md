@@ -16,6 +16,17 @@ This uses 64tass 1.60.3243 from `PATH` or `TASS64`. Omit `--fetch` to replay
 with the same local files. The proof checks the decoder source, assembled
 decoder and both SD images by SHA-256.
 
+## Publication files
+
+The Media Lab publication directory contains the two manifests, their shared
+ROM and the corresponding source. The main proof rebuilds these files and
+checks the entire publication against that fresh build. The two SD images
+are served by their upstream publisher.
+
+- [Original encoding](media/original.json)
+- [Extra BW encoding](media/extra-bw.json)
+- [Corresponding ROM source and build instructions](media/SOURCE.md)
+
 ## Build the Machines packages
 
 After fetching, build both manifests and their common ROM into a new directory:
