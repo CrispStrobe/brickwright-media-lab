@@ -75,3 +75,24 @@ The check passed on Brickwright's Board pin
 105,516 bytes of JavaScript and WASM together on the test Mac. These
 generated files are kept in the output directory. A dedicated Spectrum
 BASIC profile in Brickwright's Code tab remains a separate integration.
+
+## Download the verified tokenizer
+
+The [tokenizer mirror](https://github.com/CrispStrobe/brickwright-media-lab/tree/47a3c1b39dc62170c144922eebc092089930fdf4/zmakebas-1.8.6)
+contains the two runtime files, their hashes, the exact C source, and the
+build recipe. Verify and run the published files without a native compiler
+or Emscripten:
+
+```sh
+work=$(mktemp -d)
+node projects/opense-basic/fetch-tokenizer.mjs "$work/tokenizer"
+node projects/opense-basic/tokenizer-proof.mjs "$work/tokenizer" --downloaded
+```
+
+The [media manifest](tokenizer-media.json) pins both sizes and SHA-256
+values. GitHub serves both files with cross-origin fetch enabled. It
+serves the module as plain text, so a browser consumer should fetch and
+verify the JavaScript bytes before loading them as a JavaScript module.
+Compile the verified WASM bytes and pass an `instantiateWasm` callback to
+the module factory. This Emscripten build uses that callback to initialize
+without making a second fetch for the binary.
