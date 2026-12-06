@@ -16,17 +16,41 @@ This uses 64tass 1.60.3243 from `PATH` or `TASS64`. Omit `--fetch` to replay
 with the same local files. The proof checks the decoder source, assembled
 decoder and both SD images by SHA-256.
 
-The decoder starts at `$0300` on a 5 MHz 65C02 and streams each
-image through SPI on the VIA. CS is PB5, MOSI is PB3, MISO is PA0 and CA2
-pulses the SPI clock. The headless harness supplies the VGA card’s 60 Hz
-VSYNC pulses to NMI, with the original handler behavior `DEC $E2` and
-`RTI`. The decoder paints the shared-RAM video window at `$2000–$3FFF`.
+## Build the local ROM
 
-At one, two and six seconds of guest time the proof checks the bus write
-counts and complete framebuffer digests against recorded snapshots.
-Disconnecting VSYNC leaves the decoder waiting after its first screen clear.
-Both encodings pass on the functional emulator and produce distinct
-framebuffer snapshots at six seconds. A Brickwright Controller launch
-needs separate qualification.
+After fetching, write the reset ROM to a new file:
+
+```sh
+node projects/steamboat-willie/build-rom.mjs /tmp/steamboat.rom
+```
+
+The 32 KiB ROM has SHA-256
+`a6af41e1ce6d0fd2e892f1e840b42398dfbfb88fb9aa20ce8d81e08f460189b4`.
+It copies the intact decoder into RAM at `$0300` and jumps there from the
+65C02 reset path. The built ROM contains upstream GPL code and is generated
+locally alongside the separately downloaded SD images.
+
+The 5 MHz machine reads each SD image through the VIA. CS is PB5, MOSI is
+PB3, MISO is PA0 and CA2 pulses the SPI clock. The ROM implements the
+original VSYNC handler, `DEC $E2` and `RTI`. The decoder paints the
+shared-RAM video window at `$2000–$3FFF`.
+
+The test checks the full framebuffer at one, two and six seconds for each
+encoding, then resets the same CPU and compares the visible intro to its
+first run. It also checks that the decoder waits after its first screen clear
+when VSYNC is disconnected.
+
+The current Media Lab Board pin uses test-driven 60 Hz VSYNC. With
+[the Board framebuffer-VSYNC candidate][board-vsync], qualify the machine’s
+own VSYNC by running:
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node projects/steamboat-willie/proof.mjs --machine-vsync
+```
+
+Brickwright’s Machines launch still needs the Board update and SD attachment
+alongside the ROM.
+
+[board-vsync]: https://github.com/CrispStrobe/bw-board/pull/843
 
 [upstream]: https://github.com/NormalLuser/Ben-Eater-Bad-Apple/tree/85bf2fb37f08fd592cc8c1c7c1f381521f108060

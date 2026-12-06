@@ -27,7 +27,8 @@ includes GPL-2.0-or-later browser code and
 The upstream build uses Open Watcom. The user-supplied ZIP provides the
 executable. Brickwright generates its own CGA pack using the
 [public-domain FUNSCII bitmap](https://github.com/CrispStrobe/bw-board/blob/59a9bdc6feb0ce5a20ace524b9cfae0e88dd160c/src/funscii-font.js)
-and original UI bitmaps. The release's data packs are excluded from the
+and original UI bitmaps. The [CGA pack generator](cga-pack.mjs) retains
+[Brickwright’s BSD-3-Clause notice](LICENSE-CGA). The release's data packs are excluded from the
 guest floppy.
 
 Click the Controller display. Use Tab and Enter to follow each local link.
@@ -36,3 +37,17 @@ Esc exits to DOS. The guest runs offline.
 The Chromium check matched both headings and the diagram against the
 Controller framebuffer. It followed both links in full screen,
 exited to DOS, and booted an imported replacement start page.
+
+## Headless FreeDOS check
+
+From the Media Lab root, use Node.js and unzip with the Board checkout used
+by Media Lab CI.
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node scripts/ci-verify.mjs --fetch --project microweb-offline
+```
+
+The check fetches the pinned publisher ZIP and regenerates Brickwright's CGA
+pack. It checks the page headings, local link targets and decoded GIF in the
+guest's framebuffer. Both the original and edited start pages complete the
+round trip through the map and return to DOS.
