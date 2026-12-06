@@ -89,6 +89,9 @@ node projects/opense-basic/fetch-tokenizer.mjs "$work/tokenizer"
 node projects/opense-basic/tokenizer-proof.mjs "$work/tokenizer" --downloaded
 ```
 
+Media Lab CI runs this download check and verifies both TAP hashes, invalid
+source rejection, and recovery with a fresh invocation.
+
 The [media manifest](tokenizer-media.json) pins both sizes and SHA-256
 values. GitHub serves both files with cross-origin fetch enabled. It
 serves the module as plain text, so a browser consumer should fetch and
