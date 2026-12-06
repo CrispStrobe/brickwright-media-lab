@@ -44,3 +44,35 @@ projects/opense-basic/stage-media.sh /path/to/new/output-directory
 cd /path/to/new/output-directory
 shasum -a 256 -c SHA256SUMS
 ```
+
+## Standard-speed TZX
+
+The same original lesson can be packaged as a TZX with two standard-speed
+data blocks. Use a bw-board checkout containing
+[bw-board #846](https://github.com/CrispStrobe/bw-board/pull/846), then run:
+
+```sh
+projects/opense-basic/fetch.sh
+BW_BOARD_DIR=/path/to/bw-board node projects/opense-basic/proof.mjs --tzx
+```
+
+The check uses the same tape slot, keyboard input, and video assertions as
+the TAP proof. The ROM trap handles sequential standard-speed data. Turbo
+loaders and tapes that depend on playback controls require a different
+playback path. Brickwright's Machines row still needs the Board update
+and a TZX file-picker option.
+
+## Cold snapshot restore
+
+Use a bw-board checkout containing
+[bw-board #847](https://github.com/CrispStrobe/bw-board/pull/847):
+
+```sh
+projects/opense-basic/fetch.sh
+BW_BOARD_DIR=/path/to/bw-board node projects/opense-basic/proof.mjs --snapshots
+```
+
+The check saves both a 48K SNA and a Z80 snapshot after the TAP lesson
+runs. It mounts each snapshot alongside the verified ROM on a fresh
+machine with no tape attached, compares the saved screen, lists the
+program, and edits and runs it from the keyboard.
