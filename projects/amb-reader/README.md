@@ -42,3 +42,18 @@ Compare the unpacked articles or use `ambpack t` to check archive contents.
 
 Chromium verified the index, link navigation, full screen, and the revised
 heading after importing a book rebuilt by the pinned AMBPACK.
+
+## Headless FreeDOS check
+
+With a Board checkout and Node.js, a C compiler, make, tar with xz support,
+and unzip available, run this from the Media Lab repository root.
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node scripts/ci-verify.mjs --project amb-reader --fetch
+```
+
+The check boots the pinned FreeDOS XT floppy, opens the starter book, and
+uses Tab, Enter, and Esc to follow a link, return to the index, and exit to
+DOS. Then it builds the pinned AMBPACK source, edits a copy of the article,
+and verifies the revised heading from a fresh boot. The two publisher
+downloads stay local. The build directory is removed after packing.
