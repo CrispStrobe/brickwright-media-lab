@@ -57,6 +57,8 @@ editor rejects it. The AT run uses the Board checkout’s Bochs and VGA BIOS.
 On each machine the test types `43`, saves with Alt+S, closes uHex, verifies
 the entire exported `SAMPLE.BIN`, and opens it after a cold boot of that
 export. Both FreeDOS images come from Media Lab’s pinned guest media.
-Omit `--fetch` to repeat the checks with the local downloads.
+Omit `--fetch` to repeat the checks with the local downloads. If the primary FreeDOS
+archive is unavailable, the fetcher tries the ICM mirror and checks the same
+SHA-256 before using the package.
 
 [xt-bios]: https://github.com/CrispStrobe/brickwright/blob/f72aec319332a6d175d8e130e2d9bdd844a47a4c/scripts/build-i8086-xt-bios.mjs

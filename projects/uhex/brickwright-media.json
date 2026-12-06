@@ -10,6 +10,7 @@
   "archive": {
     "file": "uhex.zip",
     "url": "https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.4/edit/uhex.zip",
+    "mirrors": ["https://ftp.icm.edu.pl/pub/msdos/freedos/repositories/1.4/edit/uhex.zip"],
     "sha256": "d72e39957411d43d9a36974137bd325f64e133b8185e6969218f0b762076dca3",
     "executableSha256": "66cc6d8acb9ecce126cda570d74526d6d79cc0d7f87124542f459e6f1fd6853a",
     "noticeSha256": "a622879c4bdbe972e977c16080641dbf91ba53ecb44bfa8ba8c5a4d260a201a8"
