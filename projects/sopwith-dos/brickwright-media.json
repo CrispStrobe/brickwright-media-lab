@@ -24,5 +24,6 @@
     "display": "CGA 320×200",
     "input": "XT keyboard"
   },
+  "proofInputs": ["swauth.zip"],
   "notes": "The original 2003 EXE contains a Microsoft runtime copyright notice. Import the original archive locally. Brickwright only copies the original executable and license document to the guest session floppy."
 }
