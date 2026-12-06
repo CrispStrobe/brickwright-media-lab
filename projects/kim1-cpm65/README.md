@@ -2,8 +2,9 @@
 
 ## Minimal downloads
 
-In Brickwright Machines, open KIM-1 → CP/M-65, select the drive and press Run.
-With machine downloads enabled, Brickwright fetches the matching archive:
+The minimal archives are compact boot fixtures for all three KIM-1 drive
+interfaces. In Brickwright Machines, open KIM-1 → CP/M-65, select the drive
+and press Run to download the matching development archive.
 
 | Drive | Package | Disk geometry |
 | --- | --- | --- |
@@ -30,6 +31,17 @@ three package hashes and boot each drive through the KIM-1 TTY. The check
 reads the bundled file, renames it, captures the raw image, and boots
 a fresh KIM-1 with that image. It checks the new name and the original
 contents with `DIR` and `TYPE`.
+
+From the repository root, run the same check in the Media Lab CLI's
+capability report. It uses only the checked-in bundles and the supplied
+emulator checkout.
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node scripts/ci-verify.mjs --project kim1-cpm65/minimal --json
+```
+
+The `kim1-cpm65` report entry still covers the publisher archives with
+`--fetch`. The two entries report their evidence independently.
 
 ### Keep a disk across Brickwright sessions
 
@@ -73,9 +85,9 @@ upstream so Media Lab does not redistribute that collection. SHA-256 pins guard
 against a moving development release.
 
 In Machines, under KIM-1, choose CP/M-65 and the drive matching the
-original upstream ZIP. Use the local ZIP chooser to override the minimal download with the original archive. It boots with the bundled
-Brickwright ROM, then use `DIR` in Controller. The ZIP stays in the current
-session.
+original upstream ZIP. Choose that ZIP in the local file picker to boot it
+with the bundled Brickwright ROM, then use `DIR` in Controller. The ZIP stays
+in the current session.
 
 For manual setup in the Circuits KIM-1 panel, select the Brickwright ROM and TTY. Use a
 programmable memory map with RAM in $0400–$16FF and $2000–$FFF9, or use the

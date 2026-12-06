@@ -40,3 +40,23 @@ Chromium verified the complete edit, save, export and reboot workflow on PC/XT
 with CGA and on the 386 AT with VGA. The XT floppy BIOS translates Alt+letter
 to a zero ASCII byte with the key's BIOS scan code in the high byte. This
 allows uHex to distinguish Alt+S from plain s.
+
+## Headless edit and reopen
+
+From the Media Lab root, use `unzip` and the Board checkout pinned by CI.
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node scripts/ci-verify.mjs --project uhex --fetch
+```
+
+The check downloads the original uHex archive and the [Brickwright XT BIOS][xt-bios].
+That BIOS translates Alt+letter into the BIOS scan-code/zero-ASCII form expected
+by uHex. With the base Board BIOS, Alt+S reaches uHex as a plain `s` and the
+editor rejects it. The AT run uses the Board checkout’s Bochs and VGA BIOS.
+
+On each machine the test types `43`, saves with Alt+S, closes uHex, verifies
+the entire exported `SAMPLE.BIN`, and opens it after a cold boot of that
+export. Both FreeDOS images come from Media Lab’s pinned guest media.
+Omit `--fetch` to repeat the checks with the local downloads.
+
+[xt-bios]: https://github.com/CrispStrobe/brickwright/blob/f72aec319332a6d175d8e130e2d9bdd844a47a4c/scripts/build-i8086-xt-bios.mjs

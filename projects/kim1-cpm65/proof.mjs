@@ -10,17 +10,8 @@ import {drives, rawDisk} from './profiles.mjs';
 const board = process.env.BW_BOARD_DIR || fileURLToPath(new URL('../../../bw-board/', import.meta.url));
 const engine = resolve(board, 'src/kim1-machine.js');
 const url = file => new URL(file, import.meta.url);
-const spiOnly = process.argv.includes('--spi-minimal');
-const minimal = spiOnly || process.argv.includes('--minimal');
-const selected = spiOnly ? drives.slice(0, 1) : drives;
-const files = selected.flatMap(({kind, file}) => minimal ?
-  [kind + '-minimal.zip', kind + '-minimal.json'] : [kind + '.pap', file]);
-if (!existsSync(engine) || !files.every(file => existsSync(url(file)))) {
-  console.log('Missing media or bw-board checkout with KIM-1 storage support');
-  process.exit(2);
-}
-const {createKim1Machine, controlKim1Machine, stepKim1Machine} = await import(pathToFileURL(engine));
-function boot({kind, mount}, image, program) {
+function boot({kind, mount}, image, program, emulator) {
+  const {createKim1Machine, controlKim1Machine, stepKim1Machine} = emulator;
   const machine = createKim1Machine('; KIM-1 expanded RAM\n0200: EA');
   controlKim1Machine(machine, 'useBrickwrightRom');
   const media = kind === 'k1013' ? {drive: 0, image} : image;
@@ -31,8 +22,12 @@ function boot({kind, mount}, image, program) {
   controlKim1Machine(machine, 'loadProgram', program);
   controlKim1Machine(machine, 'setTty', {enabled: true, baud: 300});
   function run(limit, stop) {
-    while (machine.cpu.cycles < limit && !machine.error && !stop.test(machine.ttyOutput)) {
-      stepKim1Machine(machine);
+    let previous;
+    while (machine.cpu.cycles < limit && !machine.error) {
+      const output = machine.ttyOutput;
+      if (output !== previous && stop.test(output)) break;
+      previous = output;
+      if (stepKim1Machine(machine) <= 0) break;
     }
     assert.equal(machine.error, null);
     assert.match(machine.ttyOutput, stop, kind);
@@ -48,35 +43,59 @@ function boot({kind, mount}, image, program) {
   }};
 }
 
-for (const drive of selected) {
-  const {kind, file, tape, disk, bootBytes} = drive;
-  const bundle = url(kind + '-minimal.zip');
-  const unpack = member => execFileSync('unzip', ['-p', fileURLToPath(bundle), member], {maxBuffer: 34 * 1024 * 1024});
-  if (minimal) {
-    const manifest = JSON.parse(readFileSync(url(kind + '-minimal.json'), 'utf8'));
-    const bytes = readFileSync(bundle);
-    assert.equal(bytes.length, manifest.bytes);
-    assert.equal(createHash('sha256').update(bytes).digest('hex'), manifest.sha256);
+export async function verifyCpm65({minimal = false, spiOnly = false} = {}) {
+  const selected = spiOnly ? drives.slice(0, 1) : drives;
+  const files = selected.flatMap(({kind, file}) => minimal ?
+    [kind + '-minimal.zip', kind + '-minimal.json'] : [kind + '.pap', file]);
+  if (!existsSync(engine)) {
+    console.log('SKIP: bw-board checkout lacks the KIM-1 emulator');
+    return 2;
   }
-  const image = minimal ? unpack(disk) : readFileSync(url(file));
-  const program = minimal ? unpack(tape).toString('utf8') : readFileSync(url(kind + '.pap'), 'utf8');
-  const mounted = boot(drive, image, program);
-  const bootCycles = mounted.machine.cpu.cycles;
-  mounted.command('DIR', /A>DIR[\s\S]*HELLO +ASM[\s\S]*A>\s*$/i);
-  console.log(`${kind}: booted in ${bootCycles} cycles and DIR returned to A> at ${mounted.machine.cpu.cycles} cycles`);
-  if (minimal) {
-    mounted.command('TYPE HELLO.ASM', /A>TYPE HELLO[.]ASM[\s\S]*Hello, world![\s\S]*A>\s*$/i);
-    const raw = Uint8Array.from(rawDisk(mounted.machine, kind));
-    assert.equal(raw.length, kind === 'spi' ? 32 * 1024 * 1024 : 512512);
-    mounted.command('REN NOTES.ASM=HELLO.ASM', /A>REN NOTES[.]ASM=HELLO[.]ASM[\s\S]*A>\s*$/i);
-    const saved = Uint8Array.from(rawDisk(mounted.machine, kind));
-    assert.equal(saved.length, raw.length);
-    assert.deepEqual(saved.subarray(0, bootBytes), raw.subarray(0, bootBytes));
-    assert.notEqual(createHash('sha256').update(saved).digest('hex'), createHash('sha256').update(raw).digest('hex'));
-    const reopened = boot(drive, saved, program);
-    const listing = reopened.command('DIR', /A>DIR[\s\S]*NOTES +ASM[\s\S]*A>\s*$/i);
-    assert.doesNotMatch(listing, /HELLO +ASM/i);
-    reopened.command('TYPE NOTES.ASM', /A>TYPE NOTES[.]ASM[\s\S]*Hello, world![\s\S]*A>\s*$/i);
-    console.log(`${kind}: reopened the saved raw disk with renamed file and preserved contents`);
+  const missing = files.filter(file => !existsSync(url(file)));
+  if (missing.length) {
+    if (minimal) assert.fail(`Missing packaged CP/M-65 media: ${missing.join(', ')}`);
+    console.log(`SKIP: Original CP/M-65 files missing: ${missing.join(', ')}. Run fetch.sh.`);
+    return 2;
   }
+
+  const emulator = await import(pathToFileURL(engine));
+  for (const drive of selected) {
+    const {kind, file, tape, disk, bootBytes} = drive;
+    const bundle = url(kind + '-minimal.zip');
+    const unpack = member => execFileSync('unzip', ['-p', fileURLToPath(bundle), member], {maxBuffer: 34 * 1024 * 1024});
+    if (minimal) {
+      const manifest = JSON.parse(readFileSync(url(kind + '-minimal.json'), 'utf8'));
+      const bytes = readFileSync(bundle);
+      assert.equal(bytes.length, manifest.bytes, `${kind}: packaged archive has the wrong size`);
+      assert.equal(createHash('sha256').update(bytes).digest('hex'), manifest.sha256,
+        `${kind}: packaged archive SHA-256 mismatch`);
+    }
+    const image = minimal ? unpack(disk) : readFileSync(url(file));
+    const program = minimal ? unpack(tape).toString('utf8') : readFileSync(url(kind + '.pap'), 'utf8');
+    const mounted = boot(drive, image, program, emulator);
+    const bootCycles = mounted.machine.cpu.cycles;
+    mounted.command('DIR', /A>DIR[\s\S]*HELLO +ASM[\s\S]*A>\s*$/i);
+    console.log(`${kind}: booted in ${bootCycles} cycles and DIR returned to A> at ${mounted.machine.cpu.cycles} cycles`);
+    if (minimal) {
+      mounted.command('TYPE HELLO.ASM', /A>TYPE HELLO[.]ASM[\s\S]*Hello, world![\s\S]*A>\s*$/i);
+      const raw = Uint8Array.from(rawDisk(mounted.machine, kind));
+      assert.equal(raw.length, kind === 'spi' ? 32 * 1024 * 1024 : 512512);
+      mounted.command('REN NOTES.ASM=HELLO.ASM', /A>REN NOTES[.]ASM=HELLO[.]ASM[\s\S]*A>\s*$/i);
+      const saved = Uint8Array.from(rawDisk(mounted.machine, kind));
+      assert.equal(saved.length, raw.length);
+      assert.deepEqual(saved.subarray(0, bootBytes), raw.subarray(0, bootBytes));
+      assert.notEqual(createHash('sha256').update(saved).digest('hex'), createHash('sha256').update(raw).digest('hex'));
+      const reopened = boot(drive, saved, program, emulator);
+      const listing = reopened.command('DIR', /A>DIR[\s\S]*NOTES +ASM[\s\S]*A>\s*$/i);
+      assert.doesNotMatch(listing, /HELLO +ASM/i);
+      reopened.command('TYPE NOTES.ASM', /A>TYPE NOTES[.]ASM[\s\S]*Hello, world![\s\S]*A>\s*$/i);
+      console.log(`${kind}: reopened the saved raw disk with renamed file and preserved contents`);
+    }
+  }
+  return 0;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const spiOnly = process.argv.includes('--spi-minimal');
+  process.exitCode = await verifyCpm65({spiOnly, minimal: spiOnly || process.argv.includes('--minimal')});
 }
