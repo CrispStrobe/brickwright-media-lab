@@ -5,18 +5,33 @@ cd "$(dirname "$0")"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 node --input-type=module - "$work" <<'JS'
-import assert from 'node:assert/strict';
+import {execFile} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {readFileSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
+import {promisify} from 'node:util';
+
+const download = promisify(execFile);
 
 const {archive, xtBios} = JSON.parse(readFileSync('brickwright-media.json'));
 await Promise.all([archive, xtBios].map(async ref => {
-    const response = await fetch(ref.url, {signal: AbortSignal.timeout(60_000)});
-    assert.ok(response.ok, `${ref.file} HTTP ${response.status}`);
-    const bytes = Buffer.from(await response.arrayBuffer());
-    assert.equal(createHash('sha256').update(bytes).digest('hex'), ref.sha256, `${ref.file} SHA-256`);
-    writeFileSync(join(process.argv[2], ref.file), bytes);
+    const failures = [];
+    for (const url of [ref.url, ...(ref.mirrors ?? [])]) {
+        let bytes;
+        try {
+            const result = await download('curl', ['-fsSL', '--max-time', '25', url], {encoding: 'buffer'});
+            bytes = result.stdout;
+            if (createHash('sha256').update(bytes).digest('hex') !== ref.sha256) {
+                throw new Error('SHA-256 mismatch');
+            }
+        } catch (error) {
+            failures.push(`${url}: ${error.message}`);
+            continue;
+        }
+        writeFileSync(join(process.argv[2], ref.file), bytes);
+        return;
+    }
+    throw new Error(`${ref.file} download failed: ${failures.join('; ')}`);
 }));
 JS
 mv "$work/uhex.zip" "$work/xt-bios.bin" .

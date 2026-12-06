@@ -16,6 +16,6 @@
       "size": 41393
     }
   },
-  "proofInputs": ["inform6-source.tar.gz", "punyinform-source.tar.gz", "frotz-source.tar.gz"],
+  "proofInputs": ["inform6-source.tar.gz", "punyinform-source.tar.gz", "frotz-source.tar.xz"],
   "notes": "Original story, compiled with Inform 6.44 and PunyInform 6.8. The proof uses the native terminal Frotz interpreter."
 }

@@ -15,3 +15,16 @@ BSD-2-Clause. The release Makefile identifies Open Watcom 1.9 and UPX as
 inputs to the executable. Import the original archive from its publisher.
 
 [Zmiy release archive](https://sourceforge.net/projects/zmiy/files/v0.85.2/zmiy.zip/download) · [FreeDOS 1.4 Floppy Edition](https://download.freedos.org/1.4/)
+
+## Headless controls check
+
+The CLI check boots the pinned 720 KiB FreeDOS floppy on the PC/XT,
+launches the CGA game from FreeCOM, and reads the rendered screen.
+It verifies the Down turn, a stationary snake while paused, resumed
+motion after Enter, and a working DOS prompt after Escape.
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node scripts/ci-verify.mjs --fetch --project zmiy
+```
+
+The check uses the publisher ZIP. The download stays local to the checkout.

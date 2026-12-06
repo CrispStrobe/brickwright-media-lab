@@ -20,5 +20,6 @@
     "display": "CGA 80×25",
     "input": "XT keyboard"
   },
+  "proofInputs": ["zmiy.zip"],
   "notes": "Import the original game archive locally. The source package Makefile builds with Open Watcom 1.9 and packs the DOS executable using UPX's 8086 option. The game files are supplied by the user."
 }

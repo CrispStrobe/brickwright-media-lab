@@ -15,19 +15,19 @@ const run = (file, args, options = {}) => execFileSync(file, args, {
     cwd: scratch, encoding: 'utf8', timeout: 60_000, ...options
 });
 
-function unpack(name, digest) {
-    const archive = join(here, `${name}-source.tar.gz`);
+function unpack(name, digest, compression = 'gz') {
+    const archive = join(here, `${name}-source.tar.${compression}`);
     assert.equal(sha256(readFileSync(archive)), digest, name);
     const target = join(scratch, name);
     mkdirSync(target);
-    run('tar', ['-xzf', archive, '-C', target, '--strip-components=1']);
+    run('tar', ['-xf', archive, '-C', target, '--strip-components=1']);
     return target;
 }
 
 try {
     const inform = unpack('inform6', '3f6823cc9d770d6d8ab9a080aeeb7f9e7be526c6c08836a5971e0e7622f5a265');
     const puny = unpack('punyinform', 'e2a6eeeb3d02fed557a65b64752720897b4b5bef7ba03d44a12abff30da61f35');
-    const frotz = unpack('frotz', 'a8c4c4d79a2aa9b39e0efbbd3e0803f1dc5ef36f75f2c2945e295d190575eb09');
+    const frotz = unpack('frotz', '95dd776d7e2b7b0283b21bb8c41c20ffb12249d9d913f619481bc06abbc3c6a4', 'xz');
     assert.deepEqual(readFileSync(join(here, 'LICENSE.punyinform')), readFileSync(join(puny, 'LICENSE')));
     const compiler = join(scratch, 'inform');
     const sources = readdirSync(inform).filter(file => file.endsWith('.c')).map(file => join(inform, file));

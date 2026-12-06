@@ -26,3 +26,16 @@ The Chromium replay launches from Machines, rejects a ZIP with the wrong
 checksum, checks VGA output, enters a digit with the Controller mouse,
 reads that move from the exported floppy, clears and restores it with F7,
 and toggles full screen. [Brickwright browser check](https://github.com/CrispStrobe/brickwright/blob/36aff62bd5d8b0aae8536bb8b10b71e78f492b01/scripts/verify-sudoku86-machine.mjs)
+
+## Headless save and reload check
+
+The CLI check boots the pinned FreeDOS floppy on the 386 AT profile,
+loads CuteMouse, and plays through the emulated keyboard and PS/2 mouse.
+It checks the digit in the original 163-byte save file, cold boots the
+exported floppy, then compares all 81 rendered cells after pressing F7.
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node scripts/ci-verify.mjs --fetch --project sudoku86
+```
+
+The check uses the original publisher ZIP. The download stays local to the checkout.
