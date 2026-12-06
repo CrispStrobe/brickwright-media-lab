@@ -1,0 +1,13 @@
+{
+  "maxArchiveBytes": 65536,
+  "members": {
+    "bootsdshield.pap": {
+      "bytes": 748,
+      "sha256": "18b00666c9a3bf63a1d2ac955fb1b8229be6d2ba3b583ae109b97fe1645ee047"
+    },
+    "CPM-BOOT.DSK": {
+      "bytes": 512512,
+      "sha256": "ca205b655eca132d0d192a72b3362dd640159b39e82db898b7c289902fb538b0"
+    }
+  }
+}
