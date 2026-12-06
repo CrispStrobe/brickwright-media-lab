@@ -6,6 +6,8 @@ import {resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const at = name => new URL(name, import.meta.url);
+const tzx = process.argv.includes('--tzx');
+const format = tzx ? 'TZX' : 'TAP';
 const manifest = JSON.parse(readFileSync(at('brickwright-media.json')));
 const rom = readFileSync(at(manifest.slots.rom));
 assert.equal(rom.length, manifest.rom.bytes);
@@ -17,12 +19,13 @@ const load = name => import(pathToFileURL(resolve(board, name)));
 const {createZ80Target} = await load('src/z80-target-factory.js');
 const {zxScreenText} = await load('src/zx-ula.js');
 const {applyMedia} = await load('src/machine-media.js');
-const {adapter, target} = await createZ80Target({config: {
+const config = {
     clockHz: 3_500_000,
     regions: [{kind: 'rom', start: 0x0000, end: 0x3fff}],
     ula: true
-}});
-const {machine} = adapter;
+};
+let {adapter, target} = await createZ80Target({config});
+let {machine} = adapter;
 
 const keys = {' ': ['space'], '*': ['sym', 'b'], '"': ['sym', 'p']};
 function step(count) {
@@ -72,7 +75,9 @@ function tapeBlock(flag, bytes) {
     const length = Buffer.alloc(2);
     length.writeUInt16LE(content.length + 1);
     const checksum = content.reduce((xor, byte) => xor ^ byte, 0);
-    return Buffer.concat([length, content, Buffer.from([checksum])]);
+    // TZX standard-speed block, followed by a one-second pause.
+    const prefix = tzx ? Buffer.concat([Buffer.from([0x10, 0xe8, 0x03]), length]) : length;
+    return Buffer.concat([prefix, content, Buffer.from([checksum])]);
 }
 
 // Project-owned BASIC listing: 10 PRINT "TAPE READY".
@@ -81,7 +86,10 @@ const body = Buffer.concat([Buffer.from([0, 10, line.length, 0]), line]);
 const header = Buffer.concat([
     Buffer.from([0]), Buffer.from('BW LESSON '), Buffer.from([body.length, 0, 10, 0, body.length, 0])
 ]);
-const tape = Buffer.concat([tapeBlock(0, header), tapeBlock(0xff, body)]);
+const tape = Buffer.concat([
+    ...(tzx ? [Buffer.from('ZXTape!'), Buffer.from([0x1a, 1, 20])] : []),
+    tapeBlock(0, header), tapeBlock(0xff, body)
+]);
 const media = applyMedia({kind: manifest.machine, adapter, machine}, {rom, tape});
 assert.deepEqual(media.errors, []);
 assert.deepEqual(media.applied.toSorted(), ['rom', 'tape']);
@@ -100,13 +108,41 @@ try {
     command('run');
     const rows = waitFor(/^2026\nOK, 10:1$/m);
     assertRenderedLine(rows.indexOf('2026'), 4);
-    console.log('OpenSE BASIC computed 42, loaded the original TAP, and ran the keyboard-edited listing on Spectrum 48K.');
+    console.log(`OpenSE BASIC computed 42, loaded the original ${format}, and ran the keyboard-edited listing on Spectrum 48K.`);
 
-    if (process.argv[2] === '--source-taps') {
-        assert.equal(process.argv.length, 5, 'Usage: node proof.mjs --source-taps ORIGINAL.tap EDITED.tap');
+    if (process.argv.includes('--snapshots')) {
+        const {saveSNA} = await load('src/zx-sna.js');
+        const {saveZ80} = await load('src/zx-z80file.js');
+        const snapshots = [
+            ['SNA', saveSNA(machine), 'sna restored'],
+            ['Z80', saveZ80(machine), 'z80 restored']
+        ];
+        for (const [format, snapshot, result] of snapshots) {
+            target.destroy?.();
+            ({adapter, target} = await createZ80Target({config}));
+            ({machine} = adapter);
+            const restored = applyMedia({kind: manifest.machine, adapter, machine}, {rom, snapshot});
+            assert.deepEqual(restored, {applied: ['rom', 'snapshot'], errors: []});
+            assert.deepEqual(zxScreenText(machine.mem), rows, `${format} saved screen`);
+            assert.equal(machine.tape, null, `${format} cold restore did not remount the TAP`);
+
+            command('list');
+            waitFor(/^\s*10\s+PRINT\s+"2026"/im);
+            command(`10 print "${result}"`);
+            command('run');
+            waitFor(new RegExp(`^${result}\nOK, 10:1$`, 'm'));
+            console.log(`OpenSE BASIC restored ${format} onto a fresh Spectrum and ran the edited program.`);
+        }
+    }
+
+    const sourceTapes = process.argv.indexOf('--source-taps');
+    if (sourceTapes !== -1) {
+        const [original, edited] = process.argv.slice(sourceTapes + 1, sourceTapes + 3);
+        assert.ok(original && edited && !original.startsWith('--') && !edited.startsWith('--'),
+            '--source-taps requires ORIGINAL.tap and EDITED.tap');
         for (const [file, sum, half] of [
-            [process.argv[3], 55, 'HALF=27.5'],
-            [process.argv[4], 91, 'HALF=45.5']
+            [original, 55, 'HALF=27.5'],
+            [edited, 91, 'HALF=45.5']
         ]) {
             const mounted = applyMedia({kind: manifest.machine, adapter, machine}, {tape: readFileSync(file)});
             assert.deepEqual(mounted, {applied: ['tape'], errors: []});
