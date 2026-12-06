@@ -13,6 +13,7 @@
       "sha256": "9694a5815da3c808309a4270fd235e1f9bb2434a158a704558df198f4164e11d"
     }
   },
+  "proofInputs": ["ASM.EXE", "YLINK.EXE", "CLIB.LIB", "STDIO.H", "license.txt"],
   "mount": {
     "ASM.EXE": {
       "url": "https://raw.githubusercontent.com/ZaneDubya/Small-C/dfd563f56c35633ba61b7a2ab1dea3c5097ed7ef/code/bin/asm.exe",

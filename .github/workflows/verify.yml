@@ -36,6 +36,8 @@ jobs:
         run: node --test projects/ack/qualify.test.mjs projects/ack/qualify-basic-for.test.mjs
       - name: Check media project selection and DOS result handling
         run: node --test scripts/ci-verify.test.mjs
+      - name: Verify hosted DOS executables, source archives and notices
+        run: python3 -m unittest discover -s projects/dos-guest-media/tools -v
       - name: Verify the UNIX V7 kit, disk and original notice
         run: node --test projects/pdp11-unix-v7/proof.test.mjs
       - name: Verify the Cowgol BBC Tube compiler disk and supplier receipt
@@ -183,6 +185,13 @@ jobs:
         env:
           BW_BOARD_DIR: ${{ github.workspace }}/bw-board
 
+      - name: Verify SQLite transactions and database export from FreeDOS
+        timeout-minutes: 8
+        working-directory: media-lab
+        env:
+          BW_BOARD_DIR: ${{ github.workspace }}/bw-board
+        run: node projects/sqlite-dos/proof-dos.mjs
+
       - name: Check PDOS/86 AT file copy and floppy reopen
         timeout-minutes: 10
         working-directory: media-lab
@@ -231,6 +240,13 @@ jobs:
         env:
           BW_BOARD_DIR: ${{ github.workspace }}/bw-board-xv6
         run: node proof.mjs media --save-reopen "$RUNNER_TEMP/xv6-saved-fs.img" > "$RUNNER_TEMP/xv6-save-reopen.json"
+
+      - name: Verify the DOjS VGA sketch and floppy export on FreeDOS
+        timeout-minutes: 12
+        working-directory: media-lab
+        env:
+          BW_BOARD_DIR: ${{ github.workspace }}/bw-board
+        run: node projects/dojs-dos/proof-vga.mjs
 
       - name: Save and reopen an ELKS BASIC listing
         run: node projects/elks/proof.mjs --save-reopen

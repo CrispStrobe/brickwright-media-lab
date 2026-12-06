@@ -26,7 +26,19 @@ Run the browser probe from Brickwright.
 node scripts/verify-gifsicle-machine.mjs http://127.0.0.1:8765/ x86BOOT.img gifsicle.zip cwsdpmi.zip
 ```
 
-To test without the GUI, use `scripts/probe-gifsicle-dos.mjs prepare x86BOOT.img gifsicle.zip cwsdpmi.zip trial.img`, then `run trial.img` to exercise the same 386 profile, or boot a copy of `trial.img` in QEMU. Use `extract trial.img output-directory` on a written floppy to recover the GIF.
+Run the headless check from the Media Lab root with Node.js, unzip, and the
+Board checkout used in Media Lab CI.
+
+```sh
+BW_BOARD_DIR=/path/to/bw-board node scripts/ci-verify.mjs --project gifsicle-dos
+```
+
+The check uses the hosted FreeDOS floppy, gifsicle and CWSDPMI archives.
+It compares the first animation against the independently decoded QEMU
+reference. A second build changes the delays to 120 ms and 320 ms. The
+check compares the GIF bytes to confirm that the palette, frames and loop
+setting are preserved, then boots the exported floppy and lists the result
+from FreeDOS.
 
 The QEMU TCG control ran the same guest command on a 4 MiB PC profile. Pillow confirmed two 24 × 16 frames, 80 ms and 240 ms delays, the expected block locations and infinite repetition. The generated GIF SHA-256 was `29f6167ade16e505a515196aa9f52484c9dd4a8beed15e0f3d0ad0b134700c12`.
 
