@@ -241,6 +241,13 @@ jobs:
           BW_BOARD_DIR: ${{ github.workspace }}/bw-board-xv6
         run: node proof.mjs media --save-reopen "$RUNNER_TEMP/xv6-saved-fs.img" > "$RUNNER_TEMP/xv6-save-reopen.json"
 
+      - name: Verify the DOjS VGA sketch and floppy export on FreeDOS
+        timeout-minutes: 12
+        working-directory: media-lab
+        env:
+          BW_BOARD_DIR: ${{ github.workspace }}/bw-board
+        run: node projects/dojs-dos/proof-vga.mjs
+
       - name: Save and reopen an ELKS BASIC listing
         run: node projects/elks/proof.mjs --save-reopen
         working-directory: media-lab
