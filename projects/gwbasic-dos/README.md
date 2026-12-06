@@ -40,8 +40,10 @@ for JWasm was omitted. The preprocessing timestamp is a comment. The build
 set `OEMVER=2026-10-05` explicitly.
 
 Run `BW_BOARD_DIR=/path/to/bw-board node proof.mjs` to verify the image
-digest, boot it on the clean-room XT BIOS, inject the keyboard edit, and
-confirm the new value in the real FAT12 file. An independent QEMU control
+digest, boot it on the clean-room XT BIOS, and save the keyboard edit as
+ASCII BASIC. The check returns to FreeDOS, deletes the old result, then
+cold boots the saved floppy and verifies that the edited program
+recreates `RESULT.TXT` with `140`. An independent QEMU control
 also ran the released EXE and obtained 91 from the original program.
 
 Serial I/O in this rebuild is stubbed. Joystick, light pen and printing
