@@ -19,12 +19,13 @@ const load = name => import(pathToFileURL(resolve(board, name)));
 const {createZ80Target} = await load('src/z80-target-factory.js');
 const {zxScreenText} = await load('src/zx-ula.js');
 const {applyMedia} = await load('src/machine-media.js');
-const {adapter, target} = await createZ80Target({config: {
+const config = {
     clockHz: 3_500_000,
     regions: [{kind: 'rom', start: 0x0000, end: 0x3fff}],
     ula: true
-}});
-const {machine} = adapter;
+};
+let {adapter, target} = await createZ80Target({config});
+let {machine} = adapter;
 
 const keys = {' ': ['space'], '*': ['sym', 'b'], '"': ['sym', 'p']};
 function step(count) {
@@ -104,6 +105,31 @@ try {
         assert.ok(ink > 0 && ink < 64, `rendered output glyph ${col + 1}`);
     }
     console.log(`OpenSE BASIC computed 42, loaded the original ${format}, and ran the keyboard-edited listing on Spectrum 48K.`);
+
+    if (process.argv.includes('--snapshots')) {
+        const {saveSNA} = await load('src/zx-sna.js');
+        const {saveZ80} = await load('src/zx-z80file.js');
+        const snapshots = [
+            ['SNA', saveSNA(machine), 'sna restored'],
+            ['Z80', saveZ80(machine), 'z80 restored']
+        ];
+        for (const [format, snapshot, result] of snapshots) {
+            target.destroy?.();
+            ({adapter, target} = await createZ80Target({config}));
+            ({machine} = adapter);
+            const restored = applyMedia({kind: manifest.machine, adapter, machine}, {rom, snapshot});
+            assert.deepEqual(restored, {applied: ['rom', 'snapshot'], errors: []});
+            assert.deepEqual(zxScreenText(machine.mem), rows, `${format} saved screen`);
+            assert.equal(machine.tape, null, `${format} cold restore did not remount the TAP`);
+
+            command('list');
+            waitFor(/^\s*10\s+PRINT\s+"2026"/im);
+            command(`10 print "${result}"`);
+            command('run');
+            waitFor(new RegExp(`^${result}\nOK, 10:1$`, 'm'));
+            console.log(`OpenSE BASIC restored ${format} onto a fresh Spectrum and ran the edited program.`);
+        }
+    }
 } finally {
     target.destroy?.();
 }

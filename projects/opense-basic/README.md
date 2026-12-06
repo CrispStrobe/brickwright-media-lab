@@ -61,3 +61,18 @@ the TAP proof. The ROM trap handles sequential standard-speed data. Turbo
 loaders and tapes that depend on playback controls require a different
 playback path. Brickwright's Machines row still needs the Board update
 and a TZX file-picker option.
+
+## Cold snapshot restore
+
+Use a bw-board checkout containing
+[bw-board #847](https://github.com/CrispStrobe/bw-board/pull/847):
+
+```sh
+projects/opense-basic/fetch.sh
+BW_BOARD_DIR=/path/to/bw-board node projects/opense-basic/proof.mjs --snapshots
+```
+
+The check saves both a 48K SNA and a Z80 snapshot after the TAP lesson
+runs. It mounts each snapshot alongside the verified ROM on a fresh
+machine with no tape attached, compares the saved screen, lists the
+program, and edits and runs it from the keyboard.
