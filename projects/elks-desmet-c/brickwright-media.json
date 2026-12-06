@@ -7,5 +7,5 @@
     "sourceDisk": "hd32-fat.img"
   },
   "expect": ["42", "48", "COMPILE-REJECTED"],
-  "notes": "Qualification recipe. The proof assembles a work floppy from official upstream release images."
+  "notes": "Qualification recipe. The proof builds a work floppy, checks native compilation, and cold boots the saved disk to rebuild the edited source."
 }
