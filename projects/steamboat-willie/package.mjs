@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
-import {copyFileSync, mkdirSync, rmSync, writeFileSync} from 'node:fs';
+import {mkdirSync, rmSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {buildRom, fromProject, sha256, verified} from './build-rom.mjs';
@@ -37,22 +37,33 @@ export function prepareMedia() {
     return {rom, decoder, variants};
 }
 
+function packageFiles({rom, variants}) {
+    const files = {
+        [romName]: rom,
+        LICENSE: verified('LICENSE'),
+        'decoder.asm': verified('decoder.asm')
+    };
+    for (const file of ['boot.asm', 'build-rom.mjs', 'SHA256SUMS', 'SOURCE.md']) {
+        files[file] = fromProject(file);
+    }
+    for (const {id, manifest} of variants) {
+        files[`${id}.json`] = Buffer.from(JSON.stringify(manifest, null, 2) + '\n');
+    }
+    return Object.entries(files);
+}
+
+export function verifyPublication(prepared) {
+    for (const [file, bytes] of packageFiles(prepared)) {
+        assert.ok(fromProject(`media/${file}`).equals(bytes), `Published media/${file} differs from a fresh build`);
+    }
+}
+
 export function writePackage(directory) {
-    const {rom, variants} = prepareMedia();
-    const license = verified('LICENSE');
-    const decoderSource = verified('decoder.asm');
+    const files = packageFiles(prepareMedia());
     const output = resolve(directory);
     mkdirSync(output);
     try {
-        writeFileSync(join(output, romName), rom);
-        writeFileSync(join(output, 'LICENSE'), license);
-        writeFileSync(join(output, 'decoder.asm'), decoderSource);
-        for (const file of ['boot.asm', 'build-rom.mjs', 'SHA256SUMS', 'SOURCE.md']) {
-            copyFileSync(new URL(file, import.meta.url), join(output, file));
-        }
-        for (const {id, manifest} of variants) {
-            writeFileSync(join(output, `${id}.json`), JSON.stringify(manifest, null, 2) + '\n');
-        }
+        for (const [file, bytes] of files) writeFileSync(join(output, file), bytes);
     } catch (error) {
         // This call created the directory. Clean up only its own incomplete output.
         rmSync(output, {recursive: true, force: true});
