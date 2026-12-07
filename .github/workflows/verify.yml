@@ -418,6 +418,7 @@ jobs:
           BW_BOARD_DIR: ${{ github.workspace }}/bw-board
         run: |
           upstream="$RUNNER_TEMP/kim1-upstream"
+          printf '%s\n' 'program Fault; var z: integer; begin z := 0; writeln(42 div z) end.' > "$RUNNER_TEMP/fault.pas"
           for spec in corsham:kim-1-sdshield:30-FF k1013:kim-1-k1013:30-FE; do
             IFS=: read -r drive name pages <<< "$spec"
             archive="$upstream/$name.zip"
@@ -426,6 +427,13 @@ jobs:
             test "$(printf '%s' "$tpa" | tr -d '\r\n')" = "$pages"
             result="$(node run-native-pascal.mjs --drive "$drive" "$archive")"
             test "$(echo "$result" | xargs)" = 42
+            compact="$RUNNER_TEMP/$drive-pascal-local.zip"
+            for output in "$compact" "$compact.repeat"; do
+              python3 prepare-floppy.py "$drive" "$archive" "$upstream/CPM65-LICENSE" "$output" \
+                --pascal "$RUNNER_TEMP/PASCAL-M-LICENSE"
+            done
+            cmp "$compact" "$compact.repeat"
+            archive="$compact"
             result="$(node run-native-pascal.mjs --drive "$drive" --save-image "$image" "$archive" "$RUNNER_TEMP/edited.pas")"
             test "$(echo "$result" | xargs)" = 48
             test "$(wc -c < "$image")" -eq 512512
@@ -436,6 +444,11 @@ jobs:
             fi
             grep -q 'Syntax: ill-formed expr' "$RUNNER_TEMP/pascal-invalid-$drive.log"
             test ! -e "$RUNNER_TEMP/pascal-bad-$drive.img"
+            if node run-native-pascal.mjs --drive "$drive" --save-image "$RUNNER_TEMP/pascal-fault-$drive.img" "$archive" "$RUNNER_TEMP/fault.pas" > "$RUNNER_TEMP/pascal-fault-$drive.log" 2>&1; then
+              exit 1
+            fi
+            grep -q 'Div by zero at' "$RUNNER_TEMP/pascal-fault-$drive.log"
+            test ! -e "$RUNNER_TEMP/pascal-fault-$drive.img"
           done
           if node run-native-pascal.mjs --drive k1013 --reopen-image "$RUNNER_TEMP/pascal-corsham.img" "$upstream/kim-1-k1013.zip" > "$RUNNER_TEMP/pascal-wrong-drive.log" 2>&1; then
             exit 1

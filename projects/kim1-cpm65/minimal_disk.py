@@ -8,6 +8,8 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 LICENSE_SHA256 = "350999c0c37fe0ba35954cbd832282afc7c59e0f1396c37a58a5933056e5376f"
 SYSTEM_FILES = {b"CCP     SYS", b"BDOS    SYS", b"HELLO   ASM"}
 DEVELOPMENT_FILES = SYSTEM_FILES | {b"ASM     COM", b"BEDIT   COM"}
+PASCAL_FILES = {b"CCP     SYS", b"BDOS    SYS", b"PASC    OBB", b"PINT    COM", b"PLOAD   COM", b"HELLO   PAS"}
+PASCAL_LICENSE_SHA256 = "b43973504aa9b5e5a68f9ec63b98c80d0ea08de209b910e6e901a17d6d1e98f5"
 LLVM_LICENSE_SHA256 = "39ea21bdf141321ce1cd7dc259236bc3e80ae7448edc3899d1e96094bd262e50"
 
 
@@ -57,3 +59,13 @@ def write_archive(path, members):
             entry.create_system = 3
             entry.external_attr = 0o100644 << 16
             archive.writestr(entry, data, compress_type=ZIP_DEFLATED, compresslevel=9)
+
+
+def write_new_archive(path, members):
+    target = path.open("xb")
+    try:
+        with target:
+            write_archive(target, members)
+    except Exception:
+        path.unlink()
+        raise
