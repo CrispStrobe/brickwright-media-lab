@@ -11,6 +11,7 @@ from minimal_disk import (
     DEVELOPMENT_FILES, LICENSE_SHA256, LLVM_LICENSE_SHA256, PASCAL_FILES, PASCAL_LICENSE_SHA256, SYSTEM_FILES,
     minimal_disk, verified_bytes, write_archive, write_new_archive,
 )
+from pascal_media import paper_tape, runtime_notices
 
 
 PROFILES = {
@@ -76,6 +77,38 @@ def encode_imd(disk, track_headers):
     return image
 
 
+def verify_pascal_rebuild(profile, obj, shared, tape, disk):
+    """Match the two boot components and the six compact disk files to compiler output."""
+    loader, bios = ("bootsdshield", "bios-sdshield") if profile == "corsham" else ("boot", "bios-k1013")
+    arch = obj / "src/arch/kim-1"
+    if tape != paper_tape((arch / f"boot/+{loader}.bin/{loader}.bin").read_bytes()):
+        raise ValueError(f"{profile}: rebuilt loader differs from the original tape")
+    binary = (arch / f"+{bios}" / bios).read_bytes()
+    if not binary or len(binary) > TRACK_SIZE or disk[:TRACK_SIZE] != binary.ljust(TRACK_SIZE, b"\xe5"):
+        raise ValueError(f"{profile}: rebuilt BIOS differs from the original boot track")
+    checksums = {}
+    for line in Path(__file__).with_name("PASCAL-SPI-SHA256SUMS").read_text().splitlines():
+        digest, filename = line.split()
+        checksums[filename] = digest
+    seen = set()
+    for offset in range(TRACK_SIZE, TRACK_SIZE + 128 * 32, 32):
+        entry = disk[offset:offset + 32]
+        if entry[0] == 0xe5:
+            continue
+        name = bytes(value & 0x7f for value in entry[1:12])
+        if entry[0] != 0 or name not in PASCAL_FILES or name in seen:
+            raise ValueError(f"{profile}: unexpected Pascal disk entry {name!r}")
+        filename = ".".join(part.decode("ascii").rstrip() for part in (name[:8], name[8:]))
+        binary = verified_bytes(shared / filename, checksums[filename])
+        blocks = [TRACK_SIZE + block * 2048 for block in entry[16:32] if block]
+        data = b"".join(disk[start:start + 2048] for start in blocks)
+        if not binary or not data.startswith(binary) or any(data[len(binary):]):
+            raise ValueError(f"{profile}: {filename} differs from the source build or has nonzero slack")
+        seen.add(name)
+    if seen != PASCAL_FILES:
+        raise ValueError(f"{profile}: missing rebuilt Pascal files")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("profile", choices=PROFILES)
@@ -86,8 +119,14 @@ def main():
     payload.add_argument("--development", metavar="LLVM_MOS_LICENSE", type=Path,
                          help="include ASM.COM and BEDIT.COM")
     payload.add_argument("--pascal", metavar="PASCAL_M_LICENSE", type=Path,
-                         help="build a local Pascal-M floppy with compiler, loader and example")
+                         help="build a Pascal-M floppy with compiler, loader and example")
+    parser.add_argument("--distribution-notices", type=Path, metavar="DIRECTORY",
+                        help="include pinned runtime notices, credits, and source receipts")
+    parser.add_argument("--verify-rebuild", type=Path, nargs=2, metavar=("CPM65_OBJ", "SHARED"),
+                        help="verify the tape, boot track and shared Pascal files against build outputs")
     args = parser.parse_args()
+    if (args.distribution_notices or args.verify_rebuild) and not args.pascal:
+        parser.error("--distribution-notices and --verify-rebuild require --pascal")
     sha256, tape_name, disk_name = PROFILES[args.profile]
     upstream = verified_bytes(args.upstream, sha256)
     notice = verified_bytes(args.license, LICENSE_SHA256)
@@ -106,6 +145,8 @@ def main():
     elif args.pascal:
         files = PASCAL_FILES
     disk = minimal_disk(disk, DISK_SIZE, TRACK_SIZE, 2048, 128, 1, files)
+    if args.verify_rebuild:
+        verify_pascal_rebuild(args.profile, *args.verify_rebuild, tape, disk)
     if args.profile == "k1013":
         disk = encode_imd(disk, track_headers)
     members = {tape_name: tape, disk_name: disk, "LICENSE": notice}
@@ -113,6 +154,10 @@ def main():
         members["LLVM-MOS-LICENSE"] = verified_bytes(args.development, LLVM_LICENSE_SHA256)
     if args.pascal:
         members["PASCAL-M-LICENSE"] = verified_bytes(args.pascal, PASCAL_LICENSE_SHA256)
+        if args.distribution_notices:
+            members.update(runtime_notices(args.distribution_notices))
+            for name in ("PASCAL-M-FLOPPY.md", "PASCAL-M-PREFLIGHT.md", "PASCAL-SPI-SHA256SUMS"):
+                members[name] = Path(__file__).with_name(name).read_bytes()
         write_new_archive(args.output, members)
     else:
         write_archive(args.output, members)

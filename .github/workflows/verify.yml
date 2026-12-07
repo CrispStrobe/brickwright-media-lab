@@ -371,9 +371,11 @@ jobs:
           python3 prepare-pascal-spi.py "$archive" "$RUNNER_TEMP/kim1-upstream/CPM65-LICENSE" \
             "$RUNNER_TEMP/PASCAL-M-LICENSE" "$distribution" --distribution-notices "$notices"
           cmp spi-pascal.zip "$distribution"
-          printf '\n' >> "$notices/COMPILER-RT-CREDITS"
+          wrong_notices="$RUNNER_TEMP/pascal-wrong-notices"
+          cp -R "$notices" "$wrong_notices"
+          printf '\n' >> "$wrong_notices/COMPILER-RT-CREDITS"
           if python3 prepare-pascal-spi.py "$archive" "$RUNNER_TEMP/kim1-upstream/CPM65-LICENSE" \
-            "$RUNNER_TEMP/PASCAL-M-LICENSE" "$RUNNER_TEMP/pascal-wrong-runtime.zip" --distribution-notices "$notices" > "$RUNNER_TEMP/pascal-runtime.log" 2>&1; then
+            "$RUNNER_TEMP/PASCAL-M-LICENSE" "$RUNNER_TEMP/pascal-wrong-runtime.zip" --distribution-notices "$wrong_notices" > "$RUNNER_TEMP/pascal-runtime.log" 2>&1; then
             exit 1
           fi
           grep -q 'Checksum mismatch.*COMPILER-RT-CREDITS' "$RUNNER_TEMP/pascal-runtime.log"
@@ -383,10 +385,11 @@ jobs:
           import json
           from pathlib import Path
 
-          manifest = json.loads(Path("spi-pascal.json").read_text())
-          archive_bytes = Path(manifest["file"]).read_bytes()
-          assert len(archive_bytes) == manifest["bytes"], "Pascal-M archive size"
-          assert sha256(archive_bytes).hexdigest() == manifest["sha256"], "Pascal-M archive digest"
+          for drive in ("spi", "corsham", "k1013"):
+              manifest = json.loads(Path(f"{drive}-pascal.json").read_text())
+              archive_bytes = Path(manifest["file"]).read_bytes()
+              assert len(archive_bytes) == manifest["bytes"], f"{drive} Pascal-M archive size"
+              assert sha256(archive_bytes).hexdigest() == manifest["sha256"], f"{drive} Pascal-M archive digest"
           PYVALIDATE
           if python3 prepare-pascal-spi.py "$archive" "$RUNNER_TEMP/PASCAL-M-LICENSE" "$RUNNER_TEMP/PASCAL-M-LICENSE" "$RUNNER_TEMP/pascal-wrong-license.zip" > "$RUNNER_TEMP/pascal-license.log" 2>&1; then
             exit 1
@@ -433,7 +436,11 @@ jobs:
                 --pascal "$RUNNER_TEMP/PASCAL-M-LICENSE"
             done
             cmp "$compact" "$compact.repeat"
-            archive="$compact"
+            distribution="$RUNNER_TEMP/$drive-pascal.zip"
+            python3 prepare-floppy.py "$drive" "$archive" "$upstream/CPM65-LICENSE" "$distribution" \
+              --pascal "$RUNNER_TEMP/PASCAL-M-LICENSE" --distribution-notices "$RUNNER_TEMP/pascal-notices"
+            cmp "$drive-pascal.zip" "$distribution"
+            archive="$distribution"
             result="$(node run-native-pascal.mjs --drive "$drive" --save-image "$image" "$archive" "$RUNNER_TEMP/edited.pas")"
             test "$(echo "$result" | xargs)" = 48
             test "$(wc -c < "$image")" -eq 512512
