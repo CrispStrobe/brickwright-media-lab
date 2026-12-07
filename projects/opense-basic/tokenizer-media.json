@@ -1,0 +1,18 @@
+{
+  "tool": "zmakebas",
+  "version": "1.8.6",
+  "license": "Public domain",
+  "emscripten": "6.0.2",
+  "sourceRevision": "787890f4c0fa144cb95755ff927e9fc057e40f0d",
+  "mediaBase": "https://raw.githubusercontent.com/CrispStrobe/brickwright-media-lab/47a3c1b39dc62170c144922eebc092089930fdf4/zmakebas-1.8.6/",
+  "files": {
+    "zmakebas.mjs": {
+      "bytes": 57791,
+      "sha256": "64eea2090015f0ab05171ef4b0cd58ab5ffb587d84908454c9e8d4466216062f"
+    },
+    "zmakebas.wasm": {
+      "bytes": 47725,
+      "sha256": "0a99bd03ddfb54a1e1817b8411bc547ff6c432ab00229c28355fff6c926c1880"
+    }
+  }
+}
