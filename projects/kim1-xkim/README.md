@@ -8,7 +8,9 @@ and produced SHA-256 `e10ea3d5fc57eb6293a540fa8b7d16ab8297146517b72c2158876279de
 
 On Apple Silicon or Linux x86-64, the helper can build the pinned assembler
 using a SHA-256 verified Zig 0.17.1 download. Set `ZIG` to an existing Zig
-0.17 compiler to reuse it. The helper cleans up its temporary source and toolchain.
+0.17 compiler to reuse it. On Linux x86-64 the helper compiles the pinned
+assembler directly with Zig's native backend to reduce cold build time. The
+helper cleans up its temporary source and toolchain.
 
 ```sh
 assembler="$(./prepare-assembler.sh /path/to/assembler-output)"
