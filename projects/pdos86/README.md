@@ -46,3 +46,22 @@ BW_BOARD_DIR=/path/to/bw-board node projects/pdos86/proof.mjs --at
 
 The AT check requires two guest boots. Brickwright’s named Machines entries
 can also reopen the saved floppy after the corresponding [app update](https://github.com/CrispStrobe/brickwright/pull/2311).
+
+## MIT AT/CGA path
+
+The public-domain floppy also reaches PCOMM on the functional 386 with
+[the MIT cw-board BIOS](LICENSE-BIOS-MIT). This build enables IRQ1 on the AT
+8042 controller before standard cw-board POST. It needs no VGA option ROM.
+The preset write-protects the floppy. AT RTC services are outside this build.
+
+PCOMM opened at about 88 seconds of guest time in CrispEmu. The BIOS screen
+can remain unchanged until the kernel has loaded. The verifier checks the ROM
+and floppy hashes and runs DIR and TYPE at the real prompt:
+
+```sh
+BW_BOARD_DIR=/path/to/cw-board node projects/pdos86/proof.mjs --mit-at
+```
+
+Rebuild the [pinned BIOS source](https://github.com/CrispStrobe/cw-board/tree/d6bbc06c8a1b9fd37ddd78d0fb4a7ab31cee600b)
+with `node scripts/build-bios.mjs --at-keyboard` and compare
+`rom/bios-at.bin` with `at-bios.rom`.

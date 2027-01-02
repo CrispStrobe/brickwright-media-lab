@@ -17,7 +17,22 @@
     "display": "CGA 80×25",
     "input": "XT keyboard",
     "prompt": "A:\\]",
-    "at": {"machine": "i80386", "machineConfig": "freedos-vga", "display": "VGA 80×25", "rtc": true}
+    "at": {"machine": "i80386", "machineConfig": "freedos-vga", "display": "VGA 80×25", "rtc": true},
+    "mitAt": {
+      "machine": "i80386",
+      "machineConfig": "at-cga",
+      "display": "CGA 80×25",
+      "writeProtected": true,
+      "bios": {
+        "file": "at-bios.rom",
+        "bytes": 65536,
+        "sha256": "c56b6e0a2a1e780ccb512b1d55cc9e53f278f7eb85b1378a58dfc80e1c1eede5",
+        "source": "https://github.com/CrispStrobe/cw-board/tree/d6bbc06c8a1b9fd37ddd78d0fb4a7ab31cee600b",
+        "build": "node scripts/build-bios.mjs --at-keyboard",
+        "license": "MIT",
+        "licenseFile": "LICENSE-BIOS-MIT"
+      }
+    }
   },
   "notes": "The bundled media file is an unmodified copy of the publisher's raw floppy. IO.SYS, PDOS.SYS and COMMAND.EXE match the files in the publisher's UC8086 archive byte for byte. The floppy README calls the disk PDOS/386, but the kernel and its running banner identify PDOS/86."
 }
